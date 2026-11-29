@@ -319,6 +319,45 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .err:empty { display: none; }
 .err.dock-err { font-size: 14px; font-weight: 600; text-align: center; line-height: 1.5; }
 
+/* ===== หน้าครูบนแท็บเล็ตและคอมพิวเตอร์: ใช้ความกว้างจอ ไม่บีบเป็นคอลัมน์มือถือ ===== */
+.home-main, .home-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-width: 768px) {
+  #view-teacher.app { max-width: 760px; }
+  #view-teacher .pad { padding: 20px; gap: 14px; }
+  #view-teacher .hero { padding-left: 24px; padding-right: 24px; }
+  #view-teacher .bar { padding-left: 20px; padding-right: 20px; }
+  #view-teacher .filters { padding-left: 20px; padding-right: 20px; }
+  /* ปุ่มหลักไม่ยืดเต็มจอกว้าง */
+  #view-teacher .dock { align-items: center; padding-left: 20px; padding-right: 20px; }
+  #view-teacher .dock > * { width: 100%; max-width: 560px; }
+  /* QR อยู่ซ้าย รหัสห้อง ยอดตอบ และการส่งต่ออยู่ขวา */
+  #view-teacher .live { display: grid; grid-template-columns: auto minmax(0, 340px); justify-content: center; align-content: center; align-items: center; column-gap: 40px; row-gap: 20px; padding: 36px 24px; }
+  #view-teacher .live .qrbox { grid-row: 1 / span 4; }
+  #view-teacher .live .qrbox canvas, #view-teacher .live .qrbox img { width: 260px; height: 260px; }
+  #view-teacher .live .code, #view-teacher .live .foot-links { align-items: flex-start; }
+  #view-teacher .live .foot-links button { padding-left: 0; }
+  #view-teacher .result { padding: 24px; }
+}
+@media (min-width: 1024px) {
+  #view-teacher.app { max-width: 1120px; }
+  /* หน้าห้องเรียน: ห้องที่ต้องทำต่อซ้าย ห้องอื่นและแบบประเมินขวา */
+  #view-teacher .pad.home.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 20px 24px; align-items: start; padding: 24px; }
+  #view-teacher .home-main { position: sticky; top: 16px; }
+  /* เลือกข้อ: ตัวกรองเป็นแผงซ้าย รายการข้อขวา */
+  #view-teacher[data-pg="pick"] { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  #view-teacher[data-pg="pick"] > .bar, #view-teacher[data-pg="pick"] > .dock { grid-column: 1 / -1; }
+  #view-teacher[data-pg="pick"] > .filters { grid-column: 1; grid-row: 2; align-self: start; position: sticky; top: 16px; margin: 20px 0 20px 20px; padding: 16px; gap: 12px; border: 0; border-radius: 16px; }
+  #view-teacher[data-pg="pick"] > main { grid-column: 2; grid-row: 2; padding: 20px; }
+  #view-teacher[data-pg="pick"] .chips.scroll { flex-wrap: wrap; margin-right: 0; padding-right: 0; }
+  #view-teacher[data-pg="pick"] .fpair { grid-template-columns: minmax(0, 1fr); }
+  #view-teacher .live { column-gap: 64px; padding: 48px 32px; }
+  #view-teacher .live .qrbox canvas, #view-teacher .live .qrbox img { width: 340px; height: 340px; }
+  /* ผลคาบ: โจทย์และผลซ้าย รายงานคาบขวา */
+  #view-teacher .result { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); column-gap: 32px; align-items: start; padding: 28px; }
+  #view-teacher .result > section:not(.report) { grid-column: 1; }
+  #view-teacher .result > .report { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; padding: 0 0 0 32px; border-top: 0; border-left: 1px solid var(--line); }
+}
+
 /* แผ่นล่าง (เมนู ตัวเลือกอื่น ยืนยัน) */
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(10,16,24,.5); display: flex; align-items: flex-end; justify-content: center; }
 @media (min-width: 720px) { .scrim { align-items: center; padding: 16px; } }
@@ -503,7 +542,9 @@ table.tb { width: 100%; border-collapse: collapse; font-size: 14px; }
 .roles .t b { font-size: 14px; font-weight: 600; } .roles .t span { font-size: 13px; color: var(--muted); }
 .roles > div > b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* หน้าผู้ดูแลแบบใหม่ */
-.nav .badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.sheet .list .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sheet .list [aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
+.badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
 .kpis b small { font-size: 15px; font-weight: 500; color: var(--muted); }
 .tb .isrc { line-height: 1.5; font-weight: 600; }
 .tb .qline { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 460px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -566,22 +607,91 @@ div.box { background: var(--surface-2); }
 .savebar .btn { height: 40px; }
 details.more > summary { cursor: pointer; padding: 14px 20px; font-weight: 600; font-size: 14px; color: var(--brand); list-style: none; }
 details.more > summary::-webkit-details-marker { display: none; }
+/* ข้อมูลและการตั้งค่า */
+.cf-rows > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); gap: 8px 24px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--line-2); }
+.cf-rows > div:first-child { border-top: 0; }
+.cf-rows .t, .cf-sw .t { display: flex; flex-direction: column; gap: 2px; line-height: 1.45; min-width: 0; }
+.cf-rows .t b, .cf-sw .t b { font-size: 14px; font-weight: 600; }
+.cf-rows .t span, .cf-sw .t span { font-size: 13px; color: var(--muted); }
+.cf-unit { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.cf-unit .box { width: 110px; }
+.cf-chk { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.cf-chk .ck { min-height: 40px; }
+.cf-sw { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.fbar.one { grid-template-columns: minmax(0, 420px); }
+.tb.cf td { padding-top: 8px; padding-bottom: 8px; }
+.tb.cf input[type="checkbox"] { width: 20px; height: 20px; }
+.cfi { height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 10px; background: var(--surface); color: var(--ink); font-size: 14px; width: 100%; min-width: 0; }
+.cfi.n { width: 80px; } .cfi.sm { width: 110px; }
+.cfi.bad { border-color: var(--bad); color: var(--bad); }
+.tb .hint { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+.tb .hint.bad { color: var(--bad); font-weight: 600; }
+.cf-pick { min-height: 40px; min-width: 180px; max-width: 320px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14px; text-align: left; line-height: 1.4; }
+.cf-pick:hover { background: var(--surface-2); }
+.tb .del { width: 40px; height: 40px; border: 0; background: none; border-radius: 8px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.tb .del svg { width: 18px; height: 18px; }
+.tb .del:hover:not(:disabled) { background: var(--bg); color: var(--bad); }
+.tb .del:disabled { opacity: .3; cursor: not-allowed; }
+.savebar { max-width: calc(100% - 24px); }
+.savebar > span { flex: 1 1 auto; line-height: 1.45; }
+.savebar.err > span { font-weight: 600; }
+.pick-list { display: flex; flex-direction: column; max-height: 46vh; overflow: auto; border: 1px solid var(--line-2); border-radius: 10px; }
+.pick-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-top: 1px solid var(--line-2); font-size: 14px; }
+.pick-list label:first-child { border-top: 0; }
+.pick-list input { width: 18px; height: 18px; flex: none; }
+.pick-list small { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+.room-lvs { display: flex; flex-direction: column; gap: 12px; }
+.room-lv { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.room-lv .link { font-size: 13px; min-height: 32px; }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.room-grid label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 14px; }
+.room-grid label:has(input:checked) { background: var(--brand-soft); border-color: transparent; }
+@media (max-width: 900px) { .cf-rows > div { grid-template-columns: 1fr; } }
+/* มือถือ: ตารางที่แก้ได้เปลี่ยนเป็นการ์ดทีละแถว มีชื่อช่องกำกับ ไม่ต้องเลื่อนซ้ายขวา */
+@media (max-width: 640px) {
+  .tb.cf thead { display: none; }
+  .tb.cf, .tb.cf tbody { display: block; }
+  .tb.cf tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 56px 14px 16px; border-bottom: 1px solid var(--line-2); }
+  .tb.cf tr:last-child { border-bottom: 0; }
+  .tb.cf td { display: block; padding: 0 !important; border: 0; min-width: 0; text-align: left; }
+  .tb.cf td.wide { grid-column: 1 / -1; }
+  .tb.cf td[colspan] { grid-column: 1 / -1; }
+  .tb.cf td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .tb.cf td.r { position: absolute; top: 8px; right: 8px; }
+  .tb.cf .cfi, .tb.cf .cf-pick { width: 100% !important; min-width: 0 !important; max-width: none; }
+  .tb.cf td.c input { margin-top: 10px; }
+  .tb.cf .hint { white-space: normal; }
+}
 .addrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .addrow select { height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 10px; background: var(--surface); font-size: 14px; }
 .loading { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 .loading::before { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* แท็บเล็ต: เมนูข้างย้ายขึ้นเป็นแถบบน (ชื่อระบบ + ออกจากระบบ แถวแรก · เมนูหน้า แถวสอง ขึ้นบรรทัดใหม่ได้ เห็นครบทุกหน้า) */
+.ad-menu { display: none; }
 @media (max-width: 900px) {
   .admin { flex-direction: column; }
-  .admin aside { position: static; width: auto; height: auto; padding: 12px 14px; gap: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .nav { flex-direction: row; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+  .admin aside { position: static; width: auto; height: auto; padding: 10px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .admin aside .brand { padding: 0; min-width: 0; }
+  #ad-nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .nav a, .nav button { width: auto; white-space: nowrap; min-height: 44px; padding: 0 14px; }
+  .nav .grp { display: none; }
+  .aside-foot { grid-column: 2; grid-row: 1; flex-direction: row; margin-top: 0; }
+  .admin > main { padding: 20px 20px 32px; gap: 16px; }
+  .pg-head h1 { font-size: 22px; }
+}
+/* มือถือ: เมนูหน้าเป็นปุ่มเดียว (บอกหน้าที่อยู่) เปิดรายการในแผ่นล่าง */
+@media (max-width: 640px) {
+  .admin aside { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
+  #ad-nav, #ad-foot { display: none; }
+  .ad-menu { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 54vw; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; }
+  .ad-menu span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin aside .brand .t span { display: none; }
+  .admin > main { padding: 16px 14px 28px; }
   .kpis > div { border-right: 0; border-bottom: 1px solid var(--line-2); }
   .kpis > div:last-child { border-bottom: 0; }
-  .nav a, .nav button { width: auto; white-space: nowrap; padding: 8px 12px; }
-  .nav .grp { display: none; }
-  .aside-foot { flex-direction: row; margin-top: 0; }
-  .admin > main { padding: 16px 14px 28px; gap: 16px; }
-  .pg-head h1 { font-size: 22px; }
+  .pg-head .acts { width: 100%; }
+  .pg-head .acts > * { flex: 1 1 auto; }
 }
 
 /* QR เต็มจอสำหรับฉายขึ้นจอ: พื้นขาวเสมอเพื่อให้สแกนง่าย */
@@ -639,6 +749,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 <div class="admin" id="view-admin" hidden>
   <aside aria-label="เมนูผู้ดูแลระบบ">
     <div class="brand"><span class="seal" aria-hidden="true">ลว</span><div class="t"><b>ฝึกข้อสอบระดับชาติ</b><span id="ad-school">หล่มสักวิทยาคม</span></div></div>
+    <button class="ad-menu" type="button" id="ad-menu" aria-haspopup="dialog"></button>
     <nav class="nav" id="ad-nav"></nav>
     <div class="aside-foot nav" id="ad-foot"></div>
   </aside>
@@ -728,6 +839,18 @@ async function copyText(text, okMsg) {
       `<textarea class="memo msg" id="cp-text" readonly rows="3" aria-label="ข้อความสำหรับคัดลอก">${esc(text)}</textarea>
       <button class="btn-s" type="button" data-x style="width:100%">ปิด</button>`, () => { const t = $('#cp-text'); t.style.height = t.scrollHeight + 2 + 'px'; t.focus(); t.select(); });
   }
+}
+// ช่อง ID 13 หลัก: เว้นขีดแบบเลขบัตร (1-2345-67890-12-3) ระหว่างพิมพ์ และบอกจำนวนหลักที่กรอกแล้ว · ตอนส่งตัดขีดออก
+function bindId13(inp, note, idle) {
+  inp.addEventListener('input', () => {
+    const before = inp.value.slice(0, inp.selectionStart || 0).replace(/\D/g, '').length;
+    const d = inp.value.replace(/\D/g, '').slice(0, 13);
+    const f = [d.slice(0, 1), d.slice(1, 5), d.slice(5, 10), d.slice(10, 12), d.slice(12)].filter(Boolean).join('-');
+    inp.value = f;
+    let pos = 0, seen = 0; while (pos < f.length && seen < before) { if (/\d/.test(f[pos])) seen++; pos++; }
+    try { inp.setSelectionRange(pos, pos); } catch (x) {}
+    if (note) note.textContent = d.length ? (d.length === 13 ? 'ครบ 13 หลักแล้ว' : `กรอกแล้ว ${d.length} จาก 13 หลัก`) : idle;
+  });
 }
 const lineShare = (msg) => 'https://line.me/R/share?text=' + encodeURIComponent(msg);
 // ไลบรารี QR โหลดแบบ defer (ไม่ขวางหน้าแรกของนักเรียน) ถ้ายังโหลดไม่เสร็จ รอจนเสร็จแล้ววาด
@@ -975,15 +1098,7 @@ function showLogin(note) {
   $('#lg-pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $('#lg-id').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lg-pw').focus(); });
   // ID 13 หลักนับยาก: เว้นขีดแบบเลขบัตร (1-2345-67890-12-3) และบอกจำนวนหลักที่กรอกแล้ว · ตอนส่งตัดขีดออก (doLogin)
-  $('#lg-id').addEventListener('input', e => {
-    const inp = e.target, before = inp.value.slice(0, inp.selectionStart || 0).replace(/\D/g, '').length;
-    const d = inp.value.replace(/\D/g, '').slice(0, 13);
-    const f = [d.slice(0, 1), d.slice(1, 5), d.slice(5, 10), d.slice(10, 12), d.slice(12)].filter(Boolean).join('-');
-    inp.value = f;
-    let pos = 0, seen = 0; while (pos < f.length && seen < before) { if (/\d/.test(f[pos])) seen++; pos++; }
-    try { inp.setSelectionRange(pos, pos); } catch (x) {}
-    $('#lg-id-n').textContent = d.length ? (d.length === 13 ? 'ครบ 13 หลักแล้ว' : `กรอกแล้ว ${d.length} จาก 13 หลัก`) : 'ใส่เฉพาะตัวเลข ระบบเว้นขีดให้เอง';
-  });
+  bindId13($('#lg-id'), $('#lg-id-n'), 'ใส่เฉพาะตัวเลข ระบบเว้นขีดให้เอง');
   $('#lg-eye').onclick = () => {
     const pw = $('#lg-pw'), show = pw.type === 'password';
     pw.type = show ? 'text' : 'password';
@@ -1418,11 +1533,12 @@ async function tInit() {
 }
 
 async function tLoad(keepPage) {
-  if (!T.data) $('#view-teacher').innerHTML = '<main><div class="loading">กำลังโหลดห้องเรียน…</div></main>';
+  if (!T.data) { $('#view-teacher').dataset.pg = 'load'; $('#view-teacher').innerHTML = '<main><div class="loading">กำลังโหลดห้องเรียน…</div></main>'; }
   const nx = T.next; T.next = null;
   try { T.data = nx && Date.now() - nx.at < 15000 ? nx.home : await api('teacherHome'); }
   catch (e) {
     if (/^LOGIN:/.test(userMsg(e) || '')) return;
+    $('#view-teacher').dataset.pg = 'load';
     $('#view-teacher').innerHTML = `<main class="pad"><div class="notice wait" role="alert">${esc(failMsg(e))}</div></main>
       <div class="dock"><button class="btn-p" type="button" id="t-retry">ลองอีกครั้ง</button></div>`;
     $('#t-retry').onclick = () => tLoad(keepPage);
@@ -1554,14 +1670,16 @@ function renderHome() {
   const rank = r => r.state === 'open' ? 0 : (isDone(r) && !r.report) ? 1 : r.state === 'planned' ? 2 : 3;
   rest.sort((a, b) => rank(a) - rank(b) || a.room.localeCompare(b.room, 'th', { numeric: true }));
   const act = f ? mainAction(f) : null;
+  const side = (rest.length ? `<h2 class="sec-label">ห้องอื่นที่สอน</h2><div class="card rows">${rest.map(roomRow).join('')}</div>` : '') +
+    ((D.homeroom || []).length ? `<h2 class="sec-label">ห้องที่เป็นครูประจำชั้น</h2>${D.homeroom.map(homeroomCard).join('')}` : '');
+  el.dataset.pg = 'home';
   el.innerHTML = `
     <header class="hero"><div class="hero-top"><div class="who"><span>${esc(D.teacher.name)}${subjects ? ' · ' + esc(subjects) : ''}</span><b>${esc(D.today)}</b></div>
         <div class="side"><span>${esc(weekBadge(D.weekInfo) || (D.week ? 'สัปดาห์ที่ ' + D.week : ''))}</span><button type="button" id="t-menu" aria-haspopup="dialog">เมนู</button></div></div></header>
-    <main class="pad">
+    <main class="pad home${f && side ? ' two' : ''}">
       ${!D.rooms.length && !(D.extra || []).length ? `<div class="card empty">ไม่พบห้องที่สอนในชีตครูผู้สอน<br>กรุณาแจ้งผู้ดูแลระบบ (รหัสครู ${esc(D.teacher.tid)})</div>` : ''}
-      ${f ? focusCard(f) : ''}
-      ${rest.length ? `<h2 class="sec-label">ห้องอื่นที่สอน</h2><div class="card rows">${rest.map(roomRow).join('')}</div>` : ''}
-      ${(D.homeroom || []).length ? `<h2 class="sec-label">ห้องที่เป็นครูประจำชั้น</h2>${D.homeroom.map(homeroomCard).join('')}` : ''}
+      ${f ? `<div class="home-main">${focusCard(f)}</div>` : ''}
+      ${side ? `<div class="home-side">${side}</div>` : ''}
     </main>
     ${act ? `<div class="dock"><button class="btn-p" type="button" id="t-main">${esc(act.label)}</button></div>` : ''}`;
   $('#t-menu').onclick = teacherMenu;
@@ -1755,6 +1873,7 @@ async function openPicker(r, change) {
   const el = $('#view-teacher');
   const plan = (r.state === 'planned' || P.change) && r.item && !r.item.missing ? r.item : null;
   if (!T.bank[r.key] || (plan && !T.bank[r.key].loaded[plan.exam + '|' + plan.subject])) {
+    el.dataset.pg = 'load';
     el.innerHTML = pickBar(r) + '<main><div class="loading">กำลังโหลดคลังข้อสอบ…</div></main>';
     $('#pk-back').onclick = () => tShow('home');
     window.scrollTo(0, 0);
@@ -1804,6 +1923,7 @@ function renderPicker() {
   const showSubs = subs.length > 1 && (P.subOpen || P.subject !== d.sub || subs.indexOf(P.subject) < 0);
   const inTopicAll = inSub.filter(i => !P.topic || i.topic === P.topic);
   const caret = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  el.dataset.pg = 'pick';
   el.innerHTML = pickBar(r) + `
     <div class="filters compact">
       ${d.exams.length > 1 ? `<div class="seg" role="radiogroup" aria-label="ประเภทข้อสอบ">${d.exams.map(x =>
@@ -1916,6 +2036,7 @@ function renderLive(r) {
   const el = $('#view-teacher'), it = r.item || {};
   const msg = `${r.subject} ห้อง ${r.room} · ข้อประจำคาบ\nลิงก์สำหรับตอบ: ${r.link}\nหรือกรอกรหัสห้อง ${fmtCode(r.code)}`;
   const scr = `ลิงก์หน้าฉาย QR ห้อง ${r.room}\n${r.screenLink}`;
+  el.dataset.pg = 'live';
   el.innerHTML = `<header class="bar"><button class="ibtn" type="button" id="lv-back" aria-label="กลับหน้าห้องเรียน">${IC.back}</button>
       <div class="t"><b>${esc(r.room)} · ${esc(r.subject)}</b><span>${r.mode === 'นอกคาบ' ? 'ทำนอกคาบ' : 'ข้อประจำคาบ'}${it.c ? ' · ' + esc(it.c) + ' ' + esc(C_TXT[it.c] || '') : ''}</span></div>
       <span class="end st ok">เปิดรับคำตอบ</span></header>
@@ -1997,6 +2118,7 @@ function renderResult(r) {
       <div class="levels" role="radiogroup" aria-labelledby="lab-lv" aria-describedby="lv-hint">${Object.keys(C_TXT).map(c => `<button type="button" role="radio" aria-checked="${rp.c === c}" data-c="${c}" aria-label="${c} ${C_TXT[c]}">${c}<small>${C_TXT[c]}</small></button>`).join('')}</div>
       <div class="chips" role="group" aria-label="ตัวเลือกด่วน">${REPORT_CHIPS.map(c => `<button type="button" class="chip" aria-pressed="${rp.chips.has(c)}" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       <textarea class="memo" id="rp-note" rows="1" maxlength="300" aria-label="บันทึกเพิ่มเติม" placeholder="บันทึกเพิ่มเติม (ถ้ามี)">${esc(rp.note)}</textarea>`;
+  el.dataset.pg = 'result';
   el.innerHTML = `<header class="bar"><button class="ibtn" type="button" id="rs-back" aria-label="กลับหน้าห้องเรียน">${IC.back}</button>
       <div class="t"><b>${esc(r.room)} · ผลคาบ</b><span>${esc(r.subject)}${r.day ? ' · ' + esc(r.day) : ''}</span></div>
       <span class="end st mute">${r.state === 'paper' ? 'แบบกระดาษ' : r.auto ? 'ปิดรับอัตโนมัติ' : 'ปิดรับแล้ว'}</span></header>
@@ -2113,18 +2235,29 @@ function startAdmin(page) {
 function adNav() {
   $('#ad-school').textContent = ME.school || 'ระบบฝึกข้อสอบระดับชาติ';
   const n = issueOpen(A.ov).length;
-  const item = (p, label, badge) => `<button type="button" data-nav="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span>${label}</span>${badge || ''}</button>`;
-  $('#ad-nav').innerHTML = '<span class="grp">รายงาน</span>' +
-    item('week', 'สัปดาห์นี้') + item('items', 'ข้อสอบที่ใช้') + item('usage', 'รายครู / รายห้อง') + item('assess', 'แบบประเมินรวม') +
-    '<span class="grp">ระบบ</span>' +
-    item('system', 'ตั้งค่าและแก้ปัญหา', n ? `<span class="badge" aria-label="ต้องแก้ ${n} เรื่อง">${n}</span>` : '');
+  const badge = n ? `<span class="badge" aria-label="ต้องแก้ ${n} เรื่อง">${n}</span>` : '';
+  const groups = [['รายงาน', [['week', 'สัปดาห์นี้'], ['items', 'ข้อสอบที่ใช้'], ['usage', 'รายครู / รายห้อง'], ['assess', 'แบบประเมินรวม']]],
+    ['ระบบ', [...(ME.canAdmin ? [['config', 'ข้อมูลและการตั้งค่า']] : []), ['system', 'ตรวจระบบและแก้ปัญหา', badge]]]];
+  const item = ([p, label, b]) => `<button type="button" data-nav="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span>${label}</span>${b || ''}</button>`;
+  $('#ad-nav').innerHTML = groups.map(([g, list]) => `<span class="grp">${g}</span>` + list.map(item).join('')).join('');
   $('#ad-foot').innerHTML = (ME.canTeach ? '<button type="button" data-nav="teacher">ห้องเรียนของฉัน</button>' : '') + `<button type="button" id="ad-out">ออกจากระบบ</button>`;
-  $$('.admin [data-nav]').forEach(b => b.onclick = () => {
-    if (b.dataset.nav === 'teacher') return startTeacher();
+  const go = p => {
+    if (p === 'teacher') return startTeacher();
     if (A.dirty && !confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่')) return;
-    A.dirty = false; adShow(b.dataset.nav);
-  });
+    A.dirty = false; adShow(p);
+  };
+  $$('.admin [data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
   $('#ad-out').onclick = doLogout;
+  // มือถือ: ปุ่มเดียวบอกหน้าปัจจุบัน แตะแล้วเลือกหน้าจากแผ่นล่าง
+  const cur = groups.flatMap(g => g[1]).find(x => x[0] === A.page);
+  const mb = $('#ad-menu');
+  mb.innerHTML = `<span>${esc(cur ? cur[1] : 'เมนู')}</span>${n ? badge : ''}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  mb.setAttribute('aria-label', 'เมนู · หน้าปัจจุบัน ' + (cur ? cur[1] : ''));
+  mb.onclick = () => openSheet(sheetHead('เมนู', ME.school || '') + groups.map(([g, list]) => `<span class="sec-label">${g}</span>
+      <div class="list">${list.map(([p, label, b]) => `<button type="button" data-go="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span class="nav-row">${label}${b || ''}</span></button>`).join('')}</div>`).join('') +
+    `<div class="list">${ME.canTeach ? '<button type="button" data-go="teacher">ห้องเรียนของฉัน</button>' : ''}<button type="button" data-go="out" class="red">ออกจากระบบ</button></div>`, () => {
+    $$('#sheet [data-go]').forEach(b => b.onclick = () => { closeSheet(); b.dataset.go === 'out' ? doLogout() : go(b.dataset.go); });
+  });
 }
 
 function adShow(page, level) {
@@ -2137,6 +2270,12 @@ function adShow(page, level) {
   if (page === 'assess') return asmLoad(A.level);
   if (page === 'usage') return dbLoad(DB.level);
   if (page === 'system') return sysLoad();
+  if (page === 'config') return ME.canAdmin ? cfLoad() : adShow('system');
+}
+// ไปแก้ข้อมูลหมวดนั้นในหน้า ข้อมูลและการตั้งค่า
+function cfGo(tab) {
+  if (A.dirty && !confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่')) return;
+  A.dirty = false; CF.tab = tab; adShow('config');
 }
 
 const adMain = () => $('#ad-main');
@@ -2268,15 +2407,17 @@ async function sysLoad(force) {
 function sysRender() {
   const o = A.ov, sh = o.sheets, bi = o.bankInfo || {};
   const open = issueOpen(o), info = o.issues.filter(x => x.tone === 'mute');
-  const fixBtn = k => sh && k && sh[k] ? `<a class="btn sm" href="${esc(sh[k])}" target="_blank" rel="noopener">เปิดชีต${esc(SHEET_NAME[k])} ↗</a>` : '';
+  // ข้อมูลที่แก้ในหน้าเว็บได้ ไปหน้า ข้อมูลและการตั้งค่า · คลังข้อสอบและรายชื่อนักเรียนยังเปิดชีต
+  const fixBtn = k => o.canAdmin && CF_FIX[k] ? `<button class="btn sm" type="button" data-cfix="${CF_FIX[k]}">แก้ไข${esc(SHEET_NAME[k])}</button>`
+    : sh && k && sh[k] ? `<a class="btn sm" href="${esc(sh[k])}" target="_blank" rel="noopener">เปิดชีต${esc(SHEET_NAME[k])} ↗</a>` : '';
   const okReady = o.ready.filter(x => x.ok), badReady = o.ready.filter(x => !x.ok);
   const T2 = o.teachers;
   adMain().innerHTML = `
-    <div class="pg-head"><div class="t"><h1>ตั้งค่าและแก้ปัญหา</h1><p>${o.year ? 'ปีการศึกษา ' + esc(o.year) + ' · ' : ''}ตรวจข้อมูลในชีตทุกครั้งที่เปิดหน้านี้</p></div>
+    <div class="pg-head"><div class="t"><h1>ตรวจระบบและแก้ปัญหา</h1><p>${o.year ? 'ปีการศึกษา ' + esc(o.year) + ' · ' : ''}ตรวจข้อมูลในชีตทุกครั้งที่เปิดหน้านี้</p></div>
       <div class="acts">${sh ? `<a class="btn" href="${esc(sh.settings.split('#')[0])}" target="_blank" rel="noopener">เปิด Google Sheet ↗</a>` : ''}<button class="btn" type="button" id="sy-reload">ตรวจใหม่</button></div></div>
 
     <section class="sec" aria-labelledby="h-fix"><div class="sec-h line"><div class="t"><h2 id="h-fix">${open.length ? `ต้องแก้ ${open.length} เรื่อง` : 'ไม่มีเรื่องที่ต้องแก้'}</h2>
-        <span class="s">${open.length ? 'กดปุ่มเพื่อเปิดชีตที่ต้องแก้ แก้แล้วกด ตรวจใหม่' : 'ข้อมูลหลักครบ และไม่มีรายงานค้าง'}</span></div></div>
+        <span class="s">${open.length ? 'กดปุ่มเพื่อไปแก้ไข แก้แล้วกด ตรวจใหม่' : 'ข้อมูลหลักครบ และไม่มีรายงานค้าง'}</span></div></div>
       <div class="issues fix">${open.map(x => `<div class="${x.tone}"><span class="dot"></span><span class="t"><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></span>${fixBtn(x.fix)}</div>`).join('')}
         ${info.map(x => `<div class="mute"><span class="dot"></span><span class="t"><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></span></div>`).join('')}</div></section>
 
@@ -2299,7 +2440,7 @@ function sysRender() {
           <button class="btn sm" type="button" id="ul-go">ปลดล็อก</button></div></div>
         <div><span class="t"><b>ออกจากระบบครูทุกเครื่อง</b><span>ทุกคนรวมถึงคุณต้องเข้าสู่ระบบใหม่ ใช้เมื่อเปลี่ยนรหัสผ่านหรือสงสัยว่ามีคนใช้บัญชีแทน</span></span>
           <div class="tact"><button class="btn sm red" type="button" id="lo-all">ออกจากระบบทุกเครื่อง</button></div></div>
-        <div><span class="t"><b>เปิดชีตโดยตรง</b><span>แก้ข้อมูลที่ไม่มีในรายการด้านบน</span></span>
+        <div><span class="t"><b>เปิดชีตโดยตรง</b><span>คลังข้อสอบและรายชื่อนักเรียนกรอกในชีต · ข้อมูลอื่นแก้ได้ที่หน้า ข้อมูลและการตั้งค่า</span></span>
           <div class="tact wrap">${Object.keys(SHEET_NAME).filter(k => sh && sh[k]).map(k => `<a class="btn sm" href="${esc(sh[k])}" target="_blank" rel="noopener">${esc(SHEET_NAME[k])} ↗</a>`).join('')}</div></div>
       </div></section>
 
@@ -2309,6 +2450,7 @@ function sysRender() {
         <tbody>${T2.map(t => `<tr><td class="nw m">${esc(t.tid)}</td><td class="b">${esc(t.name)}</td><td class="nw">${esc(t.role)}</td><td class="m">${esc(t.group || '—')}</td>
           <td><span class="st ${!t.active ? 'mute' : t.hasLogin ? 'ok' : 'wait'}">${!t.active ? 'ปิดใช้งาน' : t.hasLogin ? 'พร้อม' : 'ยังไม่ตั้งรหัสผ่าน'}</span></td></tr>`).join('')}</tbody></table></div></details></section>` : ''}` : ''}`;
   $('#sy-reload').onclick = () => sysLoad(true);
+  $$('[data-cfix]', adMain()).forEach(b => b.onclick = () => cfGo(b.dataset.cfix));
   const ul = $('#ul-go');
   if (ul) ul.onclick = async () => {
     const tid = $('#ul-t').value;
@@ -2325,6 +2467,372 @@ function sysRender() {
       try { await api('adminLogoutAll'); closeSheet(); TK.clear(); T.data = null; A.ov = null; A.d = null; DB.d = null; U.cache = {}; showLogin('ออกจากระบบครูทุกเครื่องแล้ว'); }
       catch (e) { b.disabled = false; if (!loginErr(e)) toast(failMsg(e)); }
     }; });
+}
+
+/* ----- ข้อมูลและการตั้งค่า: แก้จากหน้านี้ได้เลย ไม่ต้องเปิดชีต ----- */
+// รายชื่อนักเรียนและคลังข้อสอบยังกรอกในชีต (นำเข้าทีละมาก) · ID และรหัสผ่านจริงไม่ถูกส่งมาหน้าเว็บ เห็นเฉพาะ ID แบบปิดไว้
+const CF = { d: null, tab: 'general', dr: null, tq: '', rq: '' };
+const CF_TABS = [['general', 'ทั่วไป'], ['weeks', 'ปฏิทินสัปดาห์'], ['teachers', 'ครูและสิทธิ์'], ['rooms', 'ห้องเรียน'], ['timetable', 'ครูผู้สอน']];
+const CF_FIX = { settings: 'general', weeks: 'weeks', teachers: 'teachers', rooms: 'rooms', timetable: 'timetable' };
+const DAY_S = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const isoDay = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const thDay = d => `${DAY_S[d.getDay()]} ${d.getDate()} ${TH_MON[d.getMonth()]} ${d.getFullYear() + 543}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const nextMon = () => { const t = new Date(); return addDays(t, (8 - t.getDay()) % 7 || 7); };
+const monBad = v => { const d = isoDay(v); return !d || d.getDay() !== 1; };
+const wkHint = v => { const d = isoDay(v); return !d ? 'ยังไม่ได้เลือกวัน' : d.getDay() !== 1 ? thDay(d) + ' · ไม่ใช่วันจันทร์' : thDay(d) + ' – ' + addDays(d, 4).getDate() + ' ' + TH_MON[addDays(d, 4).getMonth()]; };
+const SET_PCT = ['เกณฑ์นับการใช้ (%)', 'เกณฑ์ใช้ต่อเนื่อง (%)', 'เป้าหมาย KPI (%)'];
+const SET_LV = 'ระดับชั้นที่ใช้ A-Level/TGAT/TPAT';
+const SET_GROUP = [['โรงเรียน', ['ชื่อโรงเรียน', 'ปีการศึกษา', 'ลิงก์หน้านักเรียน']],
+  ['เกณฑ์และเป้าหมาย', ['เวลาปิดรับอัตโนมัติ', 'เกณฑ์นับการใช้ (%)', 'เกณฑ์ใช้ต่อเนื่อง (%)', 'เป้าหมาย KPI (%)', 'เป้าข้อสอบต่อวิชา–ระดับ', SET_LV]]];
+const sheetBtns = (id, label) => `<div class="dock" style="position:static;padding:0;border:0;background:none"><div class="two"><button class="btn-s" type="button" data-x>ยกเลิก</button><button class="btn-p" type="button" id="${id}">${esc(label)}</button></div></div>`;
+const tName = tid => { const t = CF.d.teachers.find(x => x.tid === tid); return t ? t.name : tid; };
+const tcLogin = t => !t.active ? ['mute', 'ปิดใช้งาน'] : t.idMask && t.hasPw ? ['ok', 'พร้อม'] : !t.idMask && !t.hasPw ? ['wait', 'ยังไม่ตั้ง ID และรหัสผ่าน'] : !t.idMask ? ['wait', 'ยังไม่ตั้ง ID'] : ['wait', 'ยังไม่ตั้งรหัสผ่าน'];
+
+async function cfLoad() {
+  adMain().innerHTML = '<div class="loading">กำลังโหลดข้อมูล…</div>';
+  try { CF.d = await api('adminConfigGet'); } catch (e) { if (!loginErr(e)) adErr(e, cfLoad); return; }
+  if (A.page === 'config') cfFresh();
+}
+// ร่างที่กำลังแก้ เริ่มจากค่าที่โหลดมา (ครูบันทึกทีละคน ไม่มีร่าง)
+function cfFresh() {
+  const d = CF.d;
+  CF.dr = { settings: Object.fromEntries(d.settings.map(s => [s.key, s.value])), weeks: JSON.parse(JSON.stringify(d.weeks)),
+    rooms: JSON.parse(JSON.stringify(d.rooms)), timetable: JSON.parse(JSON.stringify(d.timetable)) };
+  A.dirty = false; cfRender();
+}
+function cfDirty() {
+  if (A.dirty) return;
+  A.dirty = true;
+  const b = $('#cf-bar'); if (b) b.hidden = false;
+}
+
+function cfRender(keepY) {
+  const y = window.scrollY, d = CF.d;
+  const dl = (id, list) => `<datalist id="${id}">${list.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`;
+  adMain().innerHTML = `
+    <div class="pg-head"><div class="t"><h1>ข้อมูลและการตั้งค่า</h1><p>บันทึกแล้วมีผลกับทุกคนทันที · รายชื่อนักเรียนและคลังข้อสอบยังกรอกในชีต</p></div>
+      <div class="acts"><button class="btn" type="button" id="cf-reload">โหลดใหม่</button></div></div>
+    <div class="tabs" role="tablist" aria-label="หมวดข้อมูล">${CF_TABS.map(([k, l]) => `<button type="button" role="tab" data-cft="${k}" aria-selected="${k === CF.tab}">${l}</button>`).join('')}</div>
+    ${CF_VIEW[CF.tab]()}
+    ${dl('cf-lv', d.levels)}${dl('cf-sub', d.subjects)}${dl('cf-grp', d.groups)}
+    <div class="savebar" id="cf-bar" role="region" aria-label="การแก้ไขที่ยังไม่บันทึก" ${A.dirty ? '' : 'hidden'}><span id="cf-msg" aria-live="polite">มีการแก้ไขที่ยังไม่บันทึก</span>
+      <button class="btn sm" type="button" id="cf-undo">ยกเลิก</button><button class="btn sm pri" type="button" id="cf-save">บันทึก</button></div>`;
+  $$('[data-cft]', adMain()).forEach(b => b.onclick = () => {
+    if (b.dataset.cft === CF.tab) return;
+    if (A.dirty && !confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการทิ้งการแก้ไขหรือไม่')) return;
+    CF.tab = b.dataset.cft; cfFresh();
+  });
+  $('#cf-reload').onclick = () => { if (A.dirty && !confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการทิ้งการแก้ไขหรือไม่')) return; A.dirty = false; cfLoad(); };
+  $('#cf-undo').onclick = cfFresh;
+  $('#cf-save').onclick = cfSave;
+  CF_BIND[CF.tab]();
+  if (keepY) window.scrollTo(0, y);
+}
+
+async function cfSave() {
+  const b = $('#cf-save'), bar = $('#cf-bar'), msg = $('#cf-msg'), dr = CF.dr;
+  const call = {
+    general: () => api('adminSettingsSave', dr.settings),
+    weeks: () => api('adminWeeksSave', dr.weeks),
+    rooms: () => api('adminRoomsSave', dr.rooms.map(r => ({ room: r.room, level: r.level, size: r.size, homeroom: r.homeroom.join(', ') }))),
+    timetable: () => api('adminTimetableSave', dr.timetable)
+  }[CF.tab];
+  if (!call) return;
+  b.disabled = true; b.textContent = 'กำลังบันทึก…';
+  bar.classList.remove('err'); msg.textContent = 'มีการแก้ไขที่ยังไม่บันทึก';
+  try {
+    const r = await call();
+    if (CF.tab === 'general' && dr.settings['ชื่อโรงเรียน']) ME.school = dr.settings['ชื่อโรงเรียน'];
+    A.dirty = false; toast(r); cfStale(); cfLoad();
+  } catch (e) {
+    if (loginErr(e)) return;
+    b.disabled = false; b.textContent = 'บันทึก';
+    bar.classList.add('err'); msg.textContent = 'บันทึกไม่ได้ · ' + failMsg(e);
+  }
+}
+// ข้อมูลหลักเปลี่ยน: หน้าอื่นที่โหลดไว้ต้องโหลดใหม่ · ป้ายเรื่องที่ต้องแก้ในเมนูตรวจใหม่เบื้องหลัง
+function cfStale() { U.cache = {}; DB.d = null; A.d = null; ovFetch(true).catch(() => {}); }
+
+const CF_VIEW = {
+  general() {
+    const d = CF.d, v = CF.dr.settings, by = Object.fromEntries(d.settings.map(s => [s.key, s]));
+    let n = 0;
+    const ctl = (s, id) => {
+      const val = v[s.key] ?? '', at = `id="${id}" data-set="${esc(s.key)}" aria-labelledby="${id}-l"${s.desc ? ` aria-describedby="${id}-d"` : ''}`;
+      if (s.key === 'เวลาปิดรับอัตโนมัติ') return `<input class="box" type="time" ${at} value="${esc(val.replace('.', ':').replace(/^(\d):/, '0$1:'))}" style="width:150px">`;
+      if (SET_PCT.includes(s.key)) return `<span class="cf-unit"><input class="box" type="number" min="1" max="100" step="1" inputmode="numeric" ${at} value="${esc(val)}"> %</span>`;
+      if (s.key === 'เป้าข้อสอบต่อวิชา–ระดับ') return `<span class="cf-unit"><input class="box" type="number" min="1" step="1" inputmode="numeric" ${at} value="${esc(val)}"> ข้อ</span>`;
+      if (s.key === 'ปีการศึกษา') return `<input class="box" inputmode="numeric" maxlength="4" ${at} value="${esc(val)}" style="width:110px">`;
+      if (s.key === 'ลิงก์หน้านักเรียน') return `<input class="box" type="url" ${at} value="${esc(val)}" placeholder="เว้นว่าง = ใช้ลิงก์ของระบบ">`;
+      if (s.key === SET_LV) {
+        const on = val.split(/[,\s]+/).filter(Boolean), all = [...new Set([...d.levels, ...on])];
+        return `<div class="cf-chk" role="group" aria-labelledby="${id}-l">${all.map(l => `<label class="ck"><input type="checkbox" data-lvset value="${esc(l)}" ${on.includes(l) ? 'checked' : ''}> ${esc(l)}</label>`).join('') || '<span class="m">ยังไม่มีระดับชั้น เพิ่มห้องเรียนก่อน</span>'}</div>`;
+      }
+      return `<input class="box" ${at} value="${esc(val)}" maxlength="${s.key === 'ชื่อโรงเรียน' ? 120 : 500}">`;
+    };
+    const row = s => { const id = 'set-' + (n++);
+      return `<div><span class="t"><b id="${id}-l">${esc(s.key)}</b>${s.desc ? `<span id="${id}-d">${esc(s.desc)}</span>` : ''}</span>${ctl(s, id)}</div>`; };
+    const extra = d.settings.filter(s => s.extra);
+    return SET_GROUP.map(([h, keys]) => `<section class="sec"><div class="sec-h line"><h2>${h}</h2></div>
+      <div class="cf-rows">${keys.filter(k => by[k]).map(k => row(by[k])).join('')}</div></section>`).join('') +
+      (extra.length ? `<section class="sec"><div class="sec-h line"><div class="t"><h2>รายการอื่นในชีตตั้งค่า</h2><span class="s">ผู้ดูแลเพิ่มไว้เอง</span></div></div><div class="cf-rows">${extra.map(row).join('')}</div></section>` : '');
+  },
+  weeks() {
+    const w = CF.dr.weeks, q = w.filter(x => x.quota).length;
+    return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ปฏิทินสัปดาห์ ${w.length} สัปดาห์</h2>
+        <span class="s">นับโควตา ${q} สัปดาห์ · สัปดาห์ที่ไม่นับ (สอบ หยุดยาว) ไม่ถือว่าห้องขาดการใช้</span></div>
+        <div class="tact"><button class="btn sm" type="button" id="wk-gen">สร้างทั้งภาคเรียน</button><button class="btn sm" type="button" id="wk-add">เพิ่มสัปดาห์</button></div></div>
+      <div class="tw"><table class="tb cf"><thead><tr><th>สัปดาห์ที่</th><th>วันจันทร์ของสัปดาห์</th><th class="c">นับโควตา</th><th>หมายเหตุ</th><th><span class="sr">ลบ</span></th></tr></thead>
+      <tbody>${w.length ? w.map((x, i) => `<tr>
+        <td data-label="สัปดาห์ที่"><input class="cfi n" type="number" min="1" max="99" inputmode="numeric" data-w="${i}" data-k="n" value="${esc(x.n || '')}" aria-label="สัปดาห์ที่"></td>
+        <td data-label="วันจันทร์"><input class="cfi" type="date" data-w="${i}" data-k="mon" value="${esc(x.mon)}" aria-label="วันจันทร์ของสัปดาห์ที่ ${esc(x.n)}" style="width:170px">
+          <div class="hint${monBad(x.mon) ? ' bad' : ''}" id="wh-${i}">${wkHint(x.mon)}</div></td>
+        <td class="c" data-label="นับโควตา"><input type="checkbox" class="cbx" data-w="${i}" data-k="quota" ${x.quota ? 'checked' : ''} aria-label="นับโควตาสัปดาห์ที่ ${esc(x.n)}"></td>
+        <td data-label="หมายเหตุ"><input class="cfi" data-w="${i}" data-k="note" maxlength="200" value="${esc(x.note)}" placeholder="เช่น หยุดปีใหม่" aria-label="หมายเหตุสัปดาห์ที่ ${esc(x.n)}" style="min-width:200px"></td>
+        <td class="r"><button class="del" type="button" data-wdel="${i}" aria-label="ลบสัปดาห์ที่ ${esc(x.n)}">${IC.close}</button></td></tr>`).join('')
+        : '<tr><td colspan="5" class="m">ยังไม่มีปฏิทิน กด สร้างทั้งภาคเรียน</td></tr>'}</tbody></table></div></section>`;
+  },
+  teachers() {
+    const T = CF.d.teachers, ok = T.filter(t => t.active && t.idMask && t.hasPw).length, off = T.filter(t => !t.active).length;
+    return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ครูและสิทธิ์ ${T.length} คน</h2>
+        <span class="s">เข้าระบบได้ ${ok} คน${T.length - off - ok ? ` · ยังไม่ตั้ง ID หรือรหัสผ่าน ${T.length - off - ok} คน` : ''}${off ? ` · ปิดใช้งาน ${off} คน` : ''} · บันทึกทีละคน</span></div>
+        <button class="btn sm pri" type="button" id="tc-add">เพิ่มครู</button></div>
+      <div class="fbar one"><input class="box" type="search" id="tc-q" placeholder="ค้นหา รหัส ชื่อ กลุ่มสาระ หรือบทบาท" value="${esc(CF.tq)}" aria-label="ค้นหาครู"></div>
+      <div class="tw"><table class="tb"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>กลุ่มสาระ</th><th>บทบาท</th><th>เข้าระบบ</th><th><span class="sr">แก้ไข</span></th></tr></thead>
+        <tbody id="tc-body">${tcRows()}</tbody></table></div></section>`;
+  },
+  rooms() {
+    const R = CF.dr.rooms, total = R.reduce((t, r) => t + (Number(r.size) || 0), 0);
+    return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ห้องเรียน ${R.length} ห้อง</h2>
+        <span class="s">นักเรียนรวม ${total.toLocaleString('en-US')} คน · จำนวนนักเรียนใช้คิดร้อยละการใช้ · ครูประจำชั้นส่งลิงก์แบบประเมินต่อให้ห้อง</span></div>
+        <button class="btn sm" type="button" id="rm-add">เพิ่มห้อง</button></div>
+      <div class="tw"><table class="tb cf"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th>จำนวนนักเรียน</th><th>ครูประจำชั้น</th><th><span class="sr">ลบ</span></th></tr></thead>
+      <tbody>${R.length ? R.map((r, i) => `<tr>
+        <td data-label="ห้อง">${r.isNew ? `<input class="cfi sm" data-r="${i}" data-k="room" maxlength="20" value="${esc(r.room)}" placeholder="เช่น ม.1/1" aria-label="ชื่อห้อง">` : `<span class="b">${esc(r.room)}</span>`}</td>
+        <td data-label="ระดับชั้น"><input class="cfi sm" list="cf-lv" data-r="${i}" data-k="level" maxlength="20" value="${esc(r.level)}" placeholder="เช่น ม.1" aria-label="ระดับชั้นของห้อง ${esc(r.room)}"></td>
+        <td data-label="จำนวนนักเรียน"><input class="cfi n" type="number" min="1" max="99" inputmode="numeric" data-r="${i}" data-k="size" value="${esc(r.size || '')}" aria-label="จำนวนนักเรียนห้อง ${esc(r.room)}"></td>
+        <td data-label="ครูประจำชั้น"><button class="cf-pick" type="button" data-hr="${i}" aria-label="ครูประจำชั้นห้อง ${esc(r.room)}: ${esc(r.homeroom.map(tName).join(', ') || 'ยังไม่ได้เลือก')}">${r.homeroom.length ? esc(r.homeroom.map(tName).join(', ')) : '<span class="m">เลือกครู</span>'}</button></td>
+        <td class="r"><button class="del" type="button" data-rdel="${i}" ${r.used ? 'disabled title="มีรายชื่อนักเรียนหรือรอบที่ใช้แล้ว ลบไม่ได้"' : ''} aria-label="ลบห้อง ${esc(r.room)}">${IC.close}</button></td></tr>`).join('')
+        : '<tr><td colspan="5" class="m">ยังไม่มีห้องเรียน กด เพิ่มห้อง</td></tr>'}</tbody></table></div></section>`;
+  },
+  timetable() {
+    const L = CF.dr.timetable, nT = new Set(L.map(x => x.tid).filter(Boolean)).size;
+    return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ครูผู้สอน ${L.length} รายการ</h2>
+        <span class="s">ครู ${nT} คน · ห้อง–วิชาในรายการนี้จะขึ้นในหน้าครูคนนั้นให้เลือกข้อและเปิดรับคำตอบ</span></div>
+        <div class="tact"><button class="btn sm" type="button" id="tt-add">เพิ่มแถว</button><button class="btn sm pri" type="button" id="tt-bulk">เพิ่มหลายห้อง</button></div></div>
+      <div class="fbar one"><input class="box" type="search" id="tt-q" placeholder="ค้นหา ครู ห้อง หรือวิชา" value="${esc(CF.rq)}" aria-label="ค้นหาครูผู้สอน"></div>
+      <div class="tw"><table class="tb cf"><thead><tr><th>ครู</th><th>ห้อง</th><th>วิชา</th><th><span class="sr">ลบ</span></th></tr></thead>
+        <tbody id="tt-body">${ttRows()}</tbody></table></div></section>`;
+  }
+};
+
+function tcRows() {
+  const q = CF.tq.trim().toLowerCase();
+  const rows = CF.d.teachers.filter(t => !q || [t.tid, t.name, t.group, t.role].join(' ').toLowerCase().includes(q));
+  return rows.map(t => { const s = tcLogin(t);
+    return `<tr><td class="nw m">${esc(t.tid)}</td><td class="b">${esc(t.name)}${t.tid === CF.d.me ? ' <span class="m" style="font-weight:400">(คุณ)</span>' : ''}</td>
+      <td class="m">${esc(t.group || '—')}</td><td class="nw">${esc(t.role)}</td>
+      <td><span class="st ${s[0]}">${s[1]}</span>${t.idMask && t.active ? `<div class="m" style="font-size:12px">ID ${esc(t.idMask)}</div>` : ''}</td>
+      <td class="r"><button class="btn sm" type="button" data-tc="${esc(t.tid)}" aria-label="แก้ไข ${esc(t.name)}">แก้ไข</button></td></tr>`; }).join('')
+    || `<tr><td colspan="6" class="m">${CF.d.teachers.length ? 'ไม่พบครูที่ค้นหา' : 'ยังไม่มีครู กด เพิ่มครู'}</td></tr>`;
+}
+
+function ttRows() {
+  const d = CF.d, q = CF.rq.trim().toLowerCase();
+  const rows = CF.dr.timetable.map((x, i) => [x, i]).filter(([x]) => !q || [x.tid, tName(x.tid), x.room, x.subject].join(' ').toLowerCase().includes(q));
+  const tOpt = '<option value="">เลือกครู</option>' + d.teachers.map(t => `<option value="${esc(t.tid)}">${esc(t.name)} · ${esc(t.tid)}${t.active ? '' : ' (ปิดใช้งาน)'}</option>`).join('');
+  const rOpt = '<option value="">เลือกห้อง</option>' + d.rooms.map(r => `<option value="${esc(r.room)}">${esc(r.room)}</option>`).join('');
+  return rows.map(([x, i]) => `<tr>
+      <td class="wide" data-label="ครู"><select class="cfi" data-t="${i}" data-k="tid" aria-label="ครู" style="min-width:220px">${tOpt}</select></td>
+      <td data-label="ห้อง"><select class="cfi" data-t="${i}" data-k="room" aria-label="ห้อง" style="min-width:110px">${rOpt}</select></td>
+      <td data-label="วิชา"><input class="cfi" list="cf-sub" data-t="${i}" data-k="subject" maxlength="80" value="${esc(x.subject)}" placeholder="เช่น คณิตศาสตร์" aria-label="วิชา" style="min-width:180px"></td>
+      <td class="r"><button class="del" type="button" data-tdel="${i}" aria-label="ลบแถว ${esc(x.room)} ${esc(x.subject)}">${IC.close}</button></td></tr>`).join('')
+    || `<tr><td colspan="4" class="m">${CF.dr.timetable.length ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีครูผู้สอน กด เพิ่มหลายห้อง'}</td></tr>`;
+}
+function ttBindRows() {
+  const L = CF.dr.timetable;
+  $$('#tt-body [data-t]').forEach(el => {
+    const x = L[+el.dataset.t], k = el.dataset.k;
+    if (el.tagName === 'SELECT') {
+      el.value = x[k] || '';
+      // ค่าเดิมในชีตที่ไม่มีในรายชื่อ (รหัสครูผิด/ห้องถูกลบ) แสดงให้เห็นว่าต้องแก้
+      if (x[k] && el.value !== x[k]) { el.insertAdjacentHTML('beforeend', `<option value="${esc(x[k])}">${esc(x[k])} (ไม่พบ)</option>`); el.value = x[k]; el.classList.add('bad'); }
+    }
+    el.oninput = el.onchange = () => { x[k] = el.value.trim(); if (el.tagName === 'SELECT') el.classList.remove('bad'); cfDirty(); };
+  });
+  $$('#tt-body [data-tdel]').forEach(b => b.onclick = () => { L.splice(+b.dataset.tdel, 1); cfDirty(); ttRefresh(); });
+}
+function ttRefresh() { $('#tt-body').innerHTML = ttRows(); ttBindRows(); }
+
+const CF_BIND = {
+  general() {
+    $$('[data-set]', adMain()).forEach(el => el.oninput = () => { CF.dr.settings[el.dataset.set] = el.value.trim(); cfDirty(); });
+    const lv = $$('[data-lvset]', adMain());
+    lv.forEach(c => c.onchange = () => { CF.dr.settings[SET_LV] = lv.filter(x => x.checked).map(x => x.value).join(', '); cfDirty(); });
+  },
+  weeks() {
+    const W = CF.dr.weeks;
+    $$('[data-w]', adMain()).forEach(el => el.oninput = el.onchange = () => {
+      const x = W[+el.dataset.w], k = el.dataset.k;
+      x[k] = k === 'quota' ? el.checked : k === 'n' ? (Number(el.value) || '') : el.value;
+      if (k === 'mon') { const h = $('#wh-' + el.dataset.w); h.textContent = wkHint(x.mon); h.classList.toggle('bad', monBad(x.mon)); }
+      cfDirty();
+    });
+    $$('[data-wdel]', adMain()).forEach(b => b.onclick = () => { W.splice(+b.dataset.wdel, 1); cfDirty(); cfRender(true); });
+    $('#wk-add').onclick = () => {
+      const last = W[W.length - 1], d = last && isoDay(last.mon) ? addDays(isoDay(last.mon), 7) : nextMon();
+      W.push({ n: W.reduce((m, x) => Math.max(m, Number(x.n) || 0), 0) + 1, mon: isoOf(d), quota: true, note: '' });
+      cfDirty(); cfRender(true);
+      const ins = $$('[data-k="note"]', adMain()); ins.length && ins[ins.length - 1].focus();
+    };
+    $('#wk-gen').onclick = wkGen;
+  },
+  teachers() {
+    const bind = () => $$('[data-tc]', adMain()).forEach(b => b.onclick = () => tcEdit(b.dataset.tc));
+    bind();
+    $('#tc-q').oninput = e => { CF.tq = e.target.value; $('#tc-body').innerHTML = tcRows(); bind(); };
+    $('#tc-add').onclick = () => tcEdit('');
+  },
+  rooms() {
+    const R = CF.dr.rooms;
+    $$('[data-r]', adMain()).forEach(el => el.oninput = () => {
+      const x = R[+el.dataset.r], k = el.dataset.k;
+      x[k] = k === 'size' ? (Number(el.value) || '') : el.value.trim();
+      cfDirty();
+    });
+    $$('[data-hr]', adMain()).forEach(b => b.onclick = () => hrPick(+b.dataset.hr));
+    $$('[data-rdel]', adMain()).forEach(b => b.onclick = () => { R.splice(+b.dataset.rdel, 1); cfDirty(); cfRender(true); });
+    $('#rm-add').onclick = () => {
+      R.push({ room: '', level: '', size: '', homeroom: [], isNew: true, used: false });
+      cfDirty(); cfRender(true);
+      const ins = $$('[data-k="room"]', adMain()); ins.length && ins[ins.length - 1].focus();
+    };
+  },
+  timetable() {
+    ttBindRows();
+    $('#tt-q').oninput = e => { CF.rq = e.target.value; ttRefresh(); };
+    $('#tt-add').onclick = () => {
+      CF.dr.timetable.push({ tid: '', room: '', subject: '' });
+      CF.rq = ''; $('#tt-q').value = ''; cfDirty(); ttRefresh();
+      const s = $$('#tt-body select[data-k="tid"]'); s.length && s[s.length - 1].focus();
+    };
+    $('#tt-bulk').onclick = ttBulk;
+  }
+};
+
+// สร้างปฏิทินทั้งภาคเรียนจากวันจันทร์แรก · สัปดาห์ที่วันตรงกับของเดิม คงหมายเหตุและการนับโควตาไว้
+function wkGen() {
+  const W = CF.dr.weeks, first = W.length && isoDay(W[0].mon) ? W[0].mon : isoOf(nextMon());
+  openSheet(sheetHead('สร้างปฏิทินทั้งภาคเรียน', W.length ? `แทนที่ปฏิทินเดิม ${W.length} สัปดาห์ · สัปดาห์ที่ตรงกับของเดิมคงหมายเหตุไว้` : 'สร้างแล้วแก้หมายเหตุและสัปดาห์ที่ไม่นับโควตาได้') + `
+    <div class="field"><label for="g-start">วันจันทร์ของสัปดาห์แรก</label><input class="input" type="date" id="g-start" value="${esc(first)}"><span class="note" id="g-hint">${wkHint(first)}</span></div>
+    <div class="field"><label for="g-n">จำนวนสัปดาห์</label><input class="input" type="number" id="g-n" min="1" max="40" inputmode="numeric" value="${W.length || 18}"></div>
+    <span class="err" id="g-err" role="alert"></span>${sheetBtns('g-go', 'สร้างปฏิทิน')}`, () => {
+    $('#g-start').oninput = e => { $('#g-hint').textContent = wkHint(e.target.value); };
+    $('#g-go').onclick = () => {
+      const v = $('#g-start').value, n = Number($('#g-n').value);
+      if (monBad(v)) { $('#g-err').textContent = 'เลือกวันจันทร์ของสัปดาห์แรก'; return; }
+      if (!(n >= 1 && n <= 40)) { $('#g-err').textContent = 'จำนวนสัปดาห์ต้องเป็น 1–40'; return; }
+      const old = Object.fromEntries(W.map(x => [x.mon, x]));
+      CF.dr.weeks = Array.from({ length: n }, (_, i) => { const mon = isoOf(addDays(isoDay(v), i * 7)), o = old[mon];
+        return { n: i + 1, mon, quota: o ? o.quota : true, note: o ? o.note : '' }; });
+      closeSheet(); cfDirty(); cfRender(true);
+      toast(`สร้าง ${n} สัปดาห์แล้ว ตรวจแล้วกด บันทึก`);
+    };
+  });
+}
+
+// เพิ่ม/แก้ครูทีละคน บันทึกทันที · ไม่แสดง ID และรหัสผ่านเดิม กรอกใหม่ = เปลี่ยน
+function tcEdit(tid) {
+  const d = CF.d, t = tid ? d.teachers.find(x => x.tid === tid) : null, isNew = !t, self = !!t && t.tid === d.me;
+  const x = t || { tid: '', name: '', group: '', role: d.roles[0], active: true, idMask: '', hasPw: false };
+  let active = x.active;
+  openSheet(sheetHead(isNew ? 'เพิ่มครู' : x.name, isNew ? 'ตั้ง ID และรหัสผ่านพร้อมกันได้เลย หรือตั้งทีหลังก็ได้' : `${x.tid} · ${tcLogin(x)[1]}${x.pwAt ? ' · ตั้งรหัสผ่านเมื่อ ' + x.pwAt : ''}`) + `
+    ${isNew ? `<div class="field"><label for="tc-id">รหัสครู</label><input class="input" id="tc-id" maxlength="20" autocomplete="off" spellcheck="false" placeholder="เช่น T015" aria-describedby="tc-id-n"><span class="note" id="tc-id-n">ใช้อ้างอิงในระบบ เปลี่ยนภายหลังไม่ได้</span></div>` : ''}
+    <div class="field"><label for="tc-name">ชื่อที่แสดง</label><input class="input" id="tc-name" maxlength="80" value="${esc(x.name)}" placeholder="เช่น ครูสมศรี ใจดี"></div>
+    <div class="field"><label for="tc-grp">กลุ่มสาระ</label><input class="input" id="tc-grp" list="cf-grp" maxlength="80" value="${esc(x.group)}" placeholder="เช่น คณิตศาสตร์"></div>
+    <div class="field"><label for="tc-role">บทบาท</label><select class="input" id="tc-role" ${self ? 'disabled aria-describedby="tc-self"' : ''}>${d.roles.map(r => `<option ${r === x.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    <div class="cf-sw"><span class="t"><b id="tc-act-l">ใช้งานได้</b><span>ปิดใช้งาน = เข้าระบบไม่ได้ แต่ประวัติการใช้ยังอยู่</span></span>
+      <button type="button" class="sw" role="switch" id="tc-act" aria-checked="${active}" aria-labelledby="tc-act-l" ${self ? 'disabled' : ''}></button></div>
+    ${self ? '<span class="note" id="tc-self">บทบาทและการใช้งานของบัญชีตัวเองเปลี่ยนไม่ได้ ให้ผู้ดูแลคนอื่นทำแทน</span>' : ''}
+    <span class="sec-label">การเข้าสู่ระบบ</span>
+    <div class="field"><label for="tc-13">ID (รหัส 13 หลัก)</label><input class="input num id13" id="tc-13" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="${x.idMask ? 'เว้นว่าง = ใช้ ID เดิม' : 'x-xxxx-xxxxx-xx-x'}" aria-describedby="tc-13n">
+      <span class="note" id="tc-13n">${x.idMask ? 'ตั้งไว้แล้ว ' + esc(x.idMask) + ' · กรอกเฉพาะเมื่อต้องการเปลี่ยน' : 'ใส่เฉพาะตัวเลข ระบบเว้นขีดให้เอง'}</span></div>
+    <div class="field"><label for="tc-pw">${x.hasPw ? 'ตั้งรหัสผ่านใหม่' : 'รหัสผ่าน'}</label>
+      <div class="pw-wrap"><input class="input" id="tc-pw" autocomplete="off" spellcheck="false" maxlength="64" placeholder="${x.hasPw ? 'เว้นว่าง = ใช้รหัสผ่านเดิม' : 'อย่างน้อย ' + d.pwMin + ' ตัว'}" aria-describedby="tc-pw-n"><button type="button" class="pw-eye" id="tc-gen">สุ่มให้</button></div>
+      <span class="note" id="tc-pw-n">อย่างน้อย ${d.pwMin} ตัว · ระบบไม่แสดงรหัสผ่านเดิม จดรหัสใหม่ไว้แจ้งครู${isNew ? '' : ' · เปลี่ยน ID หรือรหัสผ่านแล้ว เครื่องที่ครูคนนี้เข้าไว้ต้องเข้าระบบใหม่'}</span></div>
+    ${!isNew && x.idMask ? '<button class="link" type="button" id="tc-unlock" style="align-self:flex-start;min-height:44px">ปลดล็อก กรณีครูกรอกรหัสผิดเกิน 15 ครั้ง</button>' : ''}
+    <span class="err" id="tc-err" role="alert"></span>
+    ${sheetBtns('tc-save', isNew ? 'เพิ่มครู' : 'บันทึก')}`, () => {
+    bindId13($('#tc-13'), $('#tc-13n'), x.idMask ? 'ตั้งไว้แล้ว ' + x.idMask + ' · กรอกเฉพาะเมื่อต้องการเปลี่ยน' : 'ใส่เฉพาะตัวเลข ระบบเว้นขีดให้เอง');
+    $('#tc-act').onclick = e => { active = !active; e.currentTarget.setAttribute('aria-checked', active); };
+    $('#tc-gen').onclick = () => {
+      const abc = 'abcdefghjkmnpqrstuvwxyz23456789', r = new Uint32Array(8);
+      crypto.getRandomValues(r);
+      const pw = $('#tc-pw'); pw.value = Array.from(r, n => abc[n % abc.length]).join(''); pw.focus(); pw.select();
+    };
+    const ul = $('#tc-unlock');
+    if (ul) ul.onclick = async () => {
+      ul.disabled = true;
+      try { toast(await api('adminUnlockTeacher', x.tid)); } catch (e) { if (!loginErr(e)) $('#tc-err').textContent = failMsg(e); }
+      ul.disabled = false;
+    };
+    $('#tc-save').onclick = async () => {
+      const err = $('#tc-err'), b = $('#tc-save'), id = $('#tc-13').value.replace(/\D/g, ''), pw = $('#tc-pw').value.trim();
+      const body = { tid: isNew ? $('#tc-id').value.trim().toUpperCase() : x.tid, isNew, name: $('#tc-name').value.trim(), group: $('#tc-grp').value.trim(),
+        role: $('#tc-role').value, active, id, pw };
+      const bad = isNew && !body.tid ? ['tc-id', 'กรอกรหัสครู'] : isNew && d.teachers.some(t => t.tid === body.tid) ? ['tc-id', 'รหัสครู ' + body.tid + ' มีอยู่แล้ว']
+        : !body.name ? ['tc-name', 'กรอกชื่อที่แสดง'] : id && id.length !== 13 ? ['tc-13', `ID ต้องมี 13 หลัก (กรอกแล้ว ${id.length} หลัก)`]
+        : pw && pw.length < d.pwMin ? ['tc-pw', `รหัสผ่านต้องมีอย่างน้อย ${d.pwMin} ตัว`] : null;
+      if (bad) { err.textContent = bad[1]; $('#' + bad[0]).focus(); return; }
+      err.textContent = ''; b.disabled = true; b.textContent = 'กำลังบันทึก…';
+      try { const m = await api('adminTeacherSave', body); closeSheet(); toast(m); cfStale(); cfLoad(); }
+      catch (e) { b.disabled = false; b.textContent = isNew ? 'เพิ่มครู' : 'บันทึก'; if (!loginErr(e)) err.textContent = failMsg(e); }
+    };
+  });
+}
+
+// ครูประจำชั้น (เลือกได้หลายคน)
+function hrPick(i) {
+  const r = CF.dr.rooms[i], sel = new Set(r.homeroom);
+  const T = CF.d.teachers.filter(t => t.active || sel.has(t.tid));
+  openSheet(sheetHead('ครูประจำชั้น ' + (r.room || 'ห้องใหม่'), 'เลือกได้หลายคน · ต้องเป็นครูที่เข้าระบบได้ จึงส่งลิงก์แบบประเมินต่อให้ห้องได้') + `
+    <input class="input" type="search" id="hr-q" placeholder="ค้นหาชื่อหรือรหัสครู" aria-label="ค้นหาครู">
+    <div class="pick-list" id="hr-list">${T.map(t => `<label data-s="${esc((t.tid + ' ' + t.name + ' ' + t.group).toLowerCase())}"><input type="checkbox" value="${esc(t.tid)}" ${sel.has(t.tid) ? 'checked' : ''}>
+      <span>${esc(t.name)}</span><small>${esc(t.tid)}${t.active && t.idMask && t.hasPw ? '' : ' · ยังเข้าระบบไม่ได้'}</small></label>`).join('')}</div>
+    ${sheetBtns('hr-ok', 'ตกลง')}`, () => {
+    $('#hr-q').oninput = e => { const q = e.target.value.trim().toLowerCase(); $$('#hr-list label').forEach(l => { l.hidden = !!q && !l.dataset.s.includes(q); }); };
+    $('#hr-ok').onclick = () => {
+      const next = $$('#hr-list input:checked').map(c => c.value);
+      closeSheet();
+      if (next.join() !== r.homeroom.join()) { r.homeroom = next; cfDirty(); cfRender(true); }
+    };
+  });
+}
+
+// ครู 1 คน วิชาเดียว หลายห้อง
+function ttBulk() {
+  const d = CF.d, L = CF.dr.timetable, levels = [...new Set(d.rooms.map(r => r.level))];
+  if (!d.rooms.length) return toast('ยังไม่มีห้องเรียน เพิ่มห้องในแท็บ ห้องเรียน ก่อน');
+  openSheet(sheetHead('เพิ่มครูผู้สอนหลายห้อง', 'ครู 1 คน วิชาเดียวกัน เลือกได้หลายห้อง') + `
+    <div class="field"><label for="tb-t">ครู</label><select class="input" id="tb-t"><option value="">เลือกครู</option>${d.teachers.filter(t => t.active).map(t => `<option value="${esc(t.tid)}">${esc(t.name)} · ${esc(t.tid)}</option>`).join('')}</select></div>
+    <div class="field"><label for="tb-s">วิชา</label><input class="input" id="tb-s" list="cf-sub" maxlength="80" placeholder="เช่น คณิตศาสตร์"></div>
+    <div class="field"><span class="lab" id="tb-r-l">ห้อง</span><div class="room-lvs" role="group" aria-labelledby="tb-r-l">${levels.map(lv => `<div><div class="room-lv"><span>${esc(lv || 'ไม่ระบุระดับ')}</span><button class="link" type="button" data-lvall="${esc(lv)}">เลือกทั้งระดับ</button></div>
+      <div class="room-grid">${d.rooms.filter(r => r.level === lv).map(r => `<label><input type="checkbox" value="${esc(r.room)}" data-lv="${esc(lv)}"> ${esc(r.room)}</label>`).join('')}</div></div>`).join('')}</div></div>
+    <span class="err" id="tb-err" role="alert"></span>${sheetBtns('tb-ok', 'เพิ่ม')}`, () => {
+    $$('[data-lvall]').forEach(b => b.onclick = () => { const cs = $$('.room-grid input').filter(c => c.dataset.lv === b.dataset.lvall), on = !cs.every(c => c.checked); cs.forEach(c => { c.checked = on; }); });
+    $('#tb-ok').onclick = () => {
+      const tid = $('#tb-t').value, sub = $('#tb-s').value.trim(), rooms = $$('.room-grid input:checked').map(c => c.value);
+      const bad = !tid ? ['tb-t', 'เลือกครู'] : !sub ? ['tb-s', 'กรอกวิชา'] : !rooms.length ? [null, 'เลือกอย่างน้อย 1 ห้อง'] : null;
+      if (bad) { $('#tb-err').textContent = bad[1]; bad[0] && $('#' + bad[0]).focus(); return; }
+      let n = 0;
+      rooms.forEach(room => { if (!L.some(x => x.tid === tid && x.room === room && x.subject === sub)) { L.push({ tid, room, subject: sub }); n++; } });
+      closeSheet();
+      if (n) { CF.rq = ''; cfDirty(); cfRender(true); }
+      toast(n ? `เพิ่ม ${n} ห้องแล้ว กด บันทึก เพื่อใช้งาน` : 'มีครบทุกห้องที่เลือกแล้ว');
+    };
+  });
 }
 
 /* ----- แบบประเมินรายระดับชั้น ----- */
@@ -2356,7 +2864,7 @@ function asmRender() {
       <div class="acts">${asmActs(d, phase)}</div></div>${tabs}
     ${edit ? '' : '<div class="notice">สิทธิ์ดูอย่างเดียว ผู้ดูแลระบบเป็นผู้แก้ไขและประกาศแบบประเมิน</div>'}
     ${(d.uncovered || []).length ? `<div class="notice wait" role="note"><span><b>${d.uncovered.length} ห้องไม่มีครูประจำชั้นที่ส่งลิงก์ต่อได้:</b> ${d.uncovered.map(x => `${esc(x.room)} (${esc(x.why)})`).join(' · ')}
-      <br>กรุณาแก้ไขในชีตห้องเรียนหรือชีตครู หรือส่งข้อความให้ห้องเหล่านี้จากตารางความคืบหน้า</span></div>` : ''}
+      <br>แก้ไขได้ที่หน้า ข้อมูลและการตั้งค่า (ห้องเรียน หรือ ครูและสิทธิ์) หรือส่งข้อความให้ห้องเหล่านี้จากตารางความคืบหน้า</span></div>` : ''}
     <span class="err" id="as-err" role="alert"></span>`;
   adMain().innerHTML = head + (draftView ? asmDraft(d, c, edit) : asmLive(d, c, s, edit)) +
     (A.dirty && edit ? `<div class="savebar" role="region" aria-label="การแก้ไขที่ยังไม่บันทึก"><span>มีการแก้ไขที่ยังไม่บันทึก</span>
