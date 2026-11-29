@@ -643,6 +643,10 @@ details.more > summary::-webkit-details-marker { display: none; }
 .room-lvs { display: flex; flex-direction: column; gap: 12px; }
 .room-lv { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
 .room-lv .link { font-size: 13px; min-height: 32px; }
+.st-ta { resize: vertical; min-height: 180px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.st-sum { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.st-sum b { font-size: 14px; }
+.st-find:not(:empty) { padding: 0 20px 12px; font-size: 14px; }
 .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .room-grid label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 14px; }
 .room-grid label:has(input:checked) { background: var(--brand-soft); border-color: transparent; }
@@ -656,11 +660,14 @@ details.more > summary::-webkit-details-marker { display: none; }
   .tb.cf td { display: block; padding: 0 !important; border: 0; min-width: 0; text-align: left; }
   .tb.cf td.wide { grid-column: 1 / -1; }
   .tb.cf td[colspan] { grid-column: 1 / -1; }
-  .tb.cf td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .tb.cf td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-bottom: 4px; }
   .tb.cf td.r { position: absolute; top: 8px; right: 8px; }
   .tb.cf .cfi, .tb.cf .cf-pick { width: 100% !important; min-width: 0 !important; max-width: none; }
   .tb.cf td.c input { margin-top: 10px; }
   .tb.cf .hint { white-space: normal; }
+  .tb.cf td.act { position: static; grid-column: 1 / -1; }
+  .tb.cf td.act .btn { width: 100%; }
+  .tb.cf tr:has(td.act) { padding-right: 16px; }
 }
 .addrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .addrow select { height: 40px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 10px; background: var(--surface); font-size: 14px; }
@@ -2470,10 +2477,10 @@ function sysRender() {
 }
 
 /* ----- ข้อมูลและการตั้งค่า: แก้จากหน้านี้ได้เลย ไม่ต้องเปิดชีต ----- */
-// รายชื่อนักเรียนและคลังข้อสอบยังกรอกในชีต (นำเข้าทีละมาก) · ID และรหัสผ่านจริงไม่ถูกส่งมาหน้าเว็บ เห็นเฉพาะ ID แบบปิดไว้
-const CF = { d: null, tab: 'general', dr: null, tq: '', rq: '' };
-const CF_TABS = [['general', 'ทั่วไป'], ['weeks', 'ปฏิทินสัปดาห์'], ['teachers', 'ครูและสิทธิ์'], ['rooms', 'ห้องเรียน'], ['timetable', 'ครูผู้สอน']];
-const CF_FIX = { settings: 'general', weeks: 'weeks', teachers: 'teachers', rooms: 'rooms', timetable: 'timetable' };
+// คลังข้อสอบยังกรอกในชีต (นำเข้าทีละมาก) · รายชื่อนักเรียนเก็บเฉพาะรหัส ไม่มีชื่อ · ID และรหัสผ่านจริงไม่ถูกส่งมาหน้าเว็บ เห็นเฉพาะ ID แบบปิดไว้
+const CF = { d: null, tab: 'general', dr: null, tq: '', rq: '', sq: '' };
+const CF_TABS = [['general', 'ทั่วไป'], ['weeks', 'ปฏิทินสัปดาห์'], ['teachers', 'ครูและสิทธิ์'], ['rooms', 'ห้องเรียน'], ['students', 'นักเรียน'], ['timetable', 'ครูผู้สอน']];
+const CF_FIX = { settings: 'general', weeks: 'weeks', teachers: 'teachers', rooms: 'rooms', students: 'students', timetable: 'timetable' };
 const DAY_S = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 const isoDay = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2512,7 +2519,7 @@ function cfRender(keepY) {
   const y = window.scrollY, d = CF.d;
   const dl = (id, list) => `<datalist id="${id}">${list.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`;
   adMain().innerHTML = `
-    <div class="pg-head"><div class="t"><h1>ข้อมูลและการตั้งค่า</h1><p>บันทึกแล้วมีผลกับทุกคนทันที · รายชื่อนักเรียนและคลังข้อสอบยังกรอกในชีต</p></div>
+    <div class="pg-head"><div class="t"><h1>ข้อมูลและการตั้งค่า</h1><p>บันทึกแล้วมีผลกับทุกคนทันที · คลังข้อสอบยังกรอกในชีต</p></div>
       <div class="acts"><button class="btn" type="button" id="cf-reload">โหลดใหม่</button></div></div>
     <div class="tabs" role="tablist" aria-label="หมวดข้อมูล">${CF_TABS.map(([k, l]) => `<button type="button" role="tab" data-cft="${k}" aria-selected="${k === CF.tab}">${l}</button>`).join('')}</div>
     ${CF_VIEW[CF.tab]()}
@@ -2617,6 +2624,15 @@ const CF_VIEW = {
         <td class="r"><button class="del" type="button" data-rdel="${i}" ${r.used ? 'disabled title="มีรายชื่อนักเรียนหรือรอบที่ใช้แล้ว ลบไม่ได้"' : ''} aria-label="ลบห้อง ${esc(r.room)}">${IC.close}</button></td></tr>`).join('')
         : '<tr><td colspan="5" class="m">ยังไม่มีห้องเรียน กด เพิ่มห้อง</td></tr>'}</tbody></table></div></section>`;
   },
+  students() {
+    const S = stRooms(), n = S.reduce((t, r) => t + r.ids.length, 0), full = S.filter(r => r.ids.length && r.ids.length === r.size).length;
+    return `<section class="sec"><div class="sec-h line"><div class="t"><h2>รายชื่อนักเรียน ${n.toLocaleString('en-US')} คน</h2>
+        <span class="s">เก็บเฉพาะรหัสนักเรียน ไม่เก็บชื่อ · ครบตามจำนวน ${full} จาก ${S.filter(r => r.known).length} ห้อง · ห้องที่มีรายชื่อแล้ว ระบบนับคำตอบเฉพาะรหัสในรายชื่อ ห้องที่ยังไม่มีนับทุกรหัส · บันทึกทีละห้อง</span></div></div>
+      <div class="fbar one"><input class="box" type="search" id="st-q" placeholder="ค้นหารหัสนักเรียน หรือชื่อห้อง" value="${esc(CF.sq)}" aria-label="ค้นหารหัสนักเรียนหรือห้อง"></div>
+      <div id="st-find" class="st-find" aria-live="polite"></div>
+      <div class="tw"><table class="tb cf"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th>รายชื่อ</th><th><span class="sr">แก้ไข</span></th></tr></thead>
+        <tbody id="st-body">${stRows()}</tbody></table></div></section>`;
+  },
   timetable() {
     const L = CF.dr.timetable, nT = new Set(L.map(x => x.tid).filter(Boolean)).size;
     return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ครูผู้สอน ${L.length} รายการ</h2>
@@ -2627,6 +2643,84 @@ const CF_VIEW = {
         <tbody id="tt-body">${ttRows()}</tbody></table></div></section>`;
   }
 };
+
+// ห้องตามชีตห้องเรียน + ห้องที่มีรายชื่อแต่ไม่มีในห้องเรียนแล้ว (ล้างได้)
+function stRooms() {
+  const R = CF.d.roster || {}, out = CF.d.rooms.map(r => ({ room: r.room, level: r.level, size: Number(r.size) || 0, ids: R[r.room] || [], known: true }));
+  Object.keys(R).filter(k => !CF.d.rooms.some(r => r.room === k)).forEach(k => out.push({ room: k, level: '', size: 0, ids: R[k], known: false }));
+  return out;
+}
+const stState = r => !r.known ? ['bad', 'ไม่มีห้องนี้ในห้องเรียน'] : !r.ids.length ? ['mute', 'ยังไม่มีรายชื่อ'] : !r.size || r.ids.length === r.size ? ['ok', r.ids.length + ' คน' + (r.size ? ' ครบ' : '')]
+  : ['wait', `${r.ids.length} จาก ${r.size} คน`];
+function stRows() {
+  const q = CF.sq.trim().toLowerCase(), digits = /^\d+$/.test(q);
+  const rows = stRooms().filter(r => !q || (digits ? r.ids.some(id => id.includes(q)) : (r.room + ' ' + r.level).toLowerCase().includes(q)));
+  return rows.map(r => { const s = stState(r);
+    return `<tr><td class="b" data-label="ห้อง">${esc(r.room)}</td><td class="m" data-label="ระดับชั้น">${esc(r.level || '—')}</td>
+      <td data-label="รายชื่อ"><span class="st ${s[0]}">${s[1]}</span></td>
+      <td class="r act"><button class="btn sm" type="button" data-st="${esc(r.room)}" aria-label="แก้รายชื่อห้อง ${esc(r.room)}">${r.known ? (r.ids.length ? 'แก้รายชื่อ' : 'ใส่รายชื่อ') : 'ล้างรายชื่อ'}</button></td></tr>`; }).join('')
+    || `<tr><td colspan="4" class="m">${CF.d.rooms.length ? 'ไม่พบรหัสหรือห้องที่ค้นหา' : 'ยังไม่มีห้องเรียน เพิ่มห้องในแท็บ ห้องเรียน ก่อน'}</td></tr>`;
+}
+// แยกรหัสจากข้อความที่วาง (คัดลอกทั้งคอลัมน์จากทะเบียนได้) · ข้อความอื่นเช่นเลขที่หรือชื่อไม่ถูกเก็บ
+function stParse(text, room) {
+  const where = {}, R = CF.d.roster || {};
+  Object.keys(R).forEach(k => { if (k !== room) R[k].forEach(id => { where[id] = k; }); });
+  const ids = [], seen = {}, skip = [];
+  let dup = 0;
+  text.split(/[\s,;]+/).filter(Boolean).forEach(t => {
+    if (!/^\d{4,6}$/.test(t)) { skip.push(t); return; }
+    if (seen[t]) { dup++; return; }
+    seen[t] = true; ids.push(t);
+  });
+  // ตัวเลข 4 หลักขึ้นไปที่ยาวไม่ถูก น่าจะพิมพ์ผิด (เลขที่ 1–3 หลักข้ามเงียบๆ)
+  const odd = skip.filter(t => /^\d{4,}$/.test(t));
+  return { ids, dup, skip: skip.filter(t => !odd.includes(t)), odd, moved: ids.filter(id => where[id]).map(id => [id, where[id]]) };
+}
+function stEdit(room) {
+  const r = stRooms().find(x => x.room === room);
+  if (!r) return;
+  const old = new Set(r.ids);
+  openSheet(sheetHead(r.known ? 'รายชื่อนักเรียน ' + r.room : 'ล้างรายชื่อ ' + r.room, r.known ? `${r.level ? r.level + ' · ' : ''}จำนวนนักเรียนในห้องเรียน ${r.size || '—'} คน · เก็บเฉพาะรหัส ไม่เก็บชื่อ` : 'ห้องนี้ไม่มีในแท็บห้องเรียนแล้ว ล้างรายชื่อเพื่อให้ข้อมูลตรงกัน') + `
+    ${r.known ? `<div class="field"><label for="st-ta">รหัสนักเรียน (ตัวเลข 4–6 หลัก)</label>
+      <textarea class="memo st-ta" id="st-ta" rows="8" spellcheck="false" autocomplete="off" aria-describedby="st-help st-sum">${esc(r.ids.join('\n'))}</textarea>
+      <span class="note" id="st-help">บรรทัดละรหัส หรือคัดลอกคอลัมน์รหัสจากทะเบียนมาวางได้เลย ข้อความอื่นเช่นเลขที่หรือชื่อ ระบบข้ามให้และไม่เก็บไว้</span></div>
+    <div class="st-sum" id="st-sum" aria-live="polite"></div>` : `<p class="note">รายชื่อเดิม ${r.ids.length} รหัส</p>`}
+    <span class="err" id="st-err" role="alert"></span>
+    ${sheetBtns('st-save', r.known ? 'บันทึกรายชื่อ' : 'ล้างรายชื่อ')}`, () => {
+    const ta = $('#st-ta');
+    let p = { ids: [], dup: 0, skip: [], odd: [], moved: [] };
+    const sum = () => {
+      p = stParse(ta.value, r.room);
+      const add = p.ids.filter(id => !old.has(id)).length, del = r.ids.filter(id => !p.ids.includes(id)).length;
+      const cnt = r.size && p.ids.length !== r.size ? `<span class="wait">${p.ids.length} รหัส · ห้องนี้ตั้งไว้ ${r.size} คน</span>` : `<span class="ok">${p.ids.length} รหัส${r.size ? ' ตรงกับจำนวนนักเรียน' : ''}</span>`;
+      $('#st-sum').innerHTML = [`<b>${cnt}</b>`,
+        add || del ? `เพิ่ม ${add} · ลบ ${del}` : 'ยังไม่มีการเปลี่ยนแปลง',
+        p.dup ? `รหัสซ้ำ ${p.dup} รายการ ตัดออกให้แล้ว` : '',
+        p.skip.length ? `ข้าม ${p.skip.length} ข้อความที่ไม่ใช่รหัส เช่น เลขที่ หรือชื่อ` : '',
+        p.odd.length ? `<span class="wait">ตัวเลขที่ไม่ใช่ 4–6 หลัก ไม่ถูกเก็บ ตรวจว่าพิมพ์ผิดหรือไม่: ${p.odd.slice(0, 4).map(esc).join(', ')}${p.odd.length > 4 ? ' …' : ''}</span>` : '',
+        p.moved.length ? `<span class="wait">ย้ายจากห้องอื่น ${p.moved.length} คน: ${p.moved.slice(0, 4).map(([id, k]) => esc(id) + ' (' + esc(k) + ')').join(', ')}${p.moved.length > 4 ? ' …' : ''}</span>` : ''
+      ].filter(Boolean).map(x => `<div>${x}</div>`).join('');
+    };
+    if (ta) { sum(); ta.oninput = sum; }
+    $('#st-save').onclick = async () => {
+      const err = $('#st-err'), b = $('#st-save'), label = b.textContent;
+      if (ta) sum();
+      const ids = ta ? p.ids : [];
+      if (ta && !ids.length && r.ids.length && !confirm(`ล้างรายชื่อ ${r.room} ทั้งหมด ${r.ids.length} รหัส ห้องนี้จะกลับไปนับคำตอบทุกรหัส`)) return;
+      if (p.moved.length && !confirm(`มี ${p.moved.length} รหัสอยู่ห้องอื่น บันทึกแล้วจะย้ายมาห้อง ${r.room}`)) return;
+      err.textContent = ''; b.disabled = true; b.textContent = 'กำลังบันทึก…';
+      try { const m = await api('adminStudentsSave', r.room, ids, p.moved.length > 0); closeSheet(); toast(m); cfStale(); cfLoad(); }
+      catch (e) { b.disabled = false; b.textContent = label; if (!loginErr(e)) err.textContent = failMsg(e); }
+    };
+  });
+}
+function stFind() {
+  const q = CF.sq.trim(), box = $('#st-find'), R = CF.d.roster || {};
+  if (!box) return;
+  if (!/^\d{4,6}$/.test(q)) { box.innerHTML = ''; return; }
+  const k = Object.keys(R).find(x => R[x].includes(q));
+  box.innerHTML = k ? `รหัส <b>${esc(q)}</b> อยู่ห้อง <b>${esc(k)}</b>` : `<span class="m">ไม่พบรหัส ${esc(q)} ในรายชื่อ</span>`;
+}
 
 function tcRows() {
   const q = CF.tq.trim().toLowerCase();
@@ -2709,6 +2803,11 @@ const CF_BIND = {
       cfDirty(); cfRender(true);
       const ins = $$('[data-k="room"]', adMain()); ins.length && ins[ins.length - 1].focus();
     };
+  },
+  students() {
+    const bind = () => $$('[data-st]', adMain()).forEach(b => b.onclick = () => stEdit(b.dataset.st));
+    bind(); stFind();
+    $('#st-q').oninput = e => { CF.sq = e.target.value; $('#st-body').innerHTML = stRows(); bind(); stFind(); };
   },
   timetable() {
     ttBindRows();
