@@ -85,7 +85,12 @@ svg { flex: none; }
 /* ปุ่ม */
 .btn-p { width: 100%; height: 52px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink); font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 16px; text-align: center; }
 .btn-p:hover { background: color-mix(in srgb, var(--brand) 88%, #000); }
-.btn-p.arm { background: var(--bad); color: #fff; }
+/* ยืนยันปิดรับ: เป็นขั้นตอนปกติ ไม่ใช่การลบ จึงใช้ปุ่มสีเข้มแทนสีแดง */
+.btn-p.arm { background: var(--ink); color: var(--surface); }
+.btn-p.arm:hover { background: color-mix(in srgb, var(--ink) 85%, var(--surface)); }
+.arm-note { align-items: center; }
+.arm-note > span { flex: 1 1 auto; }
+.arm-note .link { flex: none; min-height: 44px; padding: 0 4px; color: var(--warn-ink); text-decoration: underline; text-underline-offset: 3px; }
 .btn-s { height: 52px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 16px; }
 .btn-s:hover, .btn:hover { background: var(--surface-2); }
 .btn { height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; white-space: nowrap; }
@@ -130,7 +135,9 @@ button:disabled, .btn-p:disabled { opacity: .5; cursor: not-allowed; }
 .hero-top .who b { font-size: 20px; font-weight: 600; }
 .hero-top .side { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.35; flex: none; }
 .hero-top .side span { font-size: 13px; color: var(--hero-sub); }
-.hero-top .side button { background: none; border: 0; min-height: 44px; padding: 0 0 0 12px; margin: -10px 0; color: var(--hero-ink); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.hero-top .side button { background: none; border: 1px solid var(--hero-rule); border-radius: 10px; min-height: 44px; padding: 0 14px; margin: 6px -2px -4px 0; color: var(--hero-ink); font-size: 15px; font-weight: 600; }
+.hero-top .side button:hover { background: var(--hero-cell); }
+.hero-top .side button:focus-visible { outline-color: var(--hero-ink); }
 .resline { display: flex; align-items: baseline; gap: 10px; padding: 2px 2px 0; }
 .resline b { font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--good); }
 .resline b.bad { color: var(--bad); }
@@ -152,6 +159,8 @@ button:disabled, .btn-p:disabled { opacity: .5; cursor: not-allowed; }
 .focus-head b { font-size: 18px; }
 .focus-head .sub { font-size: 13px; color: var(--muted); }
 .mini { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--bg); }
+/* ในการ์ดห้องที่ต้องทำต่อ: ไม่ซ้อนกล่องในการ์ด ใช้เส้นคั่นแทน */
+.focus .mini { padding: 12px 0 0; border-radius: 0; background: none; border-top: 1px solid var(--line-2); }
 .mini .q { font-family: var(--font-read); font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mini .tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .focus .links { display: flex; gap: 4px 18px; flex-wrap: wrap; }
@@ -205,8 +214,6 @@ button.row:hover { background: var(--surface-2); }
 .chips.scroll::-webkit-scrollbar { display: none; }
 .chip { height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500; white-space: nowrap; flex: none; }
 .chips.scroll .chip { height: 44px; }
-.cfilter .chip { height: 36px; padding: 0 12px; }
-.cfilter .chip .n { color: var(--muted); font-weight: 400; margin-left: 2px; }
 .chip[aria-checked="true"], .chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 600; }
 .chip[aria-checked="true"]::before, .chip[aria-pressed="true"]::before { content: "✓ "; }
 .selectbox { position: relative; height: 52px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); display: flex; align-items: center; gap: 8px; padding: 0 14px; }
@@ -217,12 +224,16 @@ button.row:hover { background: var(--surface-2); }
 /* หน้าเลือกข้อแบบกระชับ: ตัวกรองไม่เกิน 4 แถว ไม่มีหัวข้อกำกับ */
 .filters.compact { padding: 10px 14px; gap: 8px; }
 .filters.compact .hint { font-size: 13px; color: var(--muted); }
-.filters.compact .chip { height: 36px; padding: 0 12px; }
-.filters.compact .cfilter .chip { height: 32px; padding: 0 10px; font-size: 12.5px; }
+.filters.compact .chip { height: 44px; padding: 0 14px; font-size: 14px; }
 .seg { display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
-.seg button { flex: 1 1 0; height: 34px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button { flex: 1 1 0; height: 40px; border: 0; border-radius: 8px; background: transparent; font-size: 14px; font-weight: 600; color: var(--muted); }
 .seg button[aria-checked="true"] { background: var(--surface); color: var(--brand); box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
-.filters.compact .selectbox { height: 40px; border-radius: 10px; padding: 0 12px; }
+.filters.compact .selectbox { height: 44px; border-radius: 10px; padding: 0 12px; }
+.fpair { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 6px; }
+.fpair .selectbox { gap: 6px; padding: 0 10px; }
+.subline { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 14px; color: var(--muted); }
+.subline b { color: var(--ink); font-weight: 600; }
+.subline .link { min-height: 44px; padding: 0 2px; }
 .filters.compact .selectbox .k { font-size: 13px; color: var(--muted); flex: none; }
 .filters.compact .selectbox .v { font-size: 14px; }
 .pad.tight { padding: 10px 10px 14px; gap: 8px; }
@@ -275,17 +286,22 @@ button.row:hover { background: var(--surface-2); }
 .big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .big b { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
 .big span { font-size: 15px; color: var(--muted); }
-.dist { display: flex; flex-direction: column; gap: 10px; }
-.dist .r { display: grid; grid-template-columns: 70px minmax(0, 1fr) 52px; align-items: center; gap: 10px; font-size: 14px; }
-.dist .r .l { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.big b.good { color: var(--good); } .big b.bad { color: var(--bad); }
+/* กราฟผลรายตัวเลือก: ข้อความตัวเลือกเต็มความกว้างเหนือแถบ (ไม่เกิน 2 บรรทัด) ครูอ่านแล้วอธิบายได้ทันที */
+.dist { display: flex; flex-direction: column; gap: 14px; }
+.dist .r { display: grid; grid-template-columns: minmax(0, 1fr) 56px; grid-template-areas: "l l" "b n"; align-items: center; gap: 4px 10px; font-size: 14px; }
+.dist .r .l { grid-area: l; color: var(--ink-2); font-family: var(--font-read); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dist .r .l > b { font-family: var(--font); font-weight: 700; margin-right: 2px; }
 .dist .r .l.key { color: var(--good); font-weight: 600; }
+.dist .r .kt { display: inline-block; font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.6; color: var(--good); background: var(--good-soft); border-radius: 6px; padding: 0 6px; margin-right: 6px; vertical-align: 1px; }
+.dist .r .b { grid-area: b; } .dist .r .n { grid-area: n; }
 .dist .r .b { height: 12px; background: var(--bg); border-radius: 6px; overflow: hidden; }
 .dist .r .b span { display: block; height: 100%; border-radius: 6px; background: var(--faint); }
 .dist .r .b span.key { background: var(--good); } .dist .r .b span.hot { background: var(--warn); }
 .dist .r .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .warnline { display: flex; gap: 8px; align-items: baseline; font-size: 14px; line-height: 1.5; color: var(--warn-ink); }
 .warnline::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; transform: translateY(-1px); }
-.note { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.note { font-size: 13px; color: var(--muted); line-height: 1.6; }
 .report { display: flex; flex-direction: column; gap: 12px; }
 .report h2 { font-size: 16px; font-weight: 600; }
 .lv-head { display: flex; justify-content: space-between; font-size: 13px; }
@@ -301,6 +317,7 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .sent-box p { font-family: var(--font-read); font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
 .err { font-size: 13px; color: var(--bad); }
 .err:empty { display: none; }
+.err.dock-err { font-size: 14px; font-weight: 600; text-align: center; line-height: 1.5; }
 
 /* แผ่นล่าง (เมนู ตัวเลือกอื่น ยืนยัน) */
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(10,16,24,.5); display: flex; align-items: flex-end; justify-content: center; }
@@ -329,6 +346,9 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .remember small { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; }
 .date-hint { font-size: 13px; color: var(--muted); min-height: 1.5em; }
 .input.code-in { height: 64px; font-size: 30px; letter-spacing: .14em; text-align: center; font-variant-numeric: tabular-nums; }
+/* ตัวอย่างในช่องรหัสห้องต้องไม่ดูเหมือนกรอกแล้ว: ตัวเล็ก ไม่เว้นระยะตัวอักษร */
+.input.code-in::placeholder { font-size: 17px; letter-spacing: 0; }
+.input.id13 { font-size: 18px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .input.id-in { height: 56px; font-size: 22px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
 
 /* ===== นักเรียน: ข้อประจำคาบ และแบบประเมิน ===== */
@@ -377,6 +397,9 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .done-big b { font-size: 20px; font-weight: 600; }
 .done-big.no .ic { background: var(--bad-soft); } .done-big.warn .ic { background: var(--warn-soft); }
 .done-big.verdict b { font-size: 26px; font-weight: 700; } .done-big.verdict.yes b { color: var(--good); } .done-big.verdict.no b { color: var(--bad); }
+/* ตอบไม่ถูก: โทนกลาง ไม่ใช้สีแดง หัวเรื่องคือคำตอบที่ถูก */
+.done-big.verdict.learn .ic { background: var(--brand-soft); }
+.done-big.verdict.learn b { font-size: 21px; font-weight: 600; color: var(--ink); line-height: 1.45; max-width: 34ch; }
 .sent-line { font-size: 14px; color: var(--muted); text-align: center; }
 .rv .lab { font-size: 13px; font-weight: 600; color: var(--muted); }
 .rv .stem { font-size: 16px; line-height: 1.6; }
@@ -639,12 +662,18 @@ async function runFull(fn, a, home) {
   try {
     const r = await fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(home ? { fn, args: a, home: true } : { fn, args: a }) });
     j = await r.json();
-  } catch (e) { throw new Error('NET'); }
-  if (!j || !j.ok) throw new Error((j && j.error) || 'NET');
+  } catch (e) { throw new Error(navigator.onLine === false ? 'OFFLINE' : 'NET'); }
+  if (!j || !j.ok) throw new Error((j && j.error) || 'SERVER');
   return j;
 }
 const userMsg = (e) => { const m = String((e && e.message) || e || '').match(/E:([\s\S]*)$/); return m ? m[1].trim() : null; };
-const NET_MSG = 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง';
+// ข้อความเมื่อเรียกระบบไม่สำเร็จ แยกตามสาเหตุ บอกว่าต้องทำอะไรต่อ
+const NET_MSG = 'ติดต่อระบบไม่ได้ อินเทอร์เน็ตอาจช้าหรือหลุด รอสักครู่แล้วลองอีกครั้ง';
+const FAIL_MSG = {
+  OFFLINE: 'เครื่องนี้ไม่ได้ต่ออินเทอร์เน็ต ต่อ Wi-Fi หรือเปิดอินเทอร์เน็ตมือถือแล้วลองอีกครั้ง',
+  NET: NET_MSG,
+  SERVER: 'ระบบขัดข้องชั่วคราว ลองอีกครั้งในอีกสักครู่ ถ้ายังไม่ได้ กรุณาแจ้งผู้ดูแลระบบ'
+};
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -686,10 +715,19 @@ function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
 }
-function failMsg(e) { const m = userMsg(e); return m ? m.replace(/^LOGIN:/, '') : NET_MSG; }
+function failMsg(e) {
+  const m = userMsg(e); if (m) return m.replace(/^LOGIN:/, '');
+  const k = String((e && e.message) || '');
+  return FAIL_MSG[k] || (k === 'NET' ? NET_MSG : FAIL_MSG.SERVER);
+}
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg || 'คัดลอกแล้ว'); }
-  catch (e) { prompt('คัดลอกข้อความด้านล่าง', text); }
+  catch (e) {
+    // เบราว์เซอร์ใน LINE มักไม่ให้คัดลอกอัตโนมัติ (และ prompt() ใช้ไม่ได้): เปิดข้อความให้กดค้างคัดลอกเอง
+    openSheet(sheetHead('คัดลอกข้อความ', 'กดค้างที่ข้อความแล้วเลือก คัดลอก') +
+      `<textarea class="memo msg" id="cp-text" readonly rows="3" aria-label="ข้อความสำหรับคัดลอก">${esc(text)}</textarea>
+      <button class="btn-s" type="button" data-x style="width:100%">ปิด</button>`, () => { const t = $('#cp-text'); t.style.height = t.scrollHeight + 2 + 'px'; t.focus(); t.select(); });
+  }
 }
 const lineShare = (msg) => 'https://line.me/R/share?text=' + encodeURIComponent(msg);
 // ไลบรารี QR โหลดแบบ defer (ไม่ขวางหน้าแรกของนักเรียน) ถ้ายังโหลดไม่เสร็จ รอจนเสร็จแล้ววาด
@@ -794,6 +832,7 @@ const IC = {
   close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--faint)"><path d="M9 6l6 6-6 6"/></svg>',
   check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  book: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.8 4.6 4 4.8v13c3.8-.2 6.3.4 8 1.7 1.7-1.3 4.2-1.9 8-1.7v-13c-3.8-.2-6.3.4-8 1.7z"/><path d="M12 6.5v13"/></svg>',
   cross: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
   alert: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 4.2L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/></svg>',
   expand: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
@@ -919,7 +958,8 @@ function showLogin(note) {
     <main class="pad">
       <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px">
         <div class="field"><label for="lg-id">ID (รหัส 13 หลัก)</label>
-          <input id="lg-id" class="input num" inputmode="numeric" autocomplete="username" maxlength="17" placeholder="0000000000000"></div>
+          <input id="lg-id" class="input num id13" inputmode="numeric" autocomplete="username" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x" aria-describedby="lg-id-n">
+          <span class="note" id="lg-id-n" aria-live="polite">ใส่เฉพาะตัวเลข ระบบเว้นขีดให้เอง</span></div>
         <div class="field"><label for="lg-pw">รหัสผ่าน</label>
           <div class="pw-wrap"><input id="lg-pw" class="input" type="password" autocomplete="current-password" placeholder="รหัสผ่านที่ผู้ดูแลระบบตั้งให้">
             <button type="button" class="pw-eye" id="lg-eye" aria-pressed="false" aria-controls="lg-pw">แสดง</button></div></div>
@@ -934,6 +974,16 @@ function showLogin(note) {
   $('#lg-go').onclick = doLogin;
   $('#lg-pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
   $('#lg-id').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lg-pw').focus(); });
+  // ID 13 หลักนับยาก: เว้นขีดแบบเลขบัตร (1-2345-67890-12-3) และบอกจำนวนหลักที่กรอกแล้ว · ตอนส่งตัดขีดออก (doLogin)
+  $('#lg-id').addEventListener('input', e => {
+    const inp = e.target, before = inp.value.slice(0, inp.selectionStart || 0).replace(/\D/g, '').length;
+    const d = inp.value.replace(/\D/g, '').slice(0, 13);
+    const f = [d.slice(0, 1), d.slice(1, 5), d.slice(5, 10), d.slice(10, 12), d.slice(12)].filter(Boolean).join('-');
+    inp.value = f;
+    let pos = 0, seen = 0; while (pos < f.length && seen < before) { if (/\d/.test(f[pos])) seen++; pos++; }
+    try { inp.setSelectionRange(pos, pos); } catch (x) {}
+    $('#lg-id-n').textContent = d.length ? (d.length === 13 ? 'ครบ 13 หลักแล้ว' : `กรอกแล้ว ${d.length} จาก 13 หลัก`) : 'ใส่เฉพาะตัวเลข ระบบเว้นขีดให้เอง';
+  });
   $('#lg-eye').onclick = () => {
     const pw = $('#lg-pw'), show = pw.type === 'password';
     pw.type = show ? 'text' : 'password';
@@ -1021,8 +1071,8 @@ function stuRender() {
     el.innerHTML = `<header class="bar"><div class="t"><b>ข้อประจำคาบ</b><span class="lg">${esc(ME.school || 'ระบบฝึกข้อสอบระดับชาติ')}</span></div></header>
       <main class="stu">
         <div class="field"><label for="stu-code" style="font-size:15px;color:var(--ink-2);font-weight:600">รหัสห้อง 6 หลัก</label>
-          <input id="stu-code" class="input code-in" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(STU.code)}" placeholder="000 000" aria-describedby="stu-code-hint">
-          <span class="note" id="stu-code-hint">ดูรหัสห้องได้จากจอหน้าห้องเรียน</span>
+          <input id="stu-code" class="input code-in" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(STU.code)}" placeholder="แตะเพื่อกรอกรหัส" aria-describedby="stu-code-hint">
+          <span class="note" id="stu-code-hint">ดูรหัสห้องได้จากจอหน้าห้องเรียน หรือสแกน QR Code ที่ครูเปิดให้</span>
           ${STU.err ? `<span class="err" role="alert">${esc(STU.err)}</span>` : ''}</div>
         ${lastDone() ? '<div class="foot-links"><button type="button" id="stu-last">ดูเฉลยข้อล่าสุด</button></div>' : ''}
       </main>
@@ -1096,7 +1146,7 @@ function stuRender() {
         ${body}
       </main>
       <div class="dock">${STU.step === 'confirm'
-        ? `<span class="cap strong" role="alert">ยืนยันคำตอบ ${esc(ansText(it, STU.pick))} ของรหัส ${esc(STU.no)} (ส่งแล้วแก้ไขไม่ได้)</span>
+        ? `<span class="cap strong" role="alert">ยืนยันคำตอบ ${esc(short(ansText(it, STU.pick, it.type === 'choice'), 40))} ของรหัส ${esc(STU.no)} (ส่งแล้วแก้ไขไม่ได้)</span>
            <div class="two"><button class="btn-s" type="button" id="c-no">แก้ไข</button><button class="btn-p" type="button" id="c-yes">ยืนยัน</button></div>`
         : `<span class="cap">ส่งได้ครั้งเดียว</span>
            <button class="btn-p" type="button" id="q-send" ${has ? '' : 'disabled'}>ส่งคำตอบ</button>`}</div>`;
@@ -1109,8 +1159,8 @@ function stuRender() {
     return;
   }
   if (STU.step === 'sending') {
-    el.innerHTML = stuBar(`ห้อง ${I.room} · รหัสนักเรียน ${STU.no}`) + `<main class="stu"><div class="loading" role="status">กำลังส่งคำตอบ…</div>
-      <div class="notice">คำตอบบันทึกไว้ในเครื่องแล้ว ระบบจะส่งให้อัตโนมัติ กรุณาอย่าปิดหน้านี้</div></main>`;
+    el.innerHTML = stuBar(`ห้อง ${I.room} · รหัสนักเรียน ${STU.no}`) + `<main class="stu"><div class="loading" role="status">${STU.tries ? `อินเทอร์เน็ตช้า กำลังลองส่งอีกครั้ง (ครั้งที่ ${STU.tries + 1})…` : 'กำลังส่งคำตอบ…'}</div>
+      <div class="notice">${SEND_SAFE}</div></main>`;
     return;
   }
   if (STU.step === 'done') {
@@ -1120,7 +1170,7 @@ function stuRender() {
         <div id="stu-head">${r.dup
           ? `<div class="done-big warn"><span class="ic">${IC.alert}</span><b>คำตอบนี้ไม่นับ</b><span class="muted">รหัส ${esc(STU.no)} ส่งคำตอบข้อนี้ไปก่อนแล้ว ระบบนับเฉพาะครั้งแรก</span></div>`
           : `<div class="done-big"><span class="ic">${IC.check}</span><b>ส่งคำตอบแล้ว</b><span class="muted">คำตอบ: ${esc(ansText(it, STU.pick, it.type === 'choice'))}</span></div>`}</div>
-        <div id="stu-review"><div class="notice">เฉลยจะแสดงที่หน้านี้เมื่อครูปิดรับคำตอบ</div></div>
+        <div id="stu-review"><div class="notice">ครูจะเฉลยหลังปิดรับคำตอบ เฉลยและคำอธิบายจะขึ้นที่หน้านี้เอง ไม่ต้องกดอะไร</div></div>
         ${I.open ? '<div class="foot-links"><button type="button" id="stu-next">ส่งคำตอบของนักเรียนคนถัดไปด้วยเครื่องนี้</button></div>' : ''}
       </main>`;
     const nx = $('#stu-next');
@@ -1129,6 +1179,8 @@ function stuRender() {
   }
 }
 
+// คำตอบอยู่ในกล่องรอส่ง (outbox) ของเครื่องแล้ว เปิดลิงก์เดิมอีกครั้งระบบจะส่งต่อให้เอง จึงไม่ต้องขู่ว่าห้ามปิดหน้า
+const SEND_SAFE = 'คำตอบบันทึกไว้ในเครื่องแล้ว ระบบจะส่งให้เองเมื่ออินเทอร์เน็ตใช้ได้ ถ้าจำเป็นต้องปิดหน้านี้ ให้เปิดลิงก์เดิมอีกครั้ง ระบบจะส่งต่อให้';
 async function stuSubmit(payload) {
   const rid = STU.roundId;
   payload = payload || { roundId: rid, studentId: STU.no, answers: [STU.pick], subId: uid(), itemId: ((STU.info && STU.info.items[0]) || {}).id || '' };
@@ -1145,7 +1197,7 @@ async function stuSubmit(payload) {
   }
   store.del('outbox-' + rid);
   store.set('last-' + rid, { no: STU.no, answers: [STU.pick], result: STU.result });
-  STU.step = 'done'; stuRender();
+  STU.step = 'done'; STU.reviewN = 0; stuRender();
 }
 
 async function stuLoadReview() {
@@ -1153,19 +1205,25 @@ async function stuLoadReview() {
   try { rv = await run('studentReview', STU.roundId); } catch (e) { /* ลองใหม่รอบหน้า */ }
   const box = $('#stu-review');
   if (!box || STU.step !== 'done') return;
-  if (!rv) { STU.reviewTimer = setTimeout(stuLoadReview, 20000); return; }
+  // ครูมักปิดรับไม่นานหลังนักเรียนส่ง: 2 นาทีแรกเช็กทุก 6 วินาที ให้เฉลยขึ้นพร้อมที่ครูอธิบายหน้าห้อง จากนั้นทุก 20 วินาที
+  if (!rv) { STU.reviewN = (STU.reviewN || 0) + 1; STU.reviewTimer = setTimeout(stuLoadReview, STU.reviewN <= 20 ? 6000 : 20000); return; }
+  STU.reviewN = 0;
   const nx = $('#stu-next'); if (nx) nx.parentElement.remove();
   const x = rv[0], mine = STU.pick, r = STU.result || {}, it = (STU.info && STU.info.items[0]) || {};
   // ส่งซ้ำ: ตัดสินจากคำตอบครั้งแรกที่ระบบนับ (เซิร์ฟเวอร์ส่งคะแนนมา ไม่ส่งตัวคำตอบ)
   const ok = r.dup && r.firstScore !== undefined ? r.firstScore > 0 : ansRight(x, mine, x.ans);
   const q = x.q || it.q, img = x.img || it.img;
   const head = $('#stu-head');
-  if (head) head.innerHTML = `<div class="done-big verdict ${ok ? 'yes' : 'no'}" role="status"><span class="ic">${ok ? IC.check : IC.cross}</span>
-      <b>${ok ? 'ตอบถูก' : 'ยังไม่ถูก'}</b>
-      <span class="muted">${r.dup ? 'ตัดสินจากคำตอบครั้งแรกของรหัสนี้' : 'คำตอบของคุณ: ' + esc(ansText(x, mine, x.type === 'choice'))}</span></div>`;
+  // ผลของนักเรียน: เน้น "ข้อนี้เรียนรู้อะไร" ไม่ใช่ตัดสิน · ตอบไม่ถูกใช้โทนกลาง ขึ้นต้นด้วยคำตอบที่ถูก (หลักการ: ผลคือสิ่งที่ต้องสอนซ่อม ไม่ใช่อันดับ)
+  const keyTxt = esc(ansText(x, x.ans, x.type === 'choice' || x.type === 'multi'));
+  const mineTxt = r.dup ? 'ตัดสินจากคำตอบครั้งแรกของรหัสนี้' : 'คุณตอบ ' + esc(ansText(x, mine, x.type === 'choice'));
+  if (head) head.innerHTML = ok
+    ? `<div class="done-big verdict yes" role="status"><span class="ic">${IC.check}</span><b>ตอบถูก</b><span class="muted">${mineTxt}</span></div>`
+    : `<div class="done-big verdict learn" role="status"><span class="ic">${IC.book}</span>
+        <b>คำตอบที่ถูกคือ ${keyTxt}</b><span class="muted">${mineTxt} ซึ่งยังไม่ถูก${x.why ? ' · อ่านคำอธิบายด้านล่าง' : ''}</span></div>`;
   box.innerHTML = `<div class="rv">
     ${q ? `<span class="lab">โจทย์</span><p class="read stem">${esc(q)}</p>` : ''}${img ? `<figure><img src="${esc(img)}" alt="รูปโจทย์" referrerpolicy="no-referrer"></figure>` : ''}
-    <span class="key-line">คำตอบที่ถูก: <b>${esc(ansText(x, x.ans, x.type === 'choice' || x.type === 'multi'))}</b></span>
+    <span class="key-line">คำตอบที่ถูก: <b>${keyTxt}</b></span>
     ${x.why ? `<span class="lab" style="margin-top:4px">คำอธิบาย</span><span class="read">${esc(x.why)}</span>` : ''}
     ${!ok && !r.dup && x.type === 'choice' && x.wrong && x.wrong[mine] ? `<span class="lab" style="margin-top:4px">ทำไม ${esc(OPT_L[Number(mine) - 1] || mine)} จึงไม่ถูก</span><span class="read">${esc(x.wrong[mine])}</span>` : ''}</div>
     <p class="sent-line">ส่งคำตอบแล้ว · รหัส ${esc(STU.no)}</p>`;
@@ -1263,7 +1321,7 @@ function asRender() {
             <b class="num" style="font-size:20px">ข้อ ${AS.i + 1} <span style="font-size:15px;color:var(--muted);font-weight:500">/ ${n}</span></b>
             <button class="link" type="button" id="q-all">ดูทุกข้อ</button></div>
           <div class="bar4" aria-hidden="true"><span style="width:${pct(answered, n)}%"></span></div>
-          <div class="r"><span>ตอบแล้ว ${answered} · ข้าม ${skipped}</span></div></div>
+          <div class="r"><span>ตอบแล้ว ${answered} · ยังไม่ตอบ ${skipped}</span></div></div>
         ${I.flags.tags && (it.exam || it.subject || it.c) ? `<div class="qtags">${it.exam ? `<span class="ctag solid">${esc(it.exam)}</span>` : ''}${it.subject ? `<span class="sj">${esc(it.subject)}</span>` : ''}${it.c ? '<span class="sep">·</span>' + cTag(it.c) : ''}</div>` : ''}
         ${it.q ? `<h1 class="sm" id="q-stem">${esc(it.q)}</h1>` : '<h1 class="sr" id="q-stem">โจทย์</h1>'}
         ${it.img ? `<figure><img src="${esc(it.img)}" alt="รูปโจทย์ข้อ ${AS.i + 1}" referrerpolicy="no-referrer"></figure>` : ''}
@@ -1281,7 +1339,7 @@ function asRender() {
   }
   if (AS.step === 'sending') {
     el.innerHTML = asHero() + `<main class="pad"><div class="loading" role="status">กำลังส่งแบบประเมิน…</div>
-      <div class="notice">คำตอบบันทึกไว้ในเครื่องแล้ว ระบบจะส่งให้อัตโนมัติ กรุณาอย่าปิดหน้านี้</div></main>`;
+      <div class="notice">${SEND_SAFE}</div></main>`;
     return;
   }
   if (AS.step === 'done') {
@@ -1387,7 +1445,8 @@ function tShow(page, key) { T.page = page; T.key = key || T.key; T.arm = false; 
 
 /* ----- สถานะของห้อง: ข้อความสั้น สี และปุ่มหลัก ----- */
 function roomStatus(r) {
-  if (r.state === 'idle') return { cls: 'wait', text: 'ยังไม่เลือกข้อ' };
+  // สีส้ม (wait) ใช้เฉพาะงานที่ค้าง (รอส่งรายงาน) · ยังไม่เลือกข้อเป็นสถานะปกติ ใช้สีกลาง
+  if (r.state === 'idle') return { cls: 'mute', text: 'ยังไม่เลือกข้อ' };
   if (r.state === 'planned') return r.item.missing ? { cls: 'bad', text: 'ไม่พบข้อที่เลือกไว้ในคลัง' } : { cls: 'info', text: 'เลือกข้อแล้ว รอเปิดรับ' };
   if (r.state === 'open') return { cls: 'ok', text: `เปิดรับอยู่ · ตอบแล้ว ${r.sent || 0}/${r.size || '?'}` };
   if (!r.report) return { cls: 'wait', text: (r.state === 'paper' ? 'แบบกระดาษ' : 'ปิดรับแล้ว') + ' · รอส่งรายงาน' };
@@ -1417,7 +1476,8 @@ function stepsHtml(r) {
   const s1 = st === 'idle' ? 'now' : 'done';
   const s2 = st === 'idle' ? '' : st === 'planned' || st === 'open' ? 'now' : 'done';
   const s3 = isDone(r) ? (r.report ? 'done' : 'now') : '';
-  return `<ol class="steps" aria-label="ขั้นตอน"><li class="${s1}">1 เลือกข้อสอบ</li><li class="${s2}">2 เปิดรับคำตอบ</li><li class="${s3}">3 ปิดรับและส่งรายงาน</li></ol>`;
+  const cur = c => c === 'now' ? ' aria-current="step"' : '';
+  return `<ol class="steps" aria-label="ขั้นตอนของห้องนี้"><li class="${s1}"${cur(s1)}>1 เลือกข้อสอบ</li><li class="${s2}"${cur(s2)}>2 เปิดรับคำตอบ</li><li class="${s3}"${cur(s3)}>3 ปิดรับและส่งรายงาน</li></ol>`;
 }
 
 function miniItem(it) {
@@ -1464,7 +1524,7 @@ function focusCard(r) {
   return `<section class="card focus" id="t-focus" tabindex="-1" aria-label="ห้องที่ต้องทำต่อ ${esc(r.room)} ${esc(r.subject)}">
     <div class="focus-head"><div class="t"><span><b>${esc(r.room)}</b>${r.extra ? '<span class="now-tag warn">ค้างรายงาน</span>' : ''}</span>
       <span class="sub">${esc(r.subject)}${when ? ' · ' + esc(when) : ''}</span></div><span class="st ${st.cls}">${esc(st.text.split(' · ')[0])}</span></div>
-    ${body}${r.extra ? '' : weekLine(r)}</section>`;
+    ${stepsHtml(r)}${body}${r.extra ? '' : weekLine(r)}</section>`;
 }
 
 function roomRow(r) {
@@ -1691,7 +1751,7 @@ function changeStart(r) {
 }
 
 async function openPicker(r, change) {
-  T.key = r.key; T.page = 'pick'; P.sel = ''; P.c = ''; P.change = !!change;
+  T.key = r.key; T.page = 'pick'; P.sel = ''; P.c = ''; P.subOpen = false; P.change = !!change;
   const el = $('#view-teacher');
   const plan = (r.state === 'planned' || P.change) && r.item && !r.item.missing ? r.item : null;
   if (!T.bank[r.key] || (plan && !T.bank[r.key].loaded[plan.exam + '|' + plan.subject])) {
@@ -1740,18 +1800,21 @@ function renderPicker() {
   const cs = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].filter(c => c === P.c || inSub.some(i => i.c === c));
   const subs = subjectsOf(P.exam);
   const sel = d.items.find(i => i.id === P.sel);
+  // วิชา: ปกติใช้วิชาของห้องนี้ ซ่อนแถบเลือกวิชาไว้หลังลิงก์ "เปลี่ยนวิชา" (แสดงเองเมื่อวิชาที่เลือกไม่ใช่วิชาของห้อง)
+  const showSubs = subs.length > 1 && (P.subOpen || P.subject !== d.sub || subs.indexOf(P.subject) < 0);
+  const inTopicAll = inSub.filter(i => !P.topic || i.topic === P.topic);
+  const caret = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   el.innerHTML = pickBar(r) + `
     <div class="filters compact">
       ${d.exams.length > 1 ? `<div class="seg" role="radiogroup" aria-label="ประเภทข้อสอบ">${d.exams.map(x =>
         `<button type="button" role="radio" data-exam="${x}" aria-checked="${P.exam === x}">${x}</button>`).join('')}</div>` : ''}
-      ${subs.length ? `<div class="chips scroll" role="radiogroup" aria-label="วิชา">${subs.map(s => `<button type="button" class="chip" role="radio" data-sub="${esc(s)}" aria-checked="${P.subject === s}">${esc(s)}</button>`).join('')}</div>`
-        : '<span class="hint">ไม่มีข้อสอบประเภทนี้สำหรับระดับชั้นนี้</span>'}
-      ${inSub.length ? `<div class="selectbox"><span class="k">เรื่อง</span><span class="v">${esc(P.topic || 'ทุกเรื่อง')}</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      ${!subs.length ? '<span class="hint">ไม่มีข้อสอบประเภทนี้สำหรับระดับชั้นนี้</span>'
+        : showSubs ? `<div class="chips scroll" role="radiogroup" aria-label="วิชา">${subs.map(s => `<button type="button" class="chip" role="radio" data-sub="${esc(s)}" aria-checked="${P.subject === s}">${esc(s)}</button>`).join('')}</div>`
+        : `<div class="subline"><span>วิชา <b>${esc(P.subject)}</b></span>${subs.length > 1 ? '<button class="link" type="button" id="pk-subs">เปลี่ยนวิชา</button>' : ''}</div>`}
+      ${inSub.length ? `<div class="fpair"><div class="selectbox"><span class="k">เรื่อง</span><span class="v">${esc(P.topic || 'ทุกเรื่อง')}</span>${caret}
           <select id="pk-topic" aria-label="เรื่อง"><option value="">ทุกเรื่อง (${inSub.filter(byC).length} ข้อ)</option>${topics.map(t => `<option value="${esc(t)}" ${P.topic === t ? 'selected' : ''}>${esc(t)} (${inSub.filter(i => i.topic === t && byC(i)).length} ข้อ)</option>`).join('')}</select></div>
-        <div class="chips scroll cfilter" role="radiogroup" aria-label="ระดับความคิด">
-          <button type="button" class="chip" role="radio" data-c="" aria-checked="${!P.c}">ทุกระดับ</button>
-          ${cs.map(c => `<button type="button" class="chip" role="radio" data-c="${c}" aria-checked="${P.c === c}" title="${esc(C_TXT[c] || '')}">${c} ${esc(C_TXT[c] || '')}</button>`).join('')}</div>` : ''}
+        <div class="selectbox"><span class="k">ระดับ</span><span class="v">${esc(P.c || 'ทุกระดับ')}</span>${caret}
+          <select id="pk-c" aria-label="ระดับความคิด"><option value="">ทุกระดับ (${inTopicAll.length} ข้อ)</option>${cs.map(c => `<option value="${c}" ${P.c === c ? 'selected' : ''}>${c} ${esc(C_TXT[c] || '')} (${inTopicAll.filter(i => i.c === c).length} ข้อ)</option>`).join('')}</select></div></div>` : ''}
     </div>
     <main class="pad tight">
       ${!loaded ? '<div class="loading">กำลังโหลดข้อสอบวิชานี้…</div>'
@@ -1772,8 +1835,9 @@ function renderPicker() {
     pickGo(ex, ss.indexOf(P.subject) >= 0 ? P.subject : ss.indexOf(r.subject) >= 0 ? r.subject : ss[0] || '');
   });
   $$('[data-sub]', el).forEach(b => b.onclick = () => pickGo(P.exam, b.dataset.sub));
+  const sb = $('#pk-subs'); if (sb) sb.onclick = () => { P.subOpen = true; renderPicker(); const c = $('[data-sub][aria-checked="true"]', el); c && c.focus(); };
   const tp = $('#pk-topic'); if (tp) tp.onchange = () => { P.topic = tp.value; P.sel = ''; renderPicker(); };
-  $$('[data-c]', el).forEach(b => b.onclick = () => { P.c = b.dataset.c; P.sel = ''; renderPicker(); });
+  const cp = $('#pk-c'); if (cp) cp.onchange = () => { P.c = cp.value; P.sel = ''; renderPicker(); };
   $$('[data-item]', el).forEach(b => b.onclick = () => { P.sel = P.sel === b.dataset.item ? '' : b.dataset.item; renderPicker(); const x = $(`[data-item="${CSS.escape(b.dataset.item)}"]`); x && x.focus(); });
   $('#pk-go').onclick = e => P.change ? changeGo(r, P.sel, e.currentTarget) : pickStart(r, P.sel, 'in', '', e.currentTarget);
   const more = $('#pk-more'); if (more) more.onclick = () => moreSheet(r, P.sel);
@@ -1784,7 +1848,7 @@ function pickItemHtml(it) {
   const on = P.sel === it.id, o = it.others;
   const others = o && o.rooms ? `ห้องอื่นใช้แล้ว ${o.rooms} ห้อง${o.pct !== null ? ` · ตอบถูกเฉลี่ย ${o.pct}%` : ''}` : 'ยังไม่มีห้องอื่นใช้';
   return `<button type="button" class="qi" role="radio" aria-checked="${on}" data-item="${esc(it.id)}">
-    <span class="h">${cTag(it.c, on ? 'on-white' : '')}${diffTag(it.diff)}${it.used ? `<span class="foot"><span class="wait">ห้องนี้ทำแล้ว ${esc(it.used)}</span></span>` : ''}<span class="radio"></span></span>
+    <span class="h">${P.c ? '' : cTag(it.c, on ? 'on-white' : '')}${diffTag(it.diff)}${it.used ? `<span class="foot"><span class="wait">ห้องนี้ทำแล้ว ${esc(it.used)}</span></span>` : ''}<span class="radio"></span></span>
     ${on && it.img ? `<img src="${esc(it.img)}" alt="รูปโจทย์" referrerpolicy="no-referrer">` : ''}
     <span class="stem"${on ? '' : ' style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"'}>${it.q ? esc(it.q) : 'โจทย์เป็นรูปภาพ'}</span>
     ${on ? keyHtml(it) : ''}
@@ -1826,6 +1890,20 @@ async function pickStart(r, itemId, mode, dl, btn) {
 }
 
 /* ----- หน้า QR รับคำตอบ ----- */
+// การกระทำที่ใช้ไม่บ่อยระหว่างเปิดรับ เก็บไว้ในแผ่นล่าง ให้หน้า QR เหลือแค่ QR รหัส ยอดตอบ และการส่งต่อ
+function liveMoreSheet(r) {
+  openSheet(sheetHead('ตัวเลือกอื่น', `${r.room} · ${r.subject}`) + `<div class="list">
+      <button type="button" data-lm="change">เปลี่ยนข้อ<small>นักเรียนสแกน QR เดิมได้เลย</small></button>
+      <button type="button" data-lm="copy">คัดลอกลิงก์ฉายจอ<small>นำไปเปิดในเบราว์เซอร์ของคอมห้องเรียน</small></button>
+      <button type="button" data-lm="paper">บันทึกแบบกระดาษแทน<small>ใช้เมื่ออินเทอร์เน็ตขัดข้อง</small></button></div>`, () => {
+    $$('#sheet [data-lm]').forEach(b => b.onclick = () => {
+      const m = b.dataset.lm;
+      if (m === 'change') { closeSheet(); return changeStart(r); }
+      if (m === 'copy') { closeSheet(); return copyText(r.screenLink, 'คัดลอกลิงก์ฉายจอแล้ว นำไปเปิดในเบราว์เซอร์ของคอมห้องเรียน'); }
+      if (m === 'paper') return paperSheet(r);
+    });
+  });
+}
 // ก่อนยืนยันปิดรับ: เตือนถ้าจำนวนที่ตอบในสัปดาห์นี้ยังไม่ถึงเกณฑ์นับเป็นการใช้ (เตือนเฉยๆ ปิดได้ตามปกติ)
 function closeShort(r) {
   const w = r.week, W = (T.data && T.data.weekInfo) || {};
@@ -1842,32 +1920,34 @@ function renderLive(r) {
       <div class="t"><b>${esc(r.room)} · ${esc(r.subject)}</b><span>${r.mode === 'นอกคาบ' ? 'ทำนอกคาบ' : 'ข้อประจำคาบ'}${it.c ? ' · ' + esc(it.c) + ' ' + esc(C_TXT[it.c] || '') : ''}</span></div>
       <span class="end st ok">เปิดรับคำตอบ</span></header>
     <main class="live">
-      <div class="qrbox" id="lv-qr" aria-label="QR Code สำหรับนักเรียนสแกน"></div>
+      <div class="qrbox" id="lv-qr" role="img" aria-label="QR Code สำหรับนักเรียนสแกน เข้าหน้าตอบข้อสอบห้อง ${esc(r.room)}"></div>
       <div class="code"><span>รหัสห้อง</span><b>${fmtCode(r.code)}</b></div>
       <div class="answered"><div class="r" aria-live="polite" aria-atomic="true"><span>ตอบแล้ว</span><span><b class="num" id="lv-n">${r.sent || 0}</b><small> / ${r.size || '?'} คน</small></span></div>
         <div class="track"><span id="lv-bar" style="width:${pct(r.sent || 0, r.size)}%"></span></div></div>
       <div class="acts3"><button type="button" id="lv-fs">${IC.expand}ฉายเต็มจอ</button>
         <a href="${esc(lineShare(msg))}" target="_blank" rel="noopener">${IC.chat}ส่งเข้ากลุ่ม LINE</a>
         <a href="${esc(lineShare(scr))}" target="_blank" rel="noopener">${IC.screen}ส่งลิงก์ฉายจอ</a></div>
-      <div class="foot-links"><button type="button" id="lv-change">เปลี่ยนข้อ (ใช้ QR เดิม)</button><button type="button" id="lv-copy-scr">คัดลอกลิงก์ฉายจอ (เปิดในคอมห้องเรียน)</button><button type="button" id="lv-paper">บันทึกแบบกระดาษแทน</button></div>
+      <div class="foot-links"><button type="button" id="lv-more">ตัวเลือกอื่น: เปลี่ยนข้อ · ลิงก์ฉายจอ · กระดาษ</button></div>
     </main>
-    <div class="dock"><button class="btn-p${T.arm ? ' arm' : ''}" type="button" id="lv-close">${T.arm ? 'กดอีกครั้งเพื่อยืนยัน' : 'ปิดรับคำตอบ'}</button>
-      ${T.arm && closeShort(r) ? `<div class="notice wait" role="status"><span>${closeShort(r)}</span></div>` : ''}
-      <span class="cap" aria-live="polite">${T.arm ? 'เมื่อปิดรับแล้ว นักเรียนจะส่งคำตอบไม่ได้และจะเห็นเฉลย' : `ปิดรับอัตโนมัติ ${esc(r.mode === 'นอกคาบ' ? r.deadline : r.deadlineHm + ' น.')}`}</span>
-      <span class="err" id="lv-err" role="alert" style="text-align:center"></span></div>`;
+    <div class="dock">${T.arm ? `<div class="notice wait arm-note" role="status"><span><b>ปิดรับแล้ว นักเรียนจะส่งคำตอบไม่ได้ และจะเห็นเฉลยทันที</b>${closeShort(r) ? '<br>' + closeShort(r) : ''}</span>
+        <button class="link" type="button" id="lv-cancel">ยังไม่ปิด</button></div>` : ''}
+      <button class="btn-p${T.arm ? ' arm' : ''}" type="button" id="lv-close">${T.arm ? 'ยืนยันปิดรับคำตอบ' : 'ปิดรับคำตอบ'}</button>
+      <span class="cap">ปิดรับอัตโนมัติ ${esc(r.mode === 'นอกคาบ' ? r.deadline : r.deadlineHm + ' น.')}</span>
+      <span class="err dock-err" id="lv-err" role="alert"></span></div>`;
   drawQr($('#lv-qr'), r.link, 600);
+  const disarm = () => { clearTimeout(T.armTimer); T.arm = false; renderLive(r); $('#lv-close').focus(); };
   $('#lv-back').onclick = () => tShow('home');
   $('#lv-fs').onclick = () => openFs(r);
-  $('#lv-paper').onclick = () => paperSheet(r);
-  $('#lv-change').onclick = () => changeStart(r);
-  $('#lv-copy-scr').onclick = () => copyText(r.screenLink, 'คัดลอกลิงก์ฉายจอแล้ว นำไปเปิดในเบราว์เซอร์ของคอมห้องเรียน');
+  $('#lv-more').onclick = () => liveMoreSheet(r);
+  const cancel = $('#lv-cancel'); if (cancel) cancel.onclick = disarm;
+  // ยืนยันสองจังหวะ: ปุ่มอยู่ที่เดิม (คำเตือนขึ้นเหนือปุ่ม) กดซ้ำที่จุดเดิมได้ ไม่ต้องเล็งใหม่ · ไม่กดยืนยันภายใน 20 วินาทีจะกลับเป็นปกติ
   $('#lv-close').onclick = async e => {
     const b = e.currentTarget;
-    if (!T.arm) { T.arm = true; renderLive(r); clearTimeout(T.armTimer); T.armTimer = setTimeout(() => { if (T.arm && T.page === 'live') { T.arm = false; renderLive(r); } }, 15000); $('#lv-close').focus(); return; }
+    if (!T.arm) { T.arm = true; renderLive(r); clearTimeout(T.armTimer); T.armTimer = setTimeout(() => { if (T.arm && T.page === 'live') { T.arm = false; renderLive(r); } }, 20000); $('#lv-close').focus(); return; }
     clearTimeout(T.armTimer);
     b.disabled = true; b.textContent = 'กำลังปิดรับ…';
     try { await apiHome('closeRound', r.roundId); }
-    catch (err) { T.arm = false; $('#lv-err').textContent = failMsg(err); b.disabled = false; b.textContent = 'ปิดรับคำตอบ'; b.classList.remove('arm'); return; }
+    catch (err) { T.arm = false; renderLive(r); $('#lv-err').textContent = failMsg(err); return; }
     T.arm = false;
     await tLoad(true); tShow('result', r.key);
   };
@@ -1876,27 +1956,28 @@ function renderLive(r) {
 /* ----- หน้าผลคาบและรายงาน ----- */
 function renderResult(r) {
   const el = $('#view-teacher'), it = r.item || {}, res = r.result || {};
+  // ระดับที่ใช้สอน: ตั้งต้นตามระดับในคลังข้อสอบ ครูเปลี่ยนได้ (ไม่ต้องเลือกเองทุกคาบ)
   const rp = T.rep[r.key] || (T.rep[r.key] = {
-    c: (r.report && r.report.c) || '', chips: new Set(r.report && r.report.chips ? r.report.chips.split(' · ') : []),
+    c: (r.report && r.report.c) || (it.c && C_TXT[it.c] ? it.c : ''), chips: new Set(r.report && r.report.chips ? r.report.chips.split(' · ') : []),
     note: (r.report && r.report.note) || '', editing: !r.report
   });
   let stats = '';
   if (res.paper) stats = `<div class="big"><b>${res.pct ?? '—'}${res.pct !== null && res.pct !== undefined ? '%' : ''}</b><span>ตอบถูก ${res.ok} จาก ${res.n} คน · แบบกระดาษ</span></div>`;
   else if (!res.n) stats = '<div class="notice">ไม่มีนักเรียนส่งคำตอบในรอบนี้</div>';
   else {
-    stats = `<div class="big"><b>${res.pct}%</b><span>ตอบถูก ${res.ok} จาก ${res.n} คน</span></div>`;
+    stats = `<div class="big"><b class="${res.pct < 50 ? 'bad' : 'good'}">${res.pct}%</b><span>ตอบถูก ${res.ok} จาก ${res.n} คน</span></div>`;
     if (res.dist) {
       const hot = res.top && res.top.pct >= 15 && res.top.n >= 3 ? res.top.k : 0;
       stats += `<div class="dist" aria-label="จำนวนที่เลือกแต่ละตัวเลือก">${res.dist.map((v, j) => {
         const key = isKey(it, j), cls = key ? 'key' : (j + 1 === hot ? 'hot' : '');
-        return `<div class="r"><span class="l${key ? ' key' : ''}" title="${esc(it.opts[j])}">${OPT_L[j]} ${esc(short(it.opts[j], 10))}${key ? ' ✓' : ''}</span>
+        return `<div class="r"><span class="l${key ? ' key' : ''}">${key ? '<span class="kt">เฉลย</span>' : ''}<b>${OPT_L[j]}</b> ${esc(it.opts[j])}</span>
           <span class="b"><span class="${cls}" style="width:${pct(v, res.n)}%"></span></span><span class="n">${v} คน</span></div>`; }).join('')}</div>`;
-      if (hot) stats += `<p class="warnline">${res.top.n} คนเลือก ${OPT_L[hot - 1]} (${esc(short(it.opts[hot - 1], 24))})${res.top.why ? ' ซึ่ง' + esc(res.top.why) : ''} ควรอธิบายเพิ่มเติม</p>`;
+      if (hot) stats += `<p class="warnline">${res.top.n} คนเลือก ${OPT_L[hot - 1]}${res.top.why ? ' ซึ่ง' + esc(res.top.why) : ''} ควรอธิบายเพิ่มเติม</p>`;
       if (it.type === 'multi') stats += `<p class="note">ต้องเลือกให้ครบ ${esc(ansText(it, it.ans))} จึงนับว่าถูก</p>`;
     } else if (res.parts) {
       stats += `<div class="dist" aria-label="ร้อยละที่ตอบถูกแต่ละข้อความ">${res.parts.map((v, j) => {
         const p = pct(v, res.n);
-        return `<div class="r"><span class="l" title="${esc(it.opts[j])}">${j + 1}) ${esc(short(it.opts[j], 9))}</span>
+        return `<div class="r"><span class="l"><b>${j + 1})</b> ${esc(it.opts[j])}</span>
           <span class="b"><span class="${p >= 50 ? 'key' : 'hot'}" style="width:${p}%"></span></span><span class="n">ถูก ${p}%</span></div>`; }).join('')}</div>
         <p class="note">เฉลย: ${esc(ansText(it, it.ans))} · นับว่าถูกเมื่อตอบถูกทุกข้อความ</p>`;
     } else if (it.type === 'order') {
@@ -1909,12 +1990,13 @@ function renderResult(r) {
     <div class="sent-box"><div class="h"><span class="st ok">ส่งรายงานแล้ว${r.report.at ? ' · ' + esc(r.report.at) : ''}</span><button class="link" type="button" id="rp-edit">แก้ไข</button></div>
       <div class="mini" style="background:none;padding:0;gap:6px"><div class="tags">${cTag(r.report.c, 'on-white')}${r.report.chips ? r.report.chips.split(' · ').map(c => `<span class="note">· ${esc(c)}</span>`).join('') : ''}</div></div>
       ${r.report.note ? `<p>${esc(r.report.note)}</p>` : ''}</div>`
-    : `<div class="lv-head"><span id="lab-lv">ระดับที่ใช้สอน</span>${rp.c ? `<b>${esc(rp.c + ' ' + C_TXT[rp.c])}</b>` : '<b class="none">ยังไม่ได้เลือก</b>'}</div>
-      ${it.c && C_TXT[it.c] ? `<p class="note" style="margin:-4px 0 0">ระดับในคลังข้อสอบ: ${esc(it.c)}</p>` : ''}
-      <div class="levels" role="radiogroup" aria-labelledby="lab-lv">${Object.keys(C_TXT).map(c => `<button type="button" role="radio" aria-checked="${rp.c === c}" data-c="${c}" aria-label="${c} ${C_TXT[c]}">${c}<small>${C_TXT[c]}</small></button>`).join('')}</div>
+    : `<div class="lv-head"><span id="lab-lv">ระดับที่ใช้สอนในคาบนี้</span>${rp.c ? `<b>${esc(rp.c + ' ' + C_TXT[rp.c])}</b>` : '<b class="none">ยังไม่ได้เลือก</b>'}</div>
+      <p class="note" id="lv-hint" style="margin:-4px 0 0">${it.c && C_TXT[it.c]
+        ? (rp.c === it.c ? `ตั้งไว้ตามระดับของข้อนี้ในคลัง (${esc(it.c)}) ถ้าในห้องสอนลึกหรือง่ายกว่านั้น เปลี่ยนได้` : `ระดับของข้อนี้ในคลังคือ ${esc(it.c)} · ที่เลือกคือระดับที่สอนจริงในห้อง`)
+        : 'เลือกระดับการคิดที่ใช้สอนจริงในห้อง'}</p>
+      <div class="levels" role="radiogroup" aria-labelledby="lab-lv" aria-describedby="lv-hint">${Object.keys(C_TXT).map(c => `<button type="button" role="radio" aria-checked="${rp.c === c}" data-c="${c}" aria-label="${c} ${C_TXT[c]}">${c}<small>${C_TXT[c]}</small></button>`).join('')}</div>
       <div class="chips" role="group" aria-label="ตัวเลือกด่วน">${REPORT_CHIPS.map(c => `<button type="button" class="chip" aria-pressed="${rp.chips.has(c)}" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-      <textarea class="memo" id="rp-note" rows="1" maxlength="300" aria-label="บันทึกเพิ่มเติม" placeholder="บันทึกเพิ่มเติม (ถ้ามี)">${esc(rp.note)}</textarea>
-      <span class="err" id="rp-err" role="alert"></span>`;
+      <textarea class="memo" id="rp-note" rows="1" maxlength="300" aria-label="บันทึกเพิ่มเติม" placeholder="บันทึกเพิ่มเติม (ถ้ามี)">${esc(rp.note)}</textarea>`;
   el.innerHTML = `<header class="bar"><button class="ibtn" type="button" id="rs-back" aria-label="กลับหน้าห้องเรียน">${IC.back}</button>
       <div class="t"><b>${esc(r.room)} · ผลคาบ</b><span>${esc(r.subject)}${r.day ? ' · ' + esc(r.day) : ''}</span></div>
       <span class="end st mute">${r.state === 'paper' ? 'แบบกระดาษ' : r.auto ? 'ปิดรับอัตโนมัติ' : 'ปิดรับแล้ว'}</span></header>
@@ -1928,7 +2010,8 @@ function renderResult(r) {
         ${it.why ? `<p class="note read">คำอธิบาย: ${esc(it.why)}</p>` : ''}</section>
       <section class="report"><h2>รายงานคาบ</h2>${repHtml}</section>
     </main>
-    <div class="dock">${!rp.editing && r.report ? '<button class="btn-p" type="button" id="rs-home">กลับหน้าห้องเรียน</button>' : '<button class="btn-p" type="button" id="rp-send">ส่งรายงาน</button>'}</div>`;
+    <div class="dock">${!rp.editing && r.report ? '<button class="btn-p" type="button" id="rs-home">กลับหน้าห้องเรียน</button>'
+      : `<span class="err dock-err" id="rp-err" role="alert"></span><button class="btn-p" type="button" id="rp-send">ส่งรายงาน${rp.c ? ' · ' + esc(rp.c) : ''}</button>`}</div>`;
   $('#rs-back').onclick = () => tShow('home');
   const home = $('#rs-home'); if (home) home.onclick = () => tShow('home');
   const ed = $('#rp-edit'); if (ed) ed.onclick = () => { rp.editing = true; renderResult(r); };
@@ -1938,10 +2021,16 @@ function renderResult(r) {
   if (note) { const fit = () => { note.style.height = 'auto'; note.style.height = note.scrollHeight + 2 + 'px'; }; note.oninput = () => { rp.note = note.value; fit(); }; fit(); }
   const send = $('#rp-send');
   if (send) send.onclick = async () => {
-    if (!rp.c) { $('#rp-err').textContent = 'กรุณาเลือกระดับที่ใช้สอน'; return; }
-    send.disabled = true; send.textContent = 'กำลังส่ง…';
+    if (!rp.c) {
+      // ข้อความแจ้งอยู่ในแถบล่าง (มองเห็นเสมอ) แล้วพาไปที่ช่องเลือกระดับ
+      $('#rp-err').textContent = 'เลือกระดับที่ใช้สอนก่อนส่งรายงาน';
+      const lv = $('.levels', el); $('button', lv).focus({ preventScroll: true }); lv.scrollIntoView({ block: 'center' });
+      return;
+    }
+    const t0 = send.textContent;
+    send.disabled = true; send.textContent = 'กำลังส่งรายงาน…'; $('#rp-err').textContent = '';
     try { await apiHome('saveReport', r.roundId, rp.c, [...rp.chips], rp.note.trim()); }
-    catch (e) { send.disabled = false; send.textContent = 'ส่งรายงาน'; $('#rp-err').textContent = failMsg(e); return; }
+    catch (e) { send.disabled = false; send.textContent = t0; $('#rp-err').textContent = failMsg(e); return; }
     delete T.rep[r.key];
     toast('ส่งรายงานคาบแล้ว');
     const extra = r.extra;
