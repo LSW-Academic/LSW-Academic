@@ -767,6 +767,17 @@ details.more > summary::-webkit-details-marker { display: none; }
 .katex { font-size: 1.08em; }
 .katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .mini .q .katex-display { display: inline; margin: 0; }
+/* กันแคปหน้าจอและคัดลอก (หน้าข้อสอบนักเรียน): ห้ามเลือกข้อความ ลายน้ำรหัส+เวลา บังข้อสอบเมื่อออกจากหน้า */
+body.guard { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.guard input, body.guard textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+body.guard img { -webkit-user-drag: none; pointer-events: none; }
+#wm { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; color: var(--ink); opacity: .09; }
+#wm > div { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 40px 34px; padding: 16px; transform: rotate(-24deg); font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#veil { position: fixed; inset: 0; z-index: 95; background: var(--bg); display: grid; place-items: center; padding: 24px 16px; }
+#wm[hidden], #veil[hidden] { display: none; }
+#veil .in { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+#veil .in b { font-size: 18px; color: var(--ink); }
+#veil .in .btn-p { margin-top: 8px; }
 #print-area { display: none; }
 @media print {
   body > *:not(#print-area) { display: none !important; }
@@ -779,6 +790,7 @@ details.more > summary::-webkit-details-marker { display: none; }
   #print-area.item img { width: auto; height: auto; max-width: 100%; max-height: 12cm; }
   #print-area.item ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8pt; font-size: 15pt; }
   #print-area.item .ft { margin-top: 18pt; font-size: 11pt; color: #444; }
+  body.guard #print-area { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
@@ -1010,6 +1022,7 @@ let PARAMS = {}, ME = {};
 /* ===================== สลับหน้าจอ ===================== */
 const VIEW_IDS = ['student', 'assess', 'login', 'teacher', 'admin'];
 function go(v) {
+  guardSet('');
   VIEW_IDS.forEach(x => { $('#view-' + x).hidden = x !== v; });
   document.body.style.background = v === 'admin' ? 'var(--bg)' : '';
   window.scrollTo(0, 0);
@@ -1177,6 +1190,78 @@ async function logoutNow() {
   showLogin('ออกจากระบบแล้ว');
 }
 
+/* ===================== กันแคปหน้าจอและคัดลอก (หน้าข้อสอบนักเรียน) =====================
+   หน้าเว็บสั่งห้ามแคปหน้าจอไม่ได้จริง (ทั้ง iPhone Android และในแอป LINE) จึงทำให้แคปไปใช้ยากและสืบกลับได้:
+   ลายน้ำรหัสนักเรียน+วันเวลา · ห้ามเลือก/คัดลอก/คลิกขวา/ลากรูป · สั่งพิมพ์ได้หน้าว่าง
+   ออกจากหน้า (สลับแอป/แท็บ/หน้าต่าง) ระหว่างทำ = บังข้อสอบไว้จนกดทำต่อ และนับครั้งส่งไปพร้อมคำตอบ */
+const GUARD = { id: '', onLeave: null, veil: false, wm: null, cover: null, tick: null, sig: '' };
+function guardMark() {
+  const d = new Date(), p = x => String(x).padStart(2, '0');
+  const text = `รหัส ${GUARD.id} · ${d.getDate()}/${d.getMonth() + 1} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const n = Math.min(1600, Math.ceil(innerWidth * 2 / 170) * Math.ceil(innerHeight * 2 / 56));
+  if (GUARD.sig === text + n) return;
+  GUARD.sig = text + n;
+  GUARD.wm.innerHTML = `<div>${Array(n).fill(`<span>${esc(text)}</span>`).join('')}</div>`;
+}
+// id = รหัสนักเรียน (ว่าง = ปิดการป้องกัน) · onLeave = นับเพิ่ม 1 ครั้งแล้วคืนจำนวนครั้ง (มีเฉพาะตอนกำลังทำข้อสอบ)
+function guardSet(id, onLeave) {
+  document.body.classList.toggle('guard', !!id);
+  GUARD.onLeave = id && onLeave || null;
+  if (!GUARD.onLeave) guardUnveil();
+  if (!id) { GUARD.id = ''; if (GUARD.wm) GUARD.wm.hidden = true; clearInterval(GUARD.tick); GUARD.tick = null; return; }
+  if (!GUARD.wm) { GUARD.wm = document.createElement('div'); GUARD.wm.id = 'wm'; GUARD.wm.setAttribute('aria-hidden', 'true'); document.body.appendChild(GUARD.wm); }
+  GUARD.id = id; GUARD.wm.hidden = false; guardMark();
+  if (!GUARD.tick) GUARD.tick = setInterval(guardMark, 20000);
+}
+function guardLeave() {
+  if (!GUARD.onLeave || GUARD.veil || GUARD.unloading) return;
+  GUARD.veil = true;
+  const n = GUARD.onLeave();
+  if (!GUARD.cover) {
+    GUARD.cover = document.createElement('div'); GUARD.cover.id = 'veil';
+    GUARD.cover.setAttribute('role', 'dialog'); GUARD.cover.setAttribute('aria-modal', 'true'); GUARD.cover.setAttribute('aria-labelledby', 'veil-h');
+    document.body.appendChild(GUARD.cover);
+  }
+  GUARD.cover.innerHTML = `<div class="in"><span class="ic">${IC.alert}</span><b id="veil-h">ซ่อนข้อสอบไว้ระหว่างออกจากหน้า</b>
+    <span>ออกจากหน้าข้อสอบแล้ว ${n} ครั้ง ระบบบันทึกจำนวนครั้งส่งไปพร้อมคำตอบ คำตอบที่ทำไว้ยังอยู่ครบ</span>
+    <button class="btn-p" type="button" id="veil-go">ทำข้อสอบต่อ</button></div>`;
+  GUARD.cover.hidden = false;
+  $('#veil-go').onclick = guardUnveil;
+  $('#veil-go').focus();
+}
+function guardUnveil() { GUARD.veil = false; if (GUARD.cover) GUARD.cover.hidden = true; }
+// เปิดหรือปิดการป้องกันตามหน้าที่แสดงอยู่ (เรียกท้ายการวาดหน้านักเรียนทุกครั้ง)
+function guardSync() {
+  let id = '', leave = null;
+  if (!$('#view-student').hidden && ['quiz', 'confirm', 'done'].includes(STU.step)) {
+    id = STU.no;
+    if (STU.step !== 'done') leave = () => { STU.leaves = (STU.leaves || 0) + 1; stuSave(); return STU.leaves; };
+  } else if (!$('#view-assess').hidden && ['quiz', 'done'].includes(AS.step)) {
+    id = AS.no;
+    if (AS.step === 'quiz') leave = () => { AS.leaves = (AS.leaves || 0) + 1; asSave(); return AS.leaves; };
+  }
+  guardSet(id, leave);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) guardLeave(); });
+window.addEventListener('beforeunload', () => { GUARD.unloading = true; });   // รีเฟรชหน้าหรือเปิดลิงก์ใหม่ ไม่นับเป็นการออกจากหน้า
+window.addEventListener('pageshow', () => { GUARD.unloading = false; });
+window.addEventListener('blur', guardLeave);   // คอมพิวเตอร์: สลับหน้าต่าง หรือเปิดโปรแกรมแคปหน้าจอ
+window.addEventListener('resize', () => { if (GUARD.id) guardMark(); });
+const inField = t => { const x = t && t.nodeType === 3 ? t.parentElement : t; return !!(x && x.closest && x.closest('input, textarea')); };
+['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart'].forEach(type => document.addEventListener(type, e => {
+  if (GUARD.id && !inField(e.target)) e.preventDefault();   // ช่องพิมพ์คำตอบยังพิมพ์และวางได้
+}));
+document.addEventListener('keydown', e => {
+  if (!GUARD.id || !(e.ctrlKey || e.metaKey)) return;
+  const k = (e.key || '').toLowerCase();
+  if (k === 'p' || k === 's') { e.preventDefault(); toast('หน้าข้อสอบพิมพ์หรือบันทึกไม่ได้'); }
+});
+document.addEventListener('keyup', e => {
+  if (!GUARD.id || e.key !== 'PrintScreen') return;
+  try { navigator.clipboard && navigator.clipboard.writeText('').catch(() => {}); } catch (x) { /* ล้างคลิปบอร์ดไม่ได้ก็ข้าม */ }
+  toast('ไม่อนุญาตให้บันทึกภาพหน้าจอข้อสอบ ภาพที่บันทึกมีรหัสนักเรียนของคุณกำกับ');
+});
+
 /* ===================== นักเรียน: ข้อประจำคาบ (1 ข้อ) ===================== */
 const STU = { info: null, roundId: null, step: 'loading', no: '', pick: null, result: null, err: '', code: '', reviewTimer: null, review: null };
 
@@ -1199,7 +1284,7 @@ async function stuLoad(arg) {
   if (out) { Object.assign(STU, { no: out.studentId, pick: out.answers[0] }); return stuSubmit(out); }
   const last = store.get('last-' + STU.roundId);
   const d = store.get('draft-' + STU.roundId);
-  if (I.open && d && d.no) Object.assign(STU, { step: 'quiz', no: d.no, pick: d.pick ?? null });
+  if (I.open && d && d.no) Object.assign(STU, { step: 'quiz', no: d.no, pick: d.pick ?? null, leaves: d.leaves || 0 });
   else if (last) Object.assign(STU, { step: 'done', no: last.no, pick: last.answers[0], result: last.result });
   else if (I.open) Object.assign(STU, { step: 'id', no: '', pick: null, result: null });
   else STU.step = 'closed';
@@ -1207,14 +1292,15 @@ async function stuLoad(arg) {
 }
 
 const lastDone = () => { const r = store.get('lastRound'); return r && store.get('last-' + r) ? r : null; };
-const stuSave = () => { if (STU.step === 'quiz' || STU.step === 'confirm') store.set('draft-' + STU.roundId, { no: STU.no, pick: STU.pick }); };
+const stuSave = () => { if (STU.step === 'quiz' || STU.step === 'confirm') store.set('draft-' + STU.roundId, { no: STU.no, pick: STU.pick, leaves: STU.leaves || 0 }); };
 
 function stuBar(sub) {
   const I = STU.info;
   return `<header class="bar"><div class="t"><b>${I ? esc(I.subject) + ' · ข้อประจำคาบ' : 'ข้อประจำคาบ'}</b><span class="lg">${esc(sub)}</span></div></header>`;
 }
 
-function stuRender() {
+function stuRender() { stuDraw(); guardSync(); }
+function stuDraw() {
   const el = $('#view-student'), I = STU.info;
   clearTimeout(STU.reviewTimer);
   if (STU.step === 'loading') { el.innerHTML = stuBar('กำลังเปิดข้อสอบ') + '<main><div class="loading">กำลังโหลด…</div></main>'; return; }
@@ -1265,7 +1351,7 @@ function stuRender() {
       // เตือนแบบนุ่มถ้ารหัสไม่อยู่ในรายชื่อห้อง (เน็ตช้าหรือตรวจไม่ได้ ข้ามไปทำได้เลย ไม่ให้นักเรียนติด)
       let chk = null;
       try { chk = await Promise.race([run('studentCheck', { r: STU.roundId, studentId: v }), wait(4000).then(() => null)]); } catch (e) { chk = null; }
-      Object.assign(STU, { no: v, err: '', step: chk && chk.submitted ? 'dupid' : chk && chk.inRoom === false ? 'idcheck' : 'quiz' }); stuSave(); stuRender();
+      Object.assign(STU, { no: v, err: '', leaves: 0, step: chk && chk.submitted ? 'dupid' : chk && chk.inRoom === false ? 'idcheck' : 'quiz' }); stuSave(); stuRender();
     };
     $('#stu-no').addEventListener('keydown', e => { if (e.key === 'Enter') $('#stu-start').click(); });
     $('#stu-no').focus();
@@ -1340,7 +1426,7 @@ function stuRender() {
 const SEND_SAFE = 'คำตอบบันทึกไว้ในเครื่องแล้ว ระบบจะส่งให้เองเมื่ออินเทอร์เน็ตใช้ได้ ถ้าจำเป็นต้องปิดหน้านี้ ให้เปิดลิงก์เดิมอีกครั้ง ระบบจะส่งต่อให้';
 async function stuSubmit(payload) {
   const rid = STU.roundId;
-  payload = payload || { roundId: rid, studentId: STU.no, answers: [STU.pick], subId: uid(), itemId: ((STU.info && STU.info.items[0]) || {}).id || '' };
+  payload = payload || { roundId: rid, studentId: STU.no, answers: [STU.pick], subId: uid(), itemId: ((STU.info && STU.info.items[0]) || {}).id || '', leaves: STU.leaves || 0 };
   store.set('outbox-' + rid, payload); store.del('draft-' + rid);
   STU.step = 'sending'; STU.tries = 0; stuRender();
   for (let tries = 0; ; tries++) {
@@ -1408,7 +1494,7 @@ async function asInit() {
   AS.step = 'id'; asRender();
 }
 function shuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function asSave() { if (AS.step === 'quiz') store.set('draft-' + asKey(AS.cur), { no: AS.no, i: AS.i, answers: AS.answers, order: AS.order, optOrder: AS.optOrder }); }
+function asSave() { if (AS.step === 'quiz') store.set('draft-' + asKey(AS.cur), { no: AS.no, i: AS.i, answers: AS.answers, order: AS.order, optOrder: AS.optOrder, leaves: AS.leaves || 0 }); }
 const asDraft = k => { const d = store.get('draft-' + asKey(k)); return d && d.no === AS.no ? d : null; };
 
 // ตรวจรหัสกับระบบ: ห้อง วิชาที่เลือกไว้ และวิชาที่ส่งแล้ว
@@ -1442,7 +1528,8 @@ function asHow() {
     <div><ol class="as-how">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div></div>`;
 }
 
-function asRender() {
+function asRender() { asDraw(); guardSync(); }
+function asDraw() {
   const el = $('#view-assess'), I = AS.info;
   if (AS.step === 'loading') { el.innerHTML = '<main><div class="loading">กำลังโหลดแบบประเมิน…</div></main>'; return; }
   if (AS.step === 'error') {
@@ -1584,8 +1671,8 @@ async function asStart(k, btn) {
   }
   const I = AS.info, items = AS.items[k], n = items.length, d = asDraft(k);
   AS.cur = k;
-  if (d && d.answers && d.answers.length === n) Object.assign(AS, { i: d.i || 0, answers: d.answers, order: d.order, optOrder: d.optOrder });
-  else Object.assign(AS, { i: 0, answers: Array(n).fill(null), order: I.flags.shuffle ? shuffle(n) : [...Array(n).keys()],
+  if (d && d.answers && d.answers.length === n) Object.assign(AS, { i: d.i || 0, answers: d.answers, order: d.order, optOrder: d.optOrder, leaves: d.leaves || 0 });
+  else Object.assign(AS, { i: 0, leaves: 0, answers: Array(n).fill(null), order: I.flags.shuffle ? shuffle(n) : [...Array(n).keys()],
     optOrder: items.map(it => it.type === 'choice' ? (I.flags.shuffleOpts ? shuffle(it.opts.length) : [...Array(it.opts.length).keys()]) : []) });
   AS.step = 'quiz'; asSave(); asRender(); window.scrollTo(0, 0);
 }
@@ -1665,7 +1752,7 @@ function asConfirm() {
 
 async function asSubmit(payload) {
   const key = asKey();
-  payload = payload || { a: PARAMS.a, studentId: AS.no, room: AS.room, subject: AS.cur, answers: AS.answers, order: AS.order, subId: uid() };
+  payload = payload || { a: PARAMS.a, studentId: AS.no, room: AS.room, subject: AS.cur, answers: AS.answers, order: AS.order, subId: uid(), leaves: AS.leaves || 0 };
   AS.cur = payload.subject;
   store.set('outbox-' + key, payload); store.del('draft-' + asKey(payload.subject));
   AS.step = 'sending'; asRender();
@@ -2264,6 +2351,7 @@ function renderResult(r) {
       if (res.seq && res.seq.n >= 3) stats += `<p class="warnline">${res.seq.n} คนเรียงเป็น ${esc(ansText(it, res.seq.ans))} ควรอธิบายเพิ่มเติม</p>`;
     } else if (it.type === 'number') stats += `<p class="note">คำตอบที่ถูก: <b>${esc(it.ans)}</b>${res.blank ? ` · ไม่ตอบ ${res.blank} คน` : ''}</p>`;
     if (res.pct < 50 && !(res.top && res.top.pct >= 15 && res.top.n >= 3)) stats += '<p class="warnline">ตอบถูกต่ำกว่าร้อยละ 50 ควรอธิบายเพิ่มเติม</p>';
+    if (res.away) stats += `<p class="note">ออกจากหน้าข้อสอบระหว่างทำ ${res.away} คน (สลับแอปหรือแท็บก่อนส่ง)</p>`;
   }
   const repHtml = !rp.editing && r.report ? `
     <div class="sent-box"><div class="h"><span class="st ok">ส่งรายงานแล้ว${r.report.at ? ' · ' + esc(r.report.at) : ''}</span><button class="link" type="button" id="rp-edit">แก้ไข</button></div>
@@ -3256,7 +3344,8 @@ function asmLive(d, c, s, edit) {
             <td style="min-width:140px"><div class="track2" role="img" aria-label="ครบ ${x.done} บางวิชา ${x.part} ยังไม่เริ่ม ${x.none} จาก ${x.size} คน"><span class="f" style="width:${x.size ? x.done / x.size * 100 : 0}%"></span><span class="p" style="width:${x.size ? x.part / x.size * 100 : 0}%"></span></div></td>
             <td class="r nw">${x.share && s.phase !== 'closed' ? `<button class="btn sm" type="button" data-copy="${esc(x.share)}">คัดลอกข้อความส่งต่อ</button> ` : ''}${s.phase === 'live' && x.size && x.done < x.size ? `<button class="btn sm" type="button" data-copy="${esc(x.remind)}">คัดลอกข้อความเตือน</button>` : x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
         <div class="legend"><span><i class="f"></i>ครบแล้ว</span><span><i class="p"></i>ทำบางวิชา</span><span><i></i>ยังไม่เริ่ม</span></div>
-        ${p.dups.length ? `<details class="more"><summary>รหัสที่ส่งวิชาเดิมซ้ำ ${p.dups.length} รหัส</summary><div class="sec-pad" style="padding-top:0"><span>${p.dups.map(x => `${esc(x.id)} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">ระบบนับเฉพาะครั้งแรกของแต่ละวิชา</span></div></details>` : ''}</section>
+        ${p.dups.length ? `<details class="more"><summary>รหัสที่ส่งวิชาเดิมซ้ำ ${p.dups.length} รหัส</summary><div class="sec-pad" style="padding-top:0"><span>${p.dups.map(x => `${esc(x.id)} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">ระบบนับเฉพาะครั้งแรกของแต่ละวิชา</span></div></details>` : ''}
+        ${p.away && p.away.length ? `<details class="more"><summary>ออกจากหน้าข้อสอบระหว่างทำ ${p.awayN} คน</summary><div class="sec-pad" style="padding-top:0"><span>${p.away.map(x => `${esc(x.id)}${x.room ? ' ห้อง ' + esc(x.room) : ''} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">นับรวมทุกวิชาที่ส่ง · สลับแอป แท็บ หรือหน้าต่างระหว่างทำ ข้อสอบจะถูกบังจนกดทำต่อ · ดูรายวิชาได้ในชีตคำตอบแบบประเมิน คอลัมน์ ออกจากหน้า</span></div></details>` : ''}</section>
       <div class="narrow">
         <section class="sec" aria-labelledby="h-subj"><div class="sec-h line"><div class="t"><h2 id="h-subj">${p.choose ? 'วิชาที่นักเรียนเลือก' : 'ส่งรายวิชา'}</h2>
             <span class="s">${p.choose ? `จาก ${p.chosenN} คนที่เลือกวิชาแล้ว · แถบเข้ม = ส่งแล้ว` : `จาก ${p.size} คน · แถบเข้ม = ส่งแล้ว`}</span></div></div>
