@@ -189,15 +189,7 @@ button.row:hover { background: var(--surface-2); }
 .sec-label { font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 4px 4px 0; }
 .empty { padding: 18px 16px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-/* การ์ดแบบประเมิน (ครูประจำชั้น) หน้าตาเดียวกับการ์ดใน LINE */
-.bubble { background: var(--surface); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-.bubble .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-.bubble .body .k { font-size: 13px; color: var(--muted); }
-.bubble .body .h { font-weight: 600; font-size: 16px; }
-.bubble .body .d { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
-.bubble .body .n { font-size: 15px; } .bubble .body .n b { font-size: 22px; font-variant-numeric: tabular-nums; }
-.bubble .ba { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--brand); font-weight: 600; font-size: 15px; text-decoration: none; width: 100%; }
-.bubble .ba.sub { min-height: 44px; color: var(--ink-2); font-weight: 500; font-size: 14px; }
+
 
 /* ===== หน้าครู: เลือกข้อสอบ ===== */
 .filters { padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -859,7 +851,6 @@ function bindId13(inp, note, idle) {
     if (note) note.textContent = d.length ? (d.length === 13 ? 'ครบ 13 หลักแล้ว' : `กรอกแล้ว ${d.length} จาก 13 หลัก`) : idle;
   });
 }
-const lineShare = (msg) => 'https://line.me/R/share?text=' + encodeURIComponent(msg);
 // ไลบรารี QR โหลดแบบ defer (ไม่ขวางหน้าแรกของนักเรียน) ถ้ายังโหลดไม่เสร็จ รอจนเสร็จแล้ววาด
 function drawQr(el, text, size) {
   if (typeof QRCode === 'undefined') {
@@ -869,6 +860,7 @@ function drawQr(el, text, size) {
   try { new QRCode(el, { text, width: size || 720, height: size || 720, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); return true; }
   catch (e) { el.textContent = 'ไม่สามารถสร้าง QR Code ได้ กรุณาใช้รหัสห้องหรือลิงก์แทน'; return false; }
 }
+const lineShare = (msg) => 'https://line.me/R/share?text=' + encodeURIComponent(msg);
 
 const OPT_L = ['ก', 'ข', 'ค', 'ง', 'จ'];
 
@@ -1396,7 +1388,7 @@ function asRender() {
     $('#as-retry').onclick = asInit; return;
   }
   if (AS.step === 'scheduled') { el.innerHTML = asHero() + `<main class="pad">${asMix()}<div class="notice"><span>แบบประเมินนี้เปิดให้ทำ <b>${esc(I.openText)}</b></span></div></main>`; return; }
-  if (AS.step === 'closed') { el.innerHTML = asHero() + '<main class="pad"><div class="notice">แบบประเมินนี้ปิดรับแล้ว หากยังไม่ได้ทำ กรุณาแจ้งครูประจำชั้น</div></main>'; return; }
+  if (AS.step === 'closed') { el.innerHTML = asHero() + '<main class="pad"><div class="notice">แบบประเมินนี้ปิดรับแล้ว หากยังไม่ได้ทำ กรุณาแจ้งครูที่ปรึกษา</div></main>'; return; }
   if (AS.step === 'id') {
     el.innerHTML = asHero() + `<main class="pad">
         ${asMix()}
@@ -1414,7 +1406,7 @@ function asRender() {
       try { w = await run('assessWho', { a: PARAMS.a, studentId: v }); }
       catch (e) { AS.err = failMsg(e); return asRender(); }
       AS.err = '';
-      if (w.done) { AS.err = 'รหัสนี้ส่งแบบประเมินแล้ว หากรหัสไม่ถูกต้อง กรุณาแจ้งครูประจำชั้น'; return asRender(); }
+      if (w.done) { AS.err = 'รหัสนี้ส่งแบบประเมินแล้ว หากรหัสไม่ถูกต้อง กรุณาแจ้งครูที่ปรึกษา'; return asRender(); }
       AS.room = w.room; AS.step = w.room ? 'quiz' : 'room'; AS.i = 0; asSave(); asRender();
     };
     $('#as-no').addEventListener('keydown', e => { if (e.key === 'Enter') $('#as-start').click(); });
@@ -1657,16 +1649,6 @@ function roomRow(r) {
       <span class="${st.cls}">${esc(st.text)}${when ? `<span class="muted"> · ${esc(when)}</span>` : ''}${r.week && r.week.counted && !r.extra ? '<span class="muted"> · ผ่านเกณฑ์สัปดาห์นี้</span>' : ''}</span></span>${IC.chev}</button>`;
 }
 
-function homeroomCard(h) {
-  return `<article class="bubble"><div class="body"><span class="k">แบบประเมินรวม · ครูประจำชั้น ${esc(h.room)}</span>
-      <span class="h">${esc(h.title)}</span>
-      <span class="d">${h.n} ข้อ ประมาณ ${h.minutes} นาที · ${h.phase === 'live' ? (h.closeShort ? 'ปิดรับ ' + esc(h.closeShort) : 'เปิดรับอยู่') : 'เปิดให้ทำ ' + esc(h.openText)}</span>
-      <span class="n">ทำแล้ว <b>${h.done}</b> / ${h.size || '?'} คน</span><div class="track"><span style="width:${pct(h.done, h.size)}%"></span></div></div>
-    <a class="ba" href="${esc(lineShare(h.share))}" target="_blank" rel="noopener">ส่งต่อเข้ากลุ่ม LINE ห้อง</a>
-    ${h.phase === 'live' ? `<a class="ba sub" href="${esc(lineShare(h.remind))}" target="_blank" rel="noopener">ส่งข้อความเตือนพร้อมยอดห้อง</a>` : ''}
-    <button class="ba sub" type="button" data-copy="${esc(h.link)}">คัดลอกลิงก์</button></article>`;
-}
-
 function renderHome() {
   const D = T.data, el = $('#view-teacher');
   const subjects = [...new Set(D.rooms.map(r => r.subject))].join(' · ');
@@ -1677,8 +1659,7 @@ function renderHome() {
   const rank = r => r.state === 'open' ? 0 : (isDone(r) && !r.report) ? 1 : r.state === 'planned' ? 2 : 3;
   rest.sort((a, b) => rank(a) - rank(b) || a.room.localeCompare(b.room, 'th', { numeric: true }));
   const act = f ? mainAction(f) : null;
-  const side = (rest.length ? `<h2 class="sec-label">ห้องอื่นที่สอน</h2><div class="card rows">${rest.map(roomRow).join('')}</div>` : '') +
-    ((D.homeroom || []).length ? `<h2 class="sec-label">ห้องที่เป็นครูประจำชั้น</h2>${D.homeroom.map(homeroomCard).join('')}` : '');
+  const side = rest.length ? `<h2 class="sec-label">ห้องอื่นที่สอน</h2><div class="card rows">${rest.map(roomRow).join('')}</div>` : '';
   el.dataset.pg = 'home';
   el.innerHTML = `
     <header class="hero"><div class="hero-top"><div class="who"><span>${esc(D.teacher.name)}${subjects ? ' · ' + esc(subjects) : ''}</span><b>${esc(D.today)}</b></div>
@@ -2228,7 +2209,7 @@ const SRC_DESC = {
 };
 // ชีตที่ต้องเปิดแก้ ตามเรื่องที่พบ
 const SHEET_NAME = { bank: 'คลังข้อสอบ', timetable: 'ครูผู้สอน', rooms: 'ห้องเรียน', students: 'นักเรียน', weeks: 'ปฏิทินสัปดาห์', teachers: 'ครูและสิทธิ์', settings: 'ตั้งค่า' };
-const READY_FIX = { 'ครูผู้สอน': 'timetable', 'ห้องเรียน': 'rooms', 'ปฏิทินสัปดาห์': 'weeks', 'คลังข้อสอบ': 'bank', 'รหัสผ่านครู': 'teachers', 'ครูประจำชั้น': 'teachers', 'รายชื่อนักเรียน': 'students' };
+const READY_FIX = { 'ครูผู้สอน': 'timetable', 'ห้องเรียน': 'rooms', 'ปฏิทินสัปดาห์': 'weeks', 'คลังข้อสอบ': 'bank', 'รหัสผ่านครู': 'teachers', 'รายชื่อนักเรียน': 'students' };
 const issueOpen = o => (o ? o.issues : []).filter(x => x.tone === 'bad' || x.tone === 'wait');
 
 function startAdmin(page) {
@@ -2543,7 +2524,7 @@ async function cfSave() {
   const call = {
     general: () => api('adminSettingsSave', dr.settings),
     weeks: () => api('adminWeeksSave', dr.weeks),
-    rooms: () => api('adminRoomsSave', dr.rooms.map(r => ({ room: r.room, level: r.level, size: r.size, homeroom: r.homeroom.join(', ') }))),
+    rooms: () => api('adminRoomsSave', dr.rooms.map(r => ({ room: r.room, level: r.level, size: r.size }))),
     timetable: () => api('adminTimetableSave', dr.timetable)
   }[CF.tab];
   if (!call) return;
@@ -2613,17 +2594,16 @@ const CF_VIEW = {
   rooms() {
     const R = CF.dr.rooms, total = R.reduce((t, r) => t + (r.rosterN || Number(r.size) || 0), 0);
     return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ห้องเรียน ${R.length} ห้อง</h2>
-        <span class="s">นักเรียนรวม ${total.toLocaleString('en-US')} คน · ห้องที่ใส่รายชื่อนักเรียนแล้ว ระบบนับจำนวนจากรายชื่อให้ ห้องที่ยังไม่มีรายชื่อกรอกจำนวนไปก่อน · ครูประจำชั้นส่งลิงก์แบบประเมินต่อให้ห้อง</span></div>
+        <span class="s">นักเรียนรวม ${total.toLocaleString('en-US')} คน · ห้องที่ใส่รายชื่อนักเรียนแล้ว ระบบนับจำนวนจากรายชื่อให้ ห้องที่ยังไม่มีรายชื่อกรอกจำนวนไปก่อน</span></div>
         <button class="btn sm" type="button" id="rm-add">เพิ่มห้อง</button></div>
-      <div class="tw"><table class="tb cf"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th>จำนวนนักเรียน</th><th>ครูประจำชั้น</th><th><span class="sr">ลบ</span></th></tr></thead>
+      <div class="tw"><table class="tb cf"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th>จำนวนนักเรียน</th><th><span class="sr">ลบ</span></th></tr></thead>
       <tbody>${R.length ? R.map((r, i) => `<tr>
         <td data-label="ห้อง">${r.isNew ? `<input class="cfi sm" data-r="${i}" data-k="room" maxlength="20" value="${esc(r.room)}" placeholder="เช่น ม.1/1" aria-label="ชื่อห้อง">` : `<span class="b">${esc(r.room)}</span>`}</td>
         <td data-label="ระดับชั้น"><input class="cfi sm" list="cf-lv" data-r="${i}" data-k="level" maxlength="20" value="${esc(r.level)}" placeholder="เช่น ม.1" aria-label="ระดับชั้นของห้อง ${esc(r.room)}"></td>
         <td data-label="จำนวนนักเรียน">${r.rosterN ? `<span class="b">${r.rosterN}</span> <span class="m" style="font-size:12px">จากรายชื่อ</span>`
           : `<input class="cfi n" type="number" min="1" max="99" inputmode="numeric" data-r="${i}" data-k="size" value="${esc(r.size || '')}" placeholder="—" aria-label="จำนวนนักเรียนห้อง ${esc(r.room)} (ยังไม่มีรายชื่อ)">`}</td>
-        <td data-label="ครูประจำชั้น"><button class="cf-pick" type="button" data-hr="${i}" aria-label="ครูประจำชั้นห้อง ${esc(r.room)}: ${esc(r.homeroom.map(tName).join(', ') || 'ยังไม่ได้เลือก')}">${r.homeroom.length ? esc(r.homeroom.map(tName).join(', ')) : '<span class="m">เลือกครู</span>'}</button></td>
         <td class="r"><button class="del" type="button" data-rdel="${i}" ${r.used ? 'disabled title="มีรายชื่อนักเรียนหรือรอบที่ใช้แล้ว ลบไม่ได้"' : ''} aria-label="ลบห้อง ${esc(r.room)}">${IC.close}</button></td></tr>`).join('')
-        : '<tr><td colspan="5" class="m">ยังไม่มีห้องเรียน กด เพิ่มห้อง</td></tr>'}</tbody></table></div></section>`;
+        : '<tr><td colspan="4" class="m">ยังไม่มีห้องเรียน กด เพิ่มห้อง</td></tr>'}</tbody></table></div></section>`;
   },
   students() {
     const S = stRooms(), n = S.reduce((t, r) => t + r.ids.length, 0), full = S.filter(r => r.known && r.ids.length).length;
@@ -2821,10 +2801,9 @@ const CF_BIND = {
       x[k] = k === 'size' ? (Number(el.value) || '') : el.value.trim();
       cfDirty();
     });
-    $$('[data-hr]', adMain()).forEach(b => b.onclick = () => hrPick(+b.dataset.hr));
     $$('[data-rdel]', adMain()).forEach(b => b.onclick = () => { R.splice(+b.dataset.rdel, 1); cfDirty(); cfRender(true); });
     $('#rm-add').onclick = () => {
-      R.push({ room: '', level: '', size: '', homeroom: [], isNew: true, used: false });
+      R.push({ room: '', level: '', size: '', isNew: true, used: false });
       cfDirty(); cfRender(true);
       const ins = $$('[data-k="room"]', adMain()); ins.length && ins[ins.length - 1].focus();
     };
@@ -2917,24 +2896,6 @@ function tcEdit(tid) {
   });
 }
 
-// ครูประจำชั้น (เลือกได้หลายคน)
-function hrPick(i) {
-  const r = CF.dr.rooms[i], sel = new Set(r.homeroom);
-  const T = CF.d.teachers.filter(t => t.active || sel.has(t.tid));
-  openSheet(sheetHead('ครูประจำชั้น ' + (r.room || 'ห้องใหม่'), 'เลือกได้หลายคน · ต้องเป็นครูที่เข้าระบบได้ จึงส่งลิงก์แบบประเมินต่อให้ห้องได้') + `
-    <input class="input" type="search" id="hr-q" placeholder="ค้นหาชื่อหรือรหัสครู" aria-label="ค้นหาครู">
-    <div class="pick-list" id="hr-list">${T.map(t => `<label data-s="${esc((t.tid + ' ' + t.name + ' ' + t.group).toLowerCase())}"><input type="checkbox" value="${esc(t.tid)}" ${sel.has(t.tid) ? 'checked' : ''}>
-      <span>${esc(t.name)}</span><small>${esc(t.tid)}${t.active && t.idMask && t.hasPw ? '' : ' · ยังเข้าระบบไม่ได้'}</small></label>`).join('')}</div>
-    ${sheetBtns('hr-ok', 'ตกลง')}`, () => {
-    $('#hr-q').oninput = e => { const q = e.target.value.trim().toLowerCase(); $$('#hr-list label').forEach(l => { l.hidden = !!q && !l.dataset.s.includes(q); }); };
-    $('#hr-ok').onclick = () => {
-      const next = $$('#hr-list input:checked').map(c => c.value);
-      closeSheet();
-      if (next.join() !== r.homeroom.join()) { r.homeroom = next; cfDirty(); cfRender(true); }
-    };
-  });
-}
-
 // ครู 1 คน วิชาเดียว หลายห้อง
 function ttBulk() {
   const d = CF.d, L = CF.dr.timetable, levels = [...new Set(d.rooms.map(r => r.level))];
@@ -2984,11 +2945,9 @@ function asmRender() {
   const keepY = window.scrollY;
   const tabs = `<div class="tabs" role="tablist" aria-label="ระดับชั้น">${d.levels.map(x => `<button type="button" role="tab" data-tab="${esc(x.level)}" aria-selected="${x.level === d.level}">${esc(x.level)}${x.phase ? ` <span style="font-size:13px;font-weight:400">· ${esc((PHASE[x.phase] || PHASE.none)[1].split(' · ')[0])}</span>` : ''}</button>`).join('')}</div>`;
   const head = `<div class="pg-head"><div class="t"><div><h1>${esc(c.title || 'แบบประเมินรวม ' + d.level)}</h1>${phaseSt(phase)}</div>
-        <p>${esc(d.level)} · นักเรียน ${d.students.toLocaleString('en-US')} คน ${d.roomCount} ห้อง · ครูประจำชั้นที่ส่งลิงก์ต่อได้ ${d.homeroomCount} จาก ${d.roomCount} ห้อง</p></div>
+        <p>${esc(d.level)} · นักเรียน ${d.students.toLocaleString('en-US')} คน ${d.roomCount} ห้อง</p></div>
       <div class="acts">${asmActs(d, phase)}</div></div>${tabs}
     ${edit ? '' : '<div class="notice">สิทธิ์ดูอย่างเดียว ผู้ดูแลระบบเป็นผู้แก้ไขและประกาศแบบประเมิน</div>'}
-    ${(d.uncovered || []).length ? `<div class="notice wait" role="note"><span><b>${d.uncovered.length} ห้องไม่มีครูประจำชั้นที่ส่งลิงก์ต่อได้:</b> ${d.uncovered.map(x => `${esc(x.room)} (${esc(x.why)})`).join(' · ')}
-      <br>แก้ไขได้ที่หน้า ข้อมูลและการตั้งค่า (ห้องเรียน หรือ ครูและสิทธิ์) หรือส่งข้อความให้ห้องเหล่านี้จากตารางความคืบหน้า</span></div>` : ''}
     <span class="err" id="as-err" role="alert"></span>`;
   adMain().innerHTML = head + (draftView ? asmDraft(d, c, edit) : asmLive(d, c, s, edit)) +
     (A.dirty && edit ? `<div class="savebar" role="region" aria-label="การแก้ไขที่ยังไม่บันทึก"><span>มีการแก้ไขที่ยังไม่บันทึก</span>
@@ -3065,9 +3024,9 @@ function asmLive(d, c, s, edit) {
   const p = d.progress || { rooms: [], done: 0, size: 0, pct: null, dups: [] };
   const full = p.rooms.filter(x => x.size && x.done >= x.size).length;
   const tl = [
-    { d: 'ok', b: 'ประกาศแล้ว', s: 'ครูประจำชั้นส่งลิงก์ต่อจากหน้าห้องเรียน' },
+    { d: 'ok', b: 'ประกาศแล้ว', s: 'คัดลอกข้อความส่งต่อให้ครูที่ปรึกษาแต่ละห้องจากตารางด้านล่าง' },
     { d: s.phase === 'scheduled' ? 'next' : 'ok', b: 'เปิดให้ทำ' + (s.openShort ? ' ' + s.openShort + ' น.' : ' เมื่อประกาศ'), s: '' },
-    { d: s.phase === 'live' ? 'next' : s.phase === 'closed' ? 'ok' : 'wait', b: 'ครูประจำชั้นติดตามและเตือนในกลุ่มห้อง', s: 'ระบบไม่ส่งข้อความเตือนอัตโนมัติ' },
+    { d: s.phase === 'live' ? 'next' : s.phase === 'closed' ? 'ok' : 'wait', b: 'ครูที่ปรึกษาติดตามและเตือนในกลุ่มห้อง', s: 'ระบบไม่ส่งข้อความเตือนอัตโนมัติ' },
     { d: s.phase === 'closed' ? 'ok' : 'wait', b: 'ปิดรับ' + (s.closeShort ? ' ' + s.closeShort : ' เมื่อกดปิดรับ'), s: 'ผลแสดงในรายงานการใช้ในคาบ' }
   ];
   return `<section class="sec"><div class="kpis">
@@ -3078,12 +3037,10 @@ function asmLive(d, c, s, edit) {
     <div class="cols">
       <section class="sec wide" aria-labelledby="h-prog"><div class="sec-h"><div class="t"><h2 id="h-prog">ความคืบหน้ารายห้อง</h2><span class="s">ข้อมูล ณ ${esc(d.asOf)}</span></div>
           <button class="link" type="button" id="pg-reload">โหลดใหม่</button></div>
-        <div class="tw"><table class="tb"><thead><tr><th>ห้อง</th><th>ครูประจำชั้น</th><th>ทำแล้ว</th><th></th></tr></thead>
+        <div class="tw"><table class="tb"><thead><tr><th>ห้อง</th><th>ทำแล้ว</th><th></th></tr></thead>
           <tbody>${p.rooms.map(x => `<tr class="top"><td class="b">${esc(x.room)}</td>
-            <td>${x.covered ? `<span>${esc(x.homeroom)}</span><div class="m" style="font-size:13px">${x.seen ? 'เปิดดูล่าสุด ' + esc(x.seen) : 'ยังไม่ได้เปิดดู'}</div>`
-              : `<span class="wait">${esc(x.why || 'ยังไม่ระบุในชีตห้องเรียน')}</span>`}</td>
             <td><div class="meter"><div class="track${x.pct !== null && x.pct < 50 && s.phase !== 'scheduled' ? ' low' : ''}"><span style="width:${x.pct || 0}%"></span></div><span class="v">${x.done} / ${x.size || '?'}</span></div></td>
-            <td class="r nw">${!x.covered && x.share && s.phase !== 'closed' ? `<button class="btn sm" type="button" data-copy="${esc(x.share)}">คัดลอกข้อความส่งต่อ</button> ` : ''}${s.phase === 'live' && x.size && x.done < x.size ? `<button class="btn sm" type="button" data-copy="${esc(x.remind)}">คัดลอกข้อความเตือน</button>` : x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
+            <td class="r nw">${x.share && s.phase !== 'closed' ? `<button class="btn sm" type="button" data-copy="${esc(x.share)}">คัดลอกข้อความส่งต่อ</button> ` : ''}${s.phase === 'live' && x.size && x.done < x.size ? `<button class="btn sm" type="button" data-copy="${esc(x.remind)}">คัดลอกข้อความเตือน</button>` : x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
         ${p.dups.length ? `<details class="more"><summary>รหัสที่ส่งซ้ำ ${p.dups.length} รหัส</summary><div class="sec-pad" style="padding-top:0"><span>${p.dups.map(x => `${esc(x.id)} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">ระบบนับเฉพาะครั้งแรก</span></div></details>` : ''}</section>
       <div class="narrow">
         <section class="sec" aria-labelledby="h-share"><div class="sec-h"><h2 id="h-share">ช่องทางส่งให้นักเรียน</h2></div>
@@ -3157,7 +3114,6 @@ async function asmAct(a, btn) {
       <div class="notice">${s.openText ? 'เปิดให้ทำ ' + esc(s.openText) : 'เปิดให้ทำทันที'}${s.closeText ? ' · ปิดรับ ' + esc(s.closeText) : ' · ไม่กำหนดเวลาปิด'}</div>
       <p class="note">หลังประกาศจะแก้ไขข้อและสัดส่วนไม่ได้</p>
       ${s.have < s.need ? `<div class="notice wait">มีข้อ ${s.have} จาก ${s.need} ข้อ ยังไม่ครบตามสัดส่วน</div>` : ''}
-      ${(d.uncovered || []).length ? `<div class="notice wait"><span><b>${d.uncovered.map(x => esc(x.room)).join(', ')}</b> ไม่มีครูประจำชั้นที่ส่งลิงก์ต่อได้</span></div>` : ''}
       ${!s.have ? '<div class="notice wait" role="alert">ยังไม่มีข้อในแบบประเมิน กดสุ่มเติมข้อก่อนจึงประกาศได้</div>' : ''}
       <span class="err" id="go-err" role="alert"></span><button class="btn-p" type="button" id="go"${s.have ? '' : ' disabled'}>${!s.have ? 'ประกาศไม่ได้' : s.have < s.need ? `ประกาศทั้งที่มี ${s.have} จาก ${s.need} ข้อ` : 'ประกาศ'}</button>`, () => {
       $('#go').onclick = async () => {
