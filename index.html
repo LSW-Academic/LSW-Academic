@@ -244,11 +244,17 @@ button.row:hover { background: var(--surface-2); }
 .qi { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border: 0; background: transparent; text-align: left; color: var(--ink); width: 100%; }
 .qi + .qi { border-top: 1px solid var(--line-2); }
 .qi[aria-checked="true"] { background: var(--brand-soft); gap: 10px; }
-.qi .h { display: flex; align-items: center; gap: 6px; }
+.qi .h { display: flex; align-items: flex-start; gap: 8px; }
+/* แถวบนของข้อ: ระดับ C + ที่มา (ข้อสอบ ปี ข้อที่) อ่านเป็นป้ายกำกับ แยกจากโจทย์ */
+.qi .hl { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 22px; }
+.qsrc { font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* วงแหวนโฟกัสอยู่ในกรอบข้อ ไม่ถูกตัดเป็นเส้นบน-ล่าง */
+.qi:focus-visible { outline-offset: -3px; border-radius: 4px; }
 .qi .radio { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--faint); flex: none; display: flex; align-items: center; justify-content: center; }
 .qi[aria-checked="true"] .radio { border: 2px solid var(--brand); }
 .qi[aria-checked="true"] .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); }
-.qi .stem { font-family: var(--font-read); font-size: 15px; line-height: 1.55; }
+.qi .stem { font-family: var(--font-read); font-size: 15px; line-height: 1.55; color: var(--ink); }
+.qi[aria-checked="true"] .stem, .pad.tight .qi[aria-checked="true"] .stem { font-size: 16px; font-weight: 500; line-height: 1.6; }
 .qi .foot { font-size: 13px; color: var(--muted); }
 .qi .foot .wait { font-weight: 600; }
 .qi img { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; background: #fff; align-self: flex-start; }
@@ -256,6 +262,12 @@ button.row:hover { background: var(--surface-2); }
 .ans.one { grid-template-columns: minmax(0, 1fr); }
 .ans > span { padding: 6px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); line-height: 1.45; }
 .ans > span.key { background: var(--good-soft); border-color: var(--good); color: var(--good); font-weight: 600; }
+/* คำอธิบายเฉลย: มีหัว "คำอธิบาย" และเส้นคั่น แยกจากโจทย์ ตัวเลือก และที่มา */
+.why { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+.why > b { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+.qi .why { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--brand-line); }
+.rv .why { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line-2); }
+.result .why { padding-top: 12px; border-top: 1px solid var(--line-2); }
 
 /* ===== หน้าครู: QR รับคำตอบ ===== */
 .live { padding: 28px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
@@ -277,7 +289,7 @@ button.row:hover { background: var(--surface-2); }
 .result { background: var(--surface); padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 20px; }
 .result section + section { padding-top: 18px; border-top: 1px solid var(--line); }
 .result .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.result .meta span:last-child { font-size: 14px; color: var(--muted); }
+.result .meta .qsrc { font-size: 14px; }
 .result .stem { font-family: var(--font-read); font-size: 18px; font-weight: 500; line-height: 1.6; }
 .result .stem-img { max-width: 100%; border-radius: 10px; background: #fff; }
 .big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -442,7 +454,8 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .sent-line { font-size: 14px; color: var(--muted); text-align: center; }
 .rv .lab { font-size: 13px; font-weight: 600; color: var(--muted); }
 .rv .stem { font-size: 16px; line-height: 1.6; }
-.rv .key-line { font-size: 15px; }
+.rv .key-line { font-size: 15px; margin-top: 6px; }
+.rv .key-line b { color: var(--good); }
 .rv figure { margin: 4px 0; } .rv figure img { max-width: 100%; height: auto; border-radius: 8px; }
 .done-big .score { font-size: 44px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rv { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
@@ -1294,11 +1307,12 @@ function stuRender() {
     el.innerHTML = stuBar('ห้อง ' + I.room) + `<main class="stu"><div class="notice">ข้อนี้ปิดรับคำตอบแล้ว หากยังไม่ได้ตอบ กรุณาแจ้งครูผู้สอน</div></main>`;
     return;
   }
+  if (STU.step === 'idcheck') STU.step = 'id';
   if (STU.step === 'id') {
     el.innerHTML = stuBar('ห้อง ' + I.room) + `
       <main class="stu">
         <div class="field"><label for="stu-no" style="font-size:15px;color:var(--ink-2);font-weight:600">รหัสนักเรียน</label>
-          <input id="stu-no" class="input id-in" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(STU.no)}" placeholder="เช่น 31245">
+          <input id="stu-no" class="input id-in" inputmode="numeric" autocomplete="off" maxlength="6" value="${esc(STU.no)}" placeholder="เช่น 31245"${STU.err ? ' aria-invalid="true"' : ''}>
           ${STU.err ? `<span class="err" role="alert">${esc(STU.err)}</span>` : ''}</div>
       </main>
       <div class="dock"><button class="btn-p" id="stu-start" type="button">เริ่มทำข้อสอบ</button></div>`;
@@ -1306,23 +1320,15 @@ function stuRender() {
       const v = $('#stu-no').value.trim();
       if (!/^\d{4,6}$/.test(v)) { STU.err = 'รหัสนักเรียนต้องเป็นตัวเลข 4–6 หลัก'; STU.no = v; return stuRender(); }
       const b = $('#stu-start'); b.disabled = true; b.textContent = 'กำลังตรวจสอบรหัส…';
-      // เตือนแบบนุ่มถ้ารหัสไม่อยู่ในรายชื่อห้อง (เน็ตช้าหรือตรวจไม่ได้ ข้ามไปทำได้เลย ไม่ให้นักเรียนติด)
+      // รหัสไม่อยู่ในรายชื่อห้อง = ทำไม่ได้ ต้องแก้รหัส (เน็ตช้าหรือตรวจไม่ได้ ให้ทำไปก่อน ตอนส่งระบบตรวจซ้ำ)
       let chk = null;
       try { chk = await Promise.race([run('studentCheck', { r: STU.roundId, studentId: v }), wait(4000).then(() => null)]); } catch (e) { chk = null; }
-      Object.assign(STU, { no: v, err: '', step: chk && chk.submitted ? 'dupid' : chk && chk.inRoom === false ? 'idcheck' : 'quiz' }); stuSave(); stuRender();
+      if (chk && chk.inRoom === false) { Object.assign(STU, { no: v, err: 'ไม่พบรหัสนี้ในรายชื่อนักเรียนห้อง ' + I.room + ' กรุณาตรวจสอบรหัส' }); return stuRender(); }
+      Object.assign(STU, { no: v, err: '', step: chk && chk.submitted ? 'dupid' : 'quiz' }); stuSave(); stuRender();
     };
     $('#stu-no').addEventListener('keydown', e => { if (e.key === 'Enter') $('#stu-start').click(); });
+    $('#stu-no').addEventListener('input', () => { if (!STU.err) return; STU.err = ''; const x = $('#stu-no').parentElement.querySelector('.err'); x && x.remove(); $('#stu-no').removeAttribute('aria-invalid'); });
     $('#stu-no').focus();
-    return;
-  }
-  if (STU.step === 'idcheck') {
-    el.innerHTML = stuBar('ห้อง ' + I.room) + `
-      <main class="stu"><div class="notice wait" role="alert"><span>ไม่พบรหัส <b>${esc(STU.no)}</b> ในรายชื่อนักเรียนห้อง ${esc(I.room)} กรุณาตรวจสอบรหัสอีกครั้ง</span></div></main>
-      <div class="dock">
-        <div class="two"><button class="btn-s" type="button" id="ic-ok">ใช้รหัสนี้</button><button class="btn-p" type="button" id="ic-fix">แก้รหัส</button></div></div>`;
-    $('#ic-fix').onclick = () => { STU.step = 'id'; store.del('draft-' + STU.roundId); stuRender(); };
-    $('#ic-ok').onclick = () => { STU.step = 'quiz'; stuSave(); stuRender(); };
-    $('#ic-fix').focus();
     return;
   }
   if (STU.step === 'dupid') {
@@ -1396,6 +1402,7 @@ async function stuSubmit(payload) {
     try { STU.result = await run('studentSubmit', payload); break; }
     catch (e) {
       const m = userMsg(e);
+      if (m && /^ไม่พบรหัสนี้ในรายชื่อ/.test(m)) { store.del('outbox-' + rid); STU.err = m; STU.step = 'id'; return stuRender(); }
       if (m) { store.del('outbox-' + rid); STU.err = m; STU.step = 'error'; STU.retry = () => stuLoad({ r: rid }); return stuRender(); }
       STU.tries = tries + 1; if (STU.step === 'sending') stuRender();
       await wait(Math.min(1000 * 2 ** tries, 15000));
@@ -1430,8 +1437,8 @@ async function stuLoadReview() {
   box.innerHTML = `<div class="rv">
     ${q ? `<span class="lab">โจทย์</span><p class="read stem">${esc(q)}</p>` : ''}${img ? `<figure><img src="${esc(img)}" alt="รูปโจทย์" referrerpolicy="no-referrer"></figure>` : ''}
     <span class="key-line">คำตอบที่ถูก: <b>${keyTxt}</b></span>
-    ${x.why ? `<span class="lab" style="margin-top:4px">คำอธิบาย</span><span class="read">${esc(x.why)}</span>` : ''}
-    ${!ok && !r.dup && x.type === 'choice' && x.wrong && x.wrong[mine] ? `<span class="lab" style="margin-top:4px">ทำไม ${esc(OPT_L[Number(mine) - 1] || mine)} จึงไม่ถูก</span><span class="read">${esc(x.wrong[mine])}</span>` : ''}</div>
+    ${x.why ? `<span class="why"><b>คำอธิบาย</b><span class="read">${esc(x.why)}</span></span>` : ''}
+    ${!ok && !r.dup && x.type === 'choice' && x.wrong && x.wrong[mine] ? `<span class="why"><b>ทำไม ${esc(OPT_L[Number(mine) - 1] || mine)} จึงไม่ถูก</b><span class="read">${esc(x.wrong[mine])}</span></span>` : ''}</div>
     <p class="sent-line">ส่งคำตอบแล้ว · รหัส ${esc(STU.no)}</p>`;
 }
 
@@ -1467,7 +1474,7 @@ async function asWho() {
   try { w = await run('assessWho', { a: PARAMS.a, studentId: AS.no }); }
   catch (e) { AS.err = failMsg(e); AS.step = 'id'; return asRender(); }
   AS.err = '';
-  AS.room = w.room || AS.room; AS.chosen = w.chosen; AS.done = w.done || {};
+  AS.rooms = w.rooms || []; AS.room = w.room || (AS.rooms.indexOf(AS.room) >= 0 ? AS.room : ''); AS.chosen = w.chosen; AS.done = w.done || {};
   store.set('who-' + asKey(), { no: AS.no, room: AS.room });
   AS.step = !AS.room ? 'room' : AS.info.choose && !AS.chosen ? 'pick' : 'cards';
   if (AS.step === 'pick') AS.pick = [];
@@ -1530,7 +1537,7 @@ function asRender() {
   }
   if (AS.step === 'room') {
     el.innerHTML = asHero() + `<main class="pad"><div class="card idcard"><label for="as-room" style="font-size:14px;font-weight:600;color:var(--ink-2)">ห้องเรียน</label>
-        <select id="as-room" class="input"><option value="">เลือกห้อง</option>${I.rooms.map(r => `<option ${r === AS.room ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+        <select id="as-room" class="input"><option value="">เลือกห้อง</option>${(AS.rooms || I.rooms).map(r => `<option ${r === AS.room ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
         <span class="note">ไม่พบรหัส ${esc(AS.no)} ในรายชื่อนักเรียน กรุณาเลือกห้องเรียน</span>
         ${AS.err ? `<span class="err" role="alert">${esc(AS.err)}</span>` : ''}</div></main>
       <div class="dock"><div class="two"><button class="btn-s" type="button" id="as-back">แก้รหัส</button><button class="btn-p" type="button" id="as-go">ถัดไป</button></div></div>`;
@@ -1728,7 +1735,7 @@ function asDone(el) {
       return `<div class="rv"><div class="h"><span>ข้อ ${AS.order.indexOf(k) + 1}</span><span class="${none ? 'mute' : ok ? 'yes' : 'no'}">${none ? 'ไม่ได้ตอบ' : ok ? 'ถูก' : 'ผิด'}</span></div>
         ${q ? `<p class="read stem">${esc(q)}</p>` : ''}
         ${none ? '' : `<span>คำตอบของคุณ: ${esc(ansText(x, mine, x.type === 'choice'))}</span>`}
-        <span class="key-line">คำตอบที่ถูก: <b>${esc(ansText(x, x.ans, x.type === 'choice' || x.type === 'multi'))}</b></span>${x.why ? `<span class="read muted">${esc(x.why)}</span>` : ''}</div>`; }).join('')}` : ''}
+        <span class="key-line">คำตอบที่ถูก: <b>${esc(ansText(x, x.ans, x.type === 'choice' || x.type === 'multi'))}</b></span>${x.why ? `<span class="why"><b>คำอธิบาย</b><span class="read">${esc(x.why)}</span></span>` : ''}</div>`; }).join('')}` : ''}
     </main>
     <div class="dock">${nx ? `<div class="two even"><button class="btn-s" type="button" id="as-cards">หน้าวิชา</button>
         <button class="btn-p" type="button" id="as-next">${nxDraft ? 'ทำ' : 'เริ่ม'}${esc(nx.subject)}${nxDraft ? 'ต่อ' : ''}</button></div>`
@@ -2234,13 +2241,15 @@ function renderPicker() {
 function pickItemHtml(it) {
   const on = P.sel === it.id, o = it.others;
   const others = o && o.rooms ? `ห้องอื่นใช้แล้ว ${o.rooms} ห้อง${o.pct !== null ? ` · ตอบถูกเฉลี่ย ${o.pct}%` : ''}` : '';
+  const src = [it.src ? esc(it.src) : '', TYPE_TXT[it.type] && it.type !== 'number' ? TYPE_TXT[it.type] : ''].filter(Boolean).join(' · ');
+  const foot = [P.topic ? '' : esc(it.ind || it.topic || ''), others].filter(Boolean).join(' · ');
   return `<button type="button" class="qi" role="radio" aria-checked="${on}" data-item="${esc(it.id)}">
-    <span class="h">${P.c ? '' : cTag(it.c, on ? 'on-white' : '')}${diffTag(it.diff)}${it.used ? `<span class="foot"><span class="wait">ห้องนี้ทำแล้ว ${esc(it.used)}</span></span>` : ''}<span class="radio"></span></span>
+    <span class="h"><span class="hl">${P.c ? '' : cTag(it.c, on ? 'on-white' : '')}${src ? `<span class="qsrc">${src}</span>` : ''}${diffTag(it.diff)}${it.used ? `<span class="foot"><span class="wait">ห้องนี้ทำแล้ว ${esc(it.used)}</span></span>` : ''}</span><span class="radio"></span></span>
     ${on && it.img ? `<img src="${esc(it.img)}" alt="รูปโจทย์" referrerpolicy="no-referrer">` : ''}
     <span class="stem"${on ? '' : ' style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"'}>${it.q ? esc(it.q) : 'โจทย์เป็นรูปภาพ'}</span>
     ${on ? keyHtml(it) : ''}
-    <span class="foot${on ? '' : ' one'}">${[it.src ? esc(it.src) : '', TYPE_TXT[it.type] && it.type !== 'number' ? `<b>${TYPE_TXT[it.type]}</b>` : '', P.topic ? '' : esc(it.ind || it.topic || ''), others].filter(Boolean).join(' · ')}</span>
-    ${on && it.why ? `<span class="foot read">${esc(it.why)}</span>` : ''}
+    ${foot ? `<span class="foot${on ? '' : ' one'}">${foot}</span>` : ''}
+    ${on && it.why ? `<span class="why"><b>คำอธิบาย</b><span class="read">${esc(it.why)}</span></span>` : ''}
   </button>`;
 }
 
@@ -2388,12 +2397,13 @@ function renderResult(r) {
       <span class="end st mute">${r.state === 'paper' ? 'แบบกระดาษ' : r.auto ? 'ปิดรับอัตโนมัติ' : 'ปิดรับแล้ว'}</span></header>
     <main class="result">
       <section style="display:flex;flex-direction:column;gap:12px">
-        <div class="meta">${cTag(it.c, 'solid')}<span>${[it.exam, it.ind || it.topic, it.diff].filter(Boolean).map(esc).join(' · ')}</span></div>
+        <div class="meta">${cTag(it.c, 'solid')}<span class="qsrc">${esc(it.src || it.exam || '')}</span></div>
         ${it.missing ? `<span class="err">ไม่พบข้อ ${esc(it.id)} ในคลังข้อสอบ</span>` : ''}
         ${it.q ? `<p class="stem">${esc(it.q)}</p>` : ''}${it.img ? `<img class="stem-img" src="${esc(it.img)}" alt="รูปโจทย์" referrerpolicy="no-referrer">` : ''}
+        ${it.ind || it.topic || it.diff ? `<span class="note">${[it.ind || it.topic, it.diff].filter(Boolean).map(esc).join(' · ')}</span>` : ''}
       </section>
       <section style="display:flex;flex-direction:column;gap:14px">${stats}
-        ${it.why ? `<p class="note read">คำอธิบาย: ${esc(it.why)}</p>` : ''}</section>
+        ${it.why ? `<div class="why"><b>คำอธิบาย</b><span class="read">${esc(it.why)}</span></div>` : ''}</section>
       <section class="report"><h2>รายงานคาบ</h2>${repHtml}</section>
     </main>
     <div class="dock">${!rp.editing && r.report ? '<button class="btn-p" type="button" id="rs-home">กลับหน้าห้องเรียน</button>'
