@@ -2611,24 +2611,25 @@ const CF_VIEW = {
         <tbody id="tc-body">${tcRows()}</tbody></table></div></section>`;
   },
   rooms() {
-    const R = CF.dr.rooms, total = R.reduce((t, r) => t + (Number(r.size) || 0), 0);
+    const R = CF.dr.rooms, total = R.reduce((t, r) => t + (r.rosterN || Number(r.size) || 0), 0);
     return `<section class="sec"><div class="sec-h line"><div class="t"><h2>ห้องเรียน ${R.length} ห้อง</h2>
-        <span class="s">นักเรียนรวม ${total.toLocaleString('en-US')} คน · จำนวนนักเรียนใช้คิดร้อยละการใช้ · ครูประจำชั้นส่งลิงก์แบบประเมินต่อให้ห้อง</span></div>
+        <span class="s">นักเรียนรวม ${total.toLocaleString('en-US')} คน · ห้องที่ใส่รายชื่อนักเรียนแล้ว ระบบนับจำนวนจากรายชื่อให้ ห้องที่ยังไม่มีรายชื่อกรอกจำนวนไปก่อน · ครูประจำชั้นส่งลิงก์แบบประเมินต่อให้ห้อง</span></div>
         <button class="btn sm" type="button" id="rm-add">เพิ่มห้อง</button></div>
       <div class="tw"><table class="tb cf"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th>จำนวนนักเรียน</th><th>ครูประจำชั้น</th><th><span class="sr">ลบ</span></th></tr></thead>
       <tbody>${R.length ? R.map((r, i) => `<tr>
         <td data-label="ห้อง">${r.isNew ? `<input class="cfi sm" data-r="${i}" data-k="room" maxlength="20" value="${esc(r.room)}" placeholder="เช่น ม.1/1" aria-label="ชื่อห้อง">` : `<span class="b">${esc(r.room)}</span>`}</td>
         <td data-label="ระดับชั้น"><input class="cfi sm" list="cf-lv" data-r="${i}" data-k="level" maxlength="20" value="${esc(r.level)}" placeholder="เช่น ม.1" aria-label="ระดับชั้นของห้อง ${esc(r.room)}"></td>
-        <td data-label="จำนวนนักเรียน"><input class="cfi n" type="number" min="1" max="99" inputmode="numeric" data-r="${i}" data-k="size" value="${esc(r.size || '')}" aria-label="จำนวนนักเรียนห้อง ${esc(r.room)}"></td>
+        <td data-label="จำนวนนักเรียน">${r.rosterN ? `<span class="b">${r.rosterN}</span> <span class="m" style="font-size:12px">จากรายชื่อ</span>`
+          : `<input class="cfi n" type="number" min="1" max="99" inputmode="numeric" data-r="${i}" data-k="size" value="${esc(r.size || '')}" placeholder="—" aria-label="จำนวนนักเรียนห้อง ${esc(r.room)} (ยังไม่มีรายชื่อ)">`}</td>
         <td data-label="ครูประจำชั้น"><button class="cf-pick" type="button" data-hr="${i}" aria-label="ครูประจำชั้นห้อง ${esc(r.room)}: ${esc(r.homeroom.map(tName).join(', ') || 'ยังไม่ได้เลือก')}">${r.homeroom.length ? esc(r.homeroom.map(tName).join(', ')) : '<span class="m">เลือกครู</span>'}</button></td>
         <td class="r"><button class="del" type="button" data-rdel="${i}" ${r.used ? 'disabled title="มีรายชื่อนักเรียนหรือรอบที่ใช้แล้ว ลบไม่ได้"' : ''} aria-label="ลบห้อง ${esc(r.room)}">${IC.close}</button></td></tr>`).join('')
         : '<tr><td colspan="5" class="m">ยังไม่มีห้องเรียน กด เพิ่มห้อง</td></tr>'}</tbody></table></div></section>`;
   },
   students() {
-    const S = stRooms(), n = S.reduce((t, r) => t + r.ids.length, 0), full = S.filter(r => r.ids.length && r.ids.length === r.size).length;
+    const S = stRooms(), n = S.reduce((t, r) => t + r.ids.length, 0), full = S.filter(r => r.known && r.ids.length).length;
     const N = CF.d.names || {}, named = S.reduce((t, r) => t + r.ids.filter(id => N[id]).length, 0);
     return `<section class="sec"><div class="sec-h line"><div class="t"><h2>รายชื่อนักเรียน ${n.toLocaleString('en-US')} คน</h2>
-        <span class="s">รหัสนักเรียนพร้อมชื่อ-สกุล (มีชื่อ ${named.toLocaleString('en-US')} จาก ${n.toLocaleString('en-US')} คน) · ครบตามจำนวน ${full} จาก ${S.filter(r => r.known).length} ห้อง · ห้องที่มีรายชื่อแล้ว ระบบนับคำตอบเฉพาะรหัสในรายชื่อ ห้องที่ยังไม่มีนับทุกรหัส · บันทึกทีละห้อง</span></div></div>
+        <span class="s">รหัสนักเรียนพร้อมชื่อ-สกุล (มีชื่อ ${named.toLocaleString('en-US')} จาก ${n.toLocaleString('en-US')} คน) · มีรายชื่อแล้ว ${full} จาก ${S.filter(r => r.known).length} ห้อง · ห้องที่มีรายชื่อแล้ว ระบบนับจำนวนนักเรียนจากรายชื่อ และนับคำตอบเฉพาะรหัสในรายชื่อ ห้องที่ยังไม่มีนับทุกรหัส · บันทึกทีละห้อง</span></div></div>
       <div class="fbar one"><input class="box" type="search" id="st-q" placeholder="ค้นหารหัส ชื่อนักเรียน หรือห้อง" value="${esc(CF.sq)}" aria-label="ค้นหารหัส ชื่อนักเรียน หรือห้อง"></div>
       <div id="st-find" class="st-find" aria-live="polite"></div>
       <div class="tw"><table class="tb cf"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th>รายชื่อ</th><th><span class="sr">แก้ไข</span></th></tr></thead>
@@ -2651,8 +2652,7 @@ function stRooms() {
   Object.keys(R).filter(k => !CF.d.rooms.some(r => r.room === k)).forEach(k => out.push({ room: k, level: '', size: 0, ids: R[k], known: false }));
   return out;
 }
-const stState = r => !r.known ? ['bad', 'ไม่มีห้องนี้ในห้องเรียน'] : !r.ids.length ? ['mute', 'ยังไม่มีรายชื่อ'] : !r.size || r.ids.length === r.size ? ['ok', r.ids.length + ' คน' + (r.size ? ' ครบ' : '')]
-  : ['wait', `${r.ids.length} จาก ${r.size} คน`];
+const stState = r => !r.known ? ['bad', 'ไม่มีห้องนี้ในห้องเรียน'] : !r.ids.length ? ['mute', 'ยังไม่มีรายชื่อ' + (r.size ? ` (ใช้จำนวน ${r.size} คนที่กรอกไว้)` : '')] : ['ok', r.ids.length + ' คน'];
 // จำนวนรหัสในห้องที่ยังไม่มีชื่อ-สกุล
 const stNoName = r => r.ids.filter(id => !(CF.d.names || {})[id]).length;
 function stRows() {
@@ -2694,7 +2694,7 @@ function stEdit(room) {
   const r = stRooms().find(x => x.room === room);
   if (!r) return;
   const old = new Set(r.ids), N = CF.d.names || {};
-  openSheet(sheetHead(r.known ? 'รายชื่อนักเรียน ' + r.room : 'ล้างรายชื่อ ' + r.room, r.known ? `${r.level ? r.level + ' · ' : ''}จำนวนนักเรียนในห้องเรียน ${r.size || '—'} คน · เก็บรหัสพร้อมชื่อ-สกุล` : 'ห้องนี้ไม่มีในแท็บห้องเรียนแล้ว ล้างรายชื่อเพื่อให้ข้อมูลตรงกัน') + `
+  openSheet(sheetHead(r.known ? 'รายชื่อนักเรียน ' + r.room : 'ล้างรายชื่อ ' + r.room, r.known ? `${r.level ? r.level + ' · ' : ''}ระบบนับจำนวนนักเรียนของห้องนี้จากรายชื่อ · เก็บรหัสพร้อมชื่อ-สกุล` : 'ห้องนี้ไม่มีในแท็บห้องเรียนแล้ว ล้างรายชื่อเพื่อให้ข้อมูลตรงกัน') + `
     ${r.known ? `<div class="field"><label for="st-ta">รหัสนักเรียน (ตัวเลข 4–6 หลัก) และชื่อ-สกุล</label>
       <textarea class="memo st-ta" id="st-ta" rows="10" spellcheck="false" autocomplete="off" aria-describedby="st-help st-sum">${esc(r.ids.map(id => N[id] ? id + '  ' + N[id] : id).join('\n'))}</textarea>
       <span class="note" id="st-help">บรรทัดละ 1 คน เช่น <b>31201 ด.ช.สมชาย ใจดี</b> · คัดลอกแถว เลขที่ รหัส ชื่อ สกุล จากทะเบียนหรือ Excel มาวางได้เลย (เลขที่ระบบข้ามให้) · บรรทัดที่มีแต่รหัส ระบบคงชื่อเดิมไว้</span></div>
@@ -2708,7 +2708,8 @@ function stEdit(room) {
       const add = p.ids.filter(id => !old.has(id)).length, del = r.ids.filter(id => !p.ids.includes(id)).length;
       const noName = p.ids.filter(id => !p.names[id] && !N[id]);
       const ren = p.ids.filter(id => p.names[id] && N[id] && p.names[id] !== N[id]).length;
-      const cnt = r.size && p.ids.length !== r.size ? `<span class="wait">${p.ids.length} รหัส · ห้องนี้ตั้งไว้ ${r.size} คน</span>` : `<span class="ok">${p.ids.length} รหัส${r.size ? ' ตรงกับจำนวนนักเรียน' : ''}</span>`;
+      // ใส่รายชื่อครั้งแรก: เทียบกับจำนวนที่เคยกรอกไว้ ช่วยตรวจว่าวางครบไหม (ไม่บังคับให้ตรง)
+      const cnt = !r.ids.length && r.size && p.ids.length !== r.size ? `<span class="wait">${p.ids.length} คน · เดิมกรอกจำนวนไว้ ${r.size} คน ตรวจว่าครบไหม</span>` : `<span class="ok">${p.ids.length} คน</span>`;
       $('#st-sum').innerHTML = [`<b>${cnt}</b>`,
         add || del || ren ? `เพิ่ม ${add} · ลบ ${del}${ren ? ' · แก้ชื่อ ' + ren : ''}` : 'ยังไม่มีการเปลี่ยนแปลงรหัส',
         p.ids.length ? (noName.length ? `<span class="wait">ยังไม่มีชื่อ ${noName.length} คน: ${noName.slice(0, 4).map(esc).join(', ')}${noName.length > 4 ? ' …' : ''}</span>` : `<span class="ok">มีชื่อครบทุกคน</span>`) : '',
