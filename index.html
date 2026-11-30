@@ -339,8 +339,10 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
   body:has(> #view-teacher:not([hidden])) { background: var(--bg); }
   #view-teacher.app { box-shadow: none; }
   #view-teacher > .hero { box-shadow: 0 0 0 100vmax var(--hero); clip-path: inset(0 -100vmax); }
-  #view-teacher > .bar, #view-teacher > .filters { box-shadow: 0 0 0 100vmax var(--surface), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px); }
-  #view-teacher > .dock { box-shadow: 0 0 0 100vmax var(--surface), 0 -1px 0 100vmax var(--line); clip-path: inset(-1px -100vmax 0); }
+  /* เส้นคั่นเต็มความกว้างจอวาดด้วย border-image ยื่นออกข้าง (ไม่จางเป็นครึ่งพิกเซลเหมือนเงาเลื่อน 1px
+     และไม่ทำให้หน้าเลื่อนซ้ายขวาเหมือนองค์ประกอบที่วางยื่นออกไป) */
+  #view-teacher > .bar, #view-teacher > .filters { box-shadow: 0 0 0 100vmax var(--surface); clip-path: inset(0 -100vmax); border-image: linear-gradient(var(--line), var(--line)) 0 0 1 0 / 0 0 1px 0 / 0 100vmax; }
+  #view-teacher > .dock { box-shadow: 0 0 0 100vmax var(--surface); clip-path: inset(0 -100vmax); border-image: linear-gradient(var(--line), var(--line)) 1 0 0 0 / 1px 0 0 0 / 0 100vmax; }
   #view-teacher .pad { padding: 20px; gap: 14px; }
   #view-teacher .hero { padding-left: 24px; padding-right: 24px; }
   #view-teacher .bar { padding-left: 20px; padding-right: 20px; }
@@ -834,6 +836,63 @@ details.more > summary::-webkit-details-marker { display: none; }
 .katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .mini .q .katex-display { display: inline; margin: 0; }
 #print-area { display: none; }
+/* ===== ทุกขนาดจอ (มือถือ แท็บเล็ต คอมพิวเตอร์) ===== */
+/* ข้อความสำหรับโปรแกรมอ่านหน้าจอในหัวตาราง ไม่หลุดออกนอกกรอบตารางจนหน้ากว้างเกินจอมือถือ */
+.sr { left: 0; top: 0; }
+.tw { position: relative; }
+/* พื้นที่แตะของสวิตช์และลิงก์โหลดใหม่ไม่เล็กกว่านิ้ว (ขนาดที่เห็นเท่าเดิม) */
+.sw { position: relative; }
+.sw::before { content: ""; position: absolute; inset: -10px -6px; }
+#pg-reload { min-height: 44px; padding: 0 4px; }
+/* มือถือ: ตารางรายงานของผู้ดูแลเป็นการ์ดทีละแถว ชื่อคอลัมน์อยู่ซ้าย ข้อมูลอยู่ขวา ไม่ต้องเลื่อนซ้ายขวา
+   (ชื่อคอลัมน์ใส่ให้อัตโนมัติจากหัวตาราง · ตารางรายสัปดาห์ .mx ยังเลื่อนซ้ายขวาเพราะเป็นตารางไขว้) */
+@media (max-width: 640px) {
+  .tb.stack thead { display: none; }
+  .tb.stack, .tb.stack tbody { display: block; width: 100%; }
+  .tb.stack tr { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line-2); }
+  .tb.stack tr:last-child { border-bottom: 0; }
+  .tb.stack td { position: relative; display: block; width: auto !important; min-width: 0 !important; max-width: none; padding: 0 0 0 40% !important; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .tb.stack td::before { content: attr(data-label); position: absolute; left: 0; top: 0; width: calc(40% - 12px); font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.5; }
+  .tb.stack td:not([data-label]), .tb.stack td[data-label=""], .tb.stack td[colspan] { padding-left: 0 !important; }
+  .tb.stack td:not([data-label])::before, .tb.stack td[data-label=""]::before, .tb.stack td[colspan]::before { display: none; }
+  /* คอลัมน์แรกเป็นหัวการ์ด */
+  .tb.stack td:first-child:not(:has(input)) { padding-left: 0 !important; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .tb.stack td:first-child:not(:has(input))::before { display: none; }
+  .tb.stack tr.grp { padding: 8px 16px; background: var(--surface-2); }
+  .tb.stack tr.grp td { background: none; }
+  .tb.stack .nw, .tb.stack .b { white-space: normal; }
+  .tb.stack .read, .tb.stack .qline { min-width: 0; max-width: none; }
+  .tb.stack .meter { min-width: 0; }
+  .tb.stack td.acts .btn, .tb.stack td.r .btn { margin: 2px 6px 2px 0; }
+  .tb.stack td:has(> .track2) { padding-top: 2px !important; }
+}
+/* จอแคบมาก: ช่องกรอกในตารางที่แก้ได้เรียงคอลัมน์เดียว ตัวอักษรไม่ถูกตัด */
+@media (max-width: 380px) { .tb.cf tr { grid-template-columns: minmax(0, 1fr); } }
+/* QR เต็มจอบนจอแนวตั้ง (แท็บเล็ต/มือถือ): ย่อ QR ให้เห็นรหัสห้องและยอดตอบโดยไม่ต้องเลื่อน */
+@media (orientation: portrait) {
+  .fs-qr canvas, .fs-qr img { width: min(46vh, 86vw); }
+  .fs-main:has(.fs-q) .fs-qr canvas, .fs-main:has(.fs-q) .fs-qr img { width: min(38vh, 80vw); }
+}
+/* แท็บเล็ตและคอมพิวเตอร์: หน้านักเรียน แบบประเมินรวม และหน้าเข้าสู่ระบบ ใช้ความกว้างจอ
+   ไม่เป็นคอลัมน์มือถือมีกรอบลอยกลางจอ · แถบหัวเต็มความกว้างจอ เนื้อหาอยู่ในความกว้างที่อ่านง่าย
+   · ปุ่มหลักอยู่ต่อจากเนื้อหา (หน้าสั้นไม่ต้องเลื่อนสายตาไปขอบล่างจอ หน้ายาวปุ่มค้างล่างจอ) */
+@media (min-width: 768px) {
+  body:has(> #view-assess:not([hidden])), body:has(> #view-login:not([hidden])) { background: var(--bg); }
+  body:has(> #view-student:not([hidden])) { background: var(--surface); }
+  :is(#view-student, #view-assess, #view-login).app { box-shadow: none; }
+  :is(#view-student, #view-assess).app { max-width: 720px; }
+  #view-login.app { max-width: 520px; }
+  :is(#view-student, #view-assess, #view-login) > :is(.hero, .as-start) { box-shadow: 0 0 0 100vmax var(--hero); clip-path: inset(0 -100vmax); }
+  :is(#view-student, #view-assess, #view-login) > .bar { box-shadow: 0 0 0 100vmax var(--surface); clip-path: inset(0 -100vmax); border-image: linear-gradient(var(--line), var(--line)) 0 0 1 0 / 0 0 1px 0 / 0 100vmax; }
+  :is(#view-student, #view-assess, #view-login) > :is(.hero, .as-start, .bar) { padding-left: 24px; padding-right: 24px; }
+  :is(#view-student, #view-assess, #view-login) > main:not(.splash):not(:has(> .loading:only-child)) { flex-grow: 0; }
+  :is(#view-student, #view-assess, #view-login) .pad { padding: 20px 24px; gap: 14px; }
+  :is(#view-student, #view-assess) .stu { padding: 28px 24px 24px; gap: 20px; }
+  :is(#view-student, #view-assess, #view-login) > .dock { align-items: center; border-top: 0; padding: 20px 24px; padding-bottom: max(28px, env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--bg) 18px); }
+  #view-student > .dock { background: linear-gradient(to bottom, transparent, var(--surface) 18px); }
+  :is(#view-student, #view-assess, #view-login) > .dock > * { width: 100%; max-width: 560px; }
+}
 @media print {
   body > *:not(#print-area) { display: none !important; }
   #print-area { display: grid !important; place-items: center; text-align: center; gap: 18px; padding: 24px; color: #000; font-family: var(--font); }
@@ -2576,6 +2635,24 @@ function cfGo(tab) {
 }
 
 const adMain = () => $('#ad-main');
+// มือถือ: ตารางของผู้ดูแลแสดงเป็นการ์ดทีละแถว (CSS .tb.stack) · ใส่ชื่อคอลัมน์ให้แต่ละช่องจากหัวตาราง
+// ทำทุกครั้งที่เนื้อหาหน้าผู้ดูแลเปลี่ยน ตารางใหม่จึงไม่ต้องจำใส่เอง (ยกเว้นตารางไขว้ .mx และตารางที่แก้ได้ .cf)
+function tbStack(root) {
+  $$('table.tb:not(.cf):not(.mx)', root).forEach(t => {
+    const hr = t.tHead && t.tHead.rows[0], heads = [];
+    if (hr) [...hr.cells].forEach(c => {
+      const txt = [...c.childNodes].filter(n => !(n.classList && n.classList.contains('sr'))).map(n => n.textContent).join('').trim();
+      for (let i = 0; i < (c.colSpan || 1); i++) heads.push(txt);
+    });
+    t.classList.add('stack');
+    [...t.tBodies].forEach(b => [...b.rows].forEach(r => {
+      let i = 0;
+      [...r.cells].forEach(c => { if (!c.hasAttribute('data-label') && heads[i]) c.setAttribute('data-label', heads[i]); i += c.colSpan || 1; });
+    }));
+  });
+}
+{ let q = 0; const m = document.getElementById('ad-main');
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; tbStack(m); }); }).observe(m, { childList: true, subtree: true }); }
 const adErr = (e, retry) => {
   adMain().innerHTML = `<div class="notice wait" role="alert">${esc(failMsg(e))}</div><button class="btn" type="button" id="ad-retry" style="align-self:flex-start">ลองอีกครั้ง</button>`;
   $('#ad-retry').onclick = retry;
@@ -3572,7 +3649,7 @@ function dbRender() {
         <span class="s">ใช้ต่อเนื่อง = ผ่านเกณฑ์ตั้งแต่ร้อยละ ${D.contMin} ของสัปดาห์ที่นับโควตา</span></div>
         ${rows.length ? '<button class="btn sm" type="button" id="db-copy">คัดลอกตาราง</button>' : ''}</div>
       <div class="strip"><span><span class="cell ok">≥${D.useMin}%</span> นับเป็นการใช้</span><span><span class="cell no">—</span> ไม่ถึงเกณฑ์</span><span><span class="cell pp">กระดาษ</span> แบบกระดาษ</span><span><span class="cell off">รอ</span> สัปดาห์ปัจจุบัน</span><span><span class="cell off">หยุด</span> ไม่นับโควตา</span></div>
-      <div class="tw"><table class="tb">${rows.length ? `<thead><tr><th>ห้อง–วิชา</th><th>ครู</th>${D.weeks.map(w => `<th class="c">${esc(w)}</th>`).join('')}<th class="c">ต่อเนื่อง</th></tr></thead>
+      <div class="tw"><table class="tb mx">${rows.length ? `<thead><tr><th>ห้อง–วิชา</th><th>ครู</th>${D.weeks.map(w => `<th class="c">${esc(w)}</th>`).join('')}<th class="c">ต่อเนื่อง</th></tr></thead>
         <tbody>${rows.map(r => { const c = cont(r); return `<tr><td class="b">${esc(r.r)} ${esc(r.s)}</td><td class="m nw">${esc(r.t)}</td>${r.w.map(v => `<td class="c">${cell(v)}</td>`).join('')}<td class="c">${c === null ? '<span class="cell off">—</span>' : `<span class="cell ${c >= D.contMin ? 'ok' : 'no'}">${c}%</span>`}</td></tr>`; }).join('')}</tbody>`
         : '<tbody><tr><td class="m">ยังไม่มีห้อง–วิชาของระดับชั้นนี้ในชีตครูผู้สอน</td></tr></tbody>'}</table></div></section>
     <div class="cols">
