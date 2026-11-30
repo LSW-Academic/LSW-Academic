@@ -48,6 +48,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+/* หน้าไม่เด้งยืดเกินขอบบน-ล่าง (iPhone/LINE) แถบหัวและแถบปุ่มจึงนิ่ง */
+html, body { overscroll-behavior-y: none; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; }
 h1, h2, h3, p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -73,6 +75,9 @@ svg { flex: none; }
 .bar .t span { font-size: 13px; color: var(--muted); }
 .bar .t span.lg { font-size: 13px; }
 .bar .end { margin-left: auto; white-space: nowrap; }
+/* แถบหัวหน้าทำข้อสอบ ค้างอยู่ด้านบนตอนเลื่อน */
+.bar.stick { position: sticky; top: 0; z-index: 5; }
+@media (max-width: 519px) { body { background: var(--surface); } }
 .ibtn { width: 40px; height: 40px; margin: -4px 0 -4px -10px; border: 0; background: transparent; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
 .ibtn:hover { background: var(--bg); }
 .dock { position: sticky; bottom: 0; z-index: 4; background: var(--surface); border-top: 1px solid var(--line); padding: 12px 14px; padding-bottom: max(26px, calc(12px + env(safe-area-inset-bottom))); display: flex; flex-direction: column; gap: 6px; }
@@ -974,6 +979,17 @@ function ansTap(it, pick, b) {
   return k;
 }
 const ansSel = b => b.dataset.yn !== undefined ? `[data-yn="${b.dataset.yn}"][data-v="${b.dataset.v}"]` : `[data-k="${b.dataset.k}"]`;
+// หลังแตะตัวเลือก เปลี่ยนเฉพาะสถานะปุ่มและคำแนะนำ ไม่วาดทั้งหน้าใหม่ (หน้าไม่กระตุก สูตรไม่ต้องจัดใหม่ · ปุ่มที่แตะยังโฟกัสอยู่)
+function ansSync(root, it, pick, ord) {
+  const t = document.createElement('div');
+  t.innerHTML = ansBox(it, pick, ord);
+  $$('[data-k], [data-yn]', t).forEach(nb => {
+    const b = $(ansSel(nb), root); if (!b) return;
+    ['aria-checked', 'aria-pressed', 'aria-label'].forEach(a => { if (nb.hasAttribute(a)) b.setAttribute(a, nb.getAttribute(a)); });
+    const d = $('.dot', nb), bd = $('.dot', b); if (d && bd) bd.textContent = d.textContent;
+  });
+  const h = $('.ahint', t), bh = $('.ahint', root); if (h && bh) bh.textContent = h.textContent;
+}
 // เฉลยแบบรายการสำหรับหน้าครู
 function keyHtml(it) {
   if (it.type === 'number') return `<span class="ans one"><span class="key">คำตอบแบบตัวเลข · เฉลย ${esc(it.ans)}</span></span>`;
@@ -1211,7 +1227,7 @@ const stuSave = () => { if (STU.step === 'quiz' || STU.step === 'confirm') store
 
 function stuBar(sub) {
   const I = STU.info;
-  return `<header class="bar"><div class="t"><b>${I ? esc(I.subject) + ' · ข้อประจำคาบ' : 'ข้อประจำคาบ'}</b><span class="lg">${esc(sub)}</span></div></header>`;
+  return `<header class="bar stick"><div class="t"><b>${I ? esc(I.subject) + ' · ข้อประจำคาบ' : 'ข้อประจำคาบ'}</b><span class="lg">${esc(sub)}</span></div></header>`;
 }
 
 function stuRender() {
@@ -1307,7 +1323,12 @@ function stuRender() {
            <div class="two"><button class="btn-s" type="button" id="c-no">แก้ไข</button><button class="btn-p" type="button" id="c-yes">ยืนยัน</button></div>`
         : `<span class="cap">ส่งได้ครั้งเดียว</span>
            <button class="btn-p" type="button" id="q-send" ${has ? '' : 'disabled'}>ส่งคำตอบ</button>`}</div>`;
-    $$('main [data-k], main [data-yn]', el).forEach(b => b.onclick = () => { const s = ansSel(b); STU.pick = ansTap(it, STU.pick, b); STU.step = 'quiz'; stuSave(); stuRender(); const f = $('main ' + s, el); f && f.focus(); });
+    $$('main [data-k], main [data-yn]', el).forEach(b => b.onclick = () => {
+      STU.pick = ansTap(it, STU.pick, b);
+      if (STU.step === 'confirm') { const s = ansSel(b); STU.step = 'quiz'; stuSave(); stuRender(); const f = $('main ' + s, el); f && f.focus(); return; }
+      stuSave(); ansSync($('main', el), it, STU.pick);
+      const q = $('#q-send'); if (q) q.disabled = !ansReady(it, STU.pick);
+    });
     $('#stu-fix').onclick = () => { STU.step = 'id'; STU.err = ''; stuRender(); };
     const numIn = $('#q-num');
     if (numIn) numIn.oninput = () => { STU.pick = numIn.value.trim() || null; stuSave(); $('#q-send') && ($('#q-send').disabled = !STU.pick); };
@@ -1595,14 +1616,14 @@ function asQuiz(el) {
   const k = AS.order[AS.i], it = items[k], pick = AS.answers[k], last = AS.i === n - 1;
   const answered = AS.answers.filter((a, x) => !asLeft(x)).length;
   const skipped = AS.order.slice(0, AS.i).filter(asLeft).length;
-  el.innerHTML = `<header class="bar"><div class="t"><b>${esc(s.subject)}</b><span>${esc(s.exam)} · รหัส ${esc(AS.no)}</span></div>
+  el.innerHTML = `<header class="bar stick"><div class="t"><b>${esc(s.subject)}</b><span>ข้อ ${AS.i + 1}/${n} · ${esc(s.exam)} · รหัส ${esc(AS.no)}</span></div>
       <button class="link" type="button" id="q-back" style="margin-left:auto">หน้าวิชา</button></header>
     <main class="stu">
       <div class="prog"><div class="h" style="display:flex;justify-content:space-between;align-items:baseline">
           <b class="num" style="font-size:20px">ข้อ ${AS.i + 1} <span style="font-size:15px;color:var(--muted);font-weight:500">/ ${n}</span></b>
           <button class="link" type="button" id="q-all">ดูทุกข้อ</button></div>
-        <div class="bar4" aria-hidden="true"><span style="width:${pct(answered, n)}%"></span></div>
-        <div class="r"><span>ตอบแล้ว ${answered} · ยังไม่ตอบ ${skipped}</span></div></div>
+        <div class="bar4" aria-hidden="true"><span id="q-fill" style="width:${pct(answered, n)}%"></span></div>
+        <div class="r"><span id="q-cnt">ตอบแล้ว ${answered} · ยังไม่ตอบ ${skipped}</span></div></div>
       ${I.flags.tags && it.c ? `<div class="qtags">${cTag(it.c)}</div>` : ''}
       ${it.q ? `<h1 class="sm" id="q-stem">${esc(it.q)}</h1>` : '<h1 class="sr" id="q-stem">โจทย์</h1>'}
       ${it.img ? `<figure><img src="${esc(it.img)}" alt="รูปโจทย์ข้อ ${AS.i + 1}" referrerpolicy="no-referrer"></figure>` : ''}
@@ -1611,10 +1632,15 @@ function asQuiz(el) {
     <div class="dock"><span class="cap left">${last ? 'ข้อสุดท้ายของวิชานี้' : 'บันทึกในเครื่องแล้ว'}</span>
       <div class="two"><button class="btn-s" type="button" id="q-prev" ${AS.i === 0 ? 'disabled' : ''}>ก่อนหน้า</button>
         <button class="btn-p" type="button" id="q-next">${last ? 'ตรวจและส่งวิชานี้' : 'ข้อถัดไป'}</button></div></div>`;
-  $$('main [data-k], main [data-yn]', el).forEach(b => b.onclick = () => { const s = ansSel(b); AS.answers[k] = ansTap(it, AS.answers[k], b); asSave(); asRender(); const f = $('main ' + s, el); f && f.focus(); });
+  $$('main [data-k], main [data-yn]', el).forEach(b => b.onclick = () => {
+    AS.answers[k] = ansTap(it, AS.answers[k], b); asSave();
+    ansSync($('main', el), it, AS.answers[k], AS.optOrder[k]);
+    const a = AS.answers.filter((x, j) => !asLeft(j)).length, sk = AS.order.slice(0, AS.i).filter(asLeft).length;
+    $('#q-fill').style.width = pct(a, n) + '%'; $('#q-cnt').textContent = `ตอบแล้ว ${a} · ยังไม่ตอบ ${sk}`;
+  });
   const numIn = $('#q-num'); if (numIn) numIn.oninput = () => { AS.answers[k] = numIn.value.trim() || null; asSave(); };
-  $('#q-prev').onclick = () => { AS.i--; asSave(); asRender(); };
-  $('#q-next').onclick = () => { if (last) asConfirm(); else { AS.i++; asSave(); asRender(); } };
+  $('#q-prev').onclick = () => { AS.i--; asSave(); asRender(); window.scrollTo(0, 0); };
+  $('#q-next').onclick = () => { if (last) asConfirm(); else { AS.i++; asSave(); asRender(); window.scrollTo(0, 0); } };
   $('#q-all').onclick = () => asGrid();
   $('#q-back').onclick = () => { asSave(); AS.step = 'cards'; asRender(); window.scrollTo(0, 0); };
 }
@@ -1647,7 +1673,7 @@ function asGrid(onlyLeft) {
   openSheet(sheetHead(onlyLeft ? `ยังไม่ได้ตอบ ${pos.length} ข้อ` : 'ทุกข้อ', 'ข้อที่มีสีคือข้อที่ตอบแล้ว') +
     `<div class="grid-jump">${pos.map(p => `<button type="button" data-p="${p}" class="${asLeft(AS.order[p]) ? '' : 'on'}${p === AS.i ? ' cur' : ''}">${p + 1}</button>`).join('')}</div>
     ${onlyLeft ? '' : '<button class="btn-p" type="button" id="g-send">ไปหน้าส่งวิชานี้</button>'}`, () => {
-    $$('#sheet [data-p]').forEach(b => b.onclick = () => { AS.i = +b.dataset.p; closeSheet(); asSave(); asRender(); });
+    $$('#sheet [data-p]').forEach(b => b.onclick = () => { AS.i = +b.dataset.p; closeSheet(); asSave(); asRender(); window.scrollTo(0, 0); });
     const s = $('#g-send'); if (s) s.onclick = () => { closeSheet(); asConfirm(); };
   });
 }
@@ -1658,7 +1684,7 @@ function asConfirm() {
     `<div class="notice ${left ? 'wait' : 'ok'}"><span>${left ? `ยังไม่ได้ตอบ <b>${left}</b> ข้อ จาก ${n} ข้อ` : `ตอบครบ ${n} ข้อแล้ว`}</span></div>
     ${left ? `<div class="grid-jump">${[...Array(n).keys()].filter(p => asLeft(AS.order[p])).slice(0, 40).map(p => `<button type="button" data-p="${p}">${p + 1}</button>`).join('')}</div>` : ''}
     <div class="dock" style="position:static;padding:0;border:0;background:none"><div class="two"><button class="btn-s" type="button" data-x>กลับไปแก้ไข</button><button class="btn-p" type="button" id="c-yes">ยืนยัน</button></div></div>`, () => {
-    $$('#sheet [data-p]').forEach(b => b.onclick = () => { AS.i = +b.dataset.p; closeSheet(); asSave(); asRender(); });
+    $$('#sheet [data-p]').forEach(b => b.onclick = () => { AS.i = +b.dataset.p; closeSheet(); asSave(); asRender(); window.scrollTo(0, 0); });
     $('#c-yes').onclick = () => { closeSheet(); asSubmit(); };
   });
 }
