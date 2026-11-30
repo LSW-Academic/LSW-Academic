@@ -3157,7 +3157,7 @@ function asmItemRows(d, edit) {
     const k = it.missing ? '' : qk(it), grp = k && k !== last ? `<tr class="grp"><td colspan="3"><span class="etag">${esc(it.exam)}</span> <b>${esc(it.subject)}</b></td></tr>` : '';
     if (k) last = k;
     return grp + `<tr class="top"><td class="num m">${it.pos}</td>
-      <td class="read">${it.missing ? `<span class="err">ไม่พบข้อ ${esc(it.id)} ในคลัง</span>` : `<div class="qtags" style="margin-bottom:4px">${it.ind ? `<span class="sj">${esc(it.ind)}</span>` : ''}${cTag(it.c)}${diffTag(it.diff)}</div>
+      <td class="read">${it.missing ? `<span class="err">ไม่พบข้อ ${esc(it.id)} ในคลัง</span>` : `<div class="qtags" style="margin-bottom:4px">${it.ind ? `<span class="sj">${esc(it.ind)}</span>` : ''}${cTag(it.c)}${diffTag(it.diff)}${it.reused ? `<span class="sj">ซ้ำจาก${esc(RN(it.reused))}</span>` : ''}</div>
         <span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.q || 'โจทย์เป็นรูปภาพ')}</span>`}</td>
       <td class="r nw">${edit ? `<button class="btn sm" type="button" data-it="${it.pos}" data-ia="${it.locked ? 'unlock' : 'lock'}">${it.locked ? 'ปลดล็อก' : 'ล็อก'}</button>
         ${it.locked ? '' : `<button class="btn sm" type="button" data-it="${it.pos}" data-ia="replace">เปลี่ยนข้อ</button><button class="link mute" type="button" data-it="${it.pos}" data-ia="remove" style="margin-left:6px">นำออก</button>`}` : it.locked ? '<span class="m">ล็อก</span>' : ''}</td></tr>`;
@@ -3181,9 +3181,9 @@ function asmDraft(d, c, edit) {
     return `<tr class="${sel ? '' : 'zero'}"><td style="width:44px">${lock ? (sel ? '<span class="st ok">เปิด</span>' : '') : `<input type="checkbox" class="cbx" data-qk="${esc(k)}" ${sel ? 'checked' : ''} aria-label="เปิดวิชา ${esc(x.exam)} ${esc(x.subject)}">`}</td>
       <td><span class="etag">${esc(x.exam)}</span></td><td class="b" style="white-space:normal">${esc(x.subject)}</td>
       <td class="r num">${cnt}</td>
-      <td>${r1 ? (cnt >= N * 3 ? '<span class="st ok">พอ 3 ครั้ง</span>' : cnt >= N ? `<span class="st wait">พอ ${Math.floor(cnt / N)} ครั้ง · ขาด ${N * 3 - cnt} ข้อ</span>` : `<span class="st bad">ไม่พอ 1 ครั้ง · ขาด ${N - cnt} ข้อ</span>`)
-        : (cnt >= N ? '<span class="st ok">พอ</span>' : `<span class="st wait">เหลือ ${cnt} ข้อ</span>`)}</td>
-      <td class="num nw">${sel && d.exists ? `${hv ? hv.have : 0} / ${N}` : sel ? `— / ${N}` : ''}${gaps.length ? `<span class="note" style="display:block;white-space:normal;max-width:320px">ตัวชี้วัดไม่ครบตามครั้งที่ 1: ${gaps.map(g => `${esc(g.ind)} มี ${g.have} จาก ${g.want} (คลังเหลือ ${g.left})`).join(' · ')}</span>` : ''}</td></tr>`;
+      <td>${r1 ? (cnt >= N * 3 ? '<span class="st ok">พอ 3 ครั้ง</span>' : cnt >= N ? `<span class="st wait">ข้อใหม่พอ ${Math.floor(cnt / N)} ครั้ง · ใช้ข้อซ้ำรวม ${N * 3 - cnt} ข้อ</span>` : `<span class="st bad">ไม่พอ 1 ครั้ง · ขาด ${N - cnt} ข้อ</span>`)
+        : (cnt >= N ? '<span class="st ok">ข้อใหม่พอ</span>' : `<span class="st wait">ข้อใหม่ ${cnt} · ใช้ข้อซ้ำ ${N - cnt} ข้อ</span>`)}</td>
+      <td class="num nw">${sel && d.exists ? `${hv ? hv.have : 0} / ${N}${hv && hv.reuse ? `<span class="m" style="display:block;font-size:12px">ซ้ำ ${hv.reuse} ข้อ</span>` : ''}` : sel ? `— / ${N}` : ''}${gaps.length ? `<span class="note" style="display:block;white-space:normal;max-width:320px">ตัวชี้วัดไม่ครบตามครั้งที่ 1: ${gaps.map(g => `${esc(g.ind)} มี ${g.have} จาก ${g.want} (ข้อใหม่เหลือ ${g.left})`).join(' · ')}</span>` : ''}</td></tr>`;
   }).join('');
   const tp = c.quotas.filter(q => d.groups.tp.indexOf(q.exam) >= 0).length, al = c.quotas.filter(q => d.groups.al.indexOf(q.exam) >= 0).length;
   const ruleMiss = d.choose && (!tp || !al) ? `ต้องเปิด${!tp ? ' TGAT/TPAT' : ''}${!tp && !al ? ' และ' : ''}${!al ? ' A-Level' : ''} อย่างน้อย 1 วิชา นักเรียนจึงเลือกได้ครบตามกติกา` : '';
@@ -3191,7 +3191,7 @@ function asmDraft(d, c, edit) {
   return `<div class="cols">
     <div class="wide" style="display:flex;flex-direction:column;gap:20px">
       <section class="sec" aria-labelledby="h-q"><div class="sec-h line"><div class="t"><h2 id="h-q">วิชาที่เปิดสอบ · วิชาละ ${N} ข้อ</h2>
-          <span class="s">${r1 ? (d.choose ? 'นักเรียนเลือกวิชาจากรายการที่เปิด ' : 'นักเรียนสอบทุกวิชาที่เปิด ') + '· ตั้งได้เฉพาะต้นเทอม กลางเทอมและปลายเทอมใช้วิชาชุดเดิม' : 'ใช้วิชาที่เปิดตอนต้นเทอม (ครั้งที่ 1) · สุ่มข้อใหม่ ไม่ซ้ำครั้งก่อน ตามจำนวนข้อต่อตัวชี้วัดของครั้งที่ 1'}</span></div></div>
+          <span class="s">${r1 ? (d.choose ? 'นักเรียนเลือกวิชาจากรายการที่เปิด ' : 'นักเรียนสอบทุกวิชาที่เปิด ') + '· ตั้งได้เฉพาะต้นเทอม กลางเทอมและปลายเทอมใช้วิชาชุดเดิม' : 'ใช้วิชาที่เปิดตอนต้นเทอม (ครั้งที่ 1) · สุ่มข้อใหม่ ไม่ซ้ำครั้งก่อน ตามจำนวนข้อต่อตัวชี้วัดของครั้งที่ 1 · ข้อใหม่ไม่พอ ระบบเติมข้อซ้ำจากครั้งก่อน (ข้อที่ใช้นานที่สุดก่อน)'}</span></div></div>
         <div class="tw"><table class="tb"><thead><tr><th>${lock ? '' : 'เปิด'}</th><th>ประเภท</th><th>วิชา</th><th class="r">${r1 ? 'ข้อในคลังที่ใช้ได้' : 'เหลือในคลัง'}</th><th>${r1 ? `พอสำหรับ 3 ครั้ง (${N * 3} ข้อ)` : 'สำหรับครั้งนี้'}</th><th>ชุดนี้</th></tr></thead>
           <tbody>${subjRows || `<tr><td colspan="6" class="m">${d.exams.some(e => (d.subjects[e] || []).length) ? 'ยังไม่ได้เปิดวิชา' : 'คลังข้อสอบของระดับชั้นนี้ยังว่าง'}</td></tr>`}</tbody></table></div>
         <div class="sec-pad" style="flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1px solid var(--line-2)">
