@@ -330,8 +330,17 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 
 /* ===== หน้าครูบนแท็บเล็ตและคอมพิวเตอร์: ใช้ความกว้างจอ ไม่บีบเป็นคอลัมน์มือถือ ===== */
 .home-main, .home-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* ปุ่มหลักในการ์ดห้อง: ใช้บนจอคอม (มือถือใช้ปุ่มติดล่างจอ) */
+.focus-act { display: none; }
 @media (min-width: 768px) {
   #view-teacher.app { max-width: 760px; }
+  /* หน้าครูบนจอกว้าง: พื้นหลัง แถบหัว และแถบปุ่มเต็มความกว้างจอ ไม่เป็นคอลัมน์มีกรอบลอยกลางจอ
+     (เนื้อหายังอยู่ในความกว้างที่อ่านง่าย) */
+  body:has(> #view-teacher:not([hidden])) { background: var(--bg); }
+  #view-teacher.app { box-shadow: none; }
+  #view-teacher > .hero { box-shadow: 0 0 0 100vmax var(--hero); clip-path: inset(0 -100vmax); }
+  #view-teacher > .bar, #view-teacher > .filters { box-shadow: 0 0 0 100vmax var(--surface), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px); }
+  #view-teacher > .dock { box-shadow: 0 0 0 100vmax var(--surface), 0 -1px 0 100vmax var(--line); clip-path: inset(-1px -100vmax 0); }
   #view-teacher .pad { padding: 20px; gap: 14px; }
   #view-teacher .hero { padding-left: 24px; padding-right: 24px; }
   #view-teacher .bar { padding-left: 20px; padding-right: 20px; }
@@ -352,10 +361,14 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
   /* หน้าห้องเรียน: ห้องที่ต้องทำต่อซ้าย ห้องอื่นและแบบประเมินขวา */
   #view-teacher .pad.home.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 20px 24px; align-items: start; padding: 24px; }
   #view-teacher .home-main { position: sticky; top: 16px; }
+  /* หน้าห้องเรียน: ปุ่มหลักอยู่ในการ์ดห้อง ใกล้ข้อมูลที่ตัดสินใจ ไม่ใช่แถบล่างจอที่อยู่ไกล */
+  #view-teacher[data-pg="home"] .focus-act { display: inline-flex; margin-top: 2px; }
+  #view-teacher[data-pg="home"] > .dock { display: none; }
+  #view-teacher .pad.home:not(.two) { width: 100%; max-width: 720px; margin: 0 auto; padding: 24px; }
   /* เลือกข้อ: ตัวกรองเป็นแผงซ้าย รายการข้อขวา */
   #view-teacher[data-pg="pick"] { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
   #view-teacher[data-pg="pick"] > .bar, #view-teacher[data-pg="pick"] > .dock { grid-column: 1 / -1; }
-  #view-teacher[data-pg="pick"] > .filters { grid-column: 1; grid-row: 2; align-self: start; position: sticky; top: 16px; margin: 20px 0 20px 20px; padding: 16px; gap: 12px; border: 0; border-radius: 16px; }
+  #view-teacher[data-pg="pick"] > .filters { grid-column: 1; grid-row: 2; align-self: start; position: sticky; top: 16px; margin: 20px 0 20px 20px; padding: 16px; gap: 12px; border: 0; border-radius: 16px; box-shadow: none; clip-path: none; }
   #view-teacher[data-pg="pick"] > main { grid-column: 2; grid-row: 2; padding: 20px; }
   #view-teacher[data-pg="pick"] .chips.scroll { flex-wrap: wrap; margin-right: 0; padding-right: 0; }
   #view-teacher[data-pg="pick"] .fpair { grid-template-columns: minmax(0, 1fr); }
@@ -1915,7 +1928,7 @@ function weekBadge(W) {
   return W.after ? 'สิ้นสุดช่วงนับแล้ว' : 'นอกช่วงนับ';
 }
 
-function focusCard(r) {
+function focusCard(r, act) {
   const st = roomStatus(r);
   let body = '';
   if (r.state === 'idle') body = r.usedCount ? `<div class="mini"><span class="note">ห้องนี้ทำแล้ว ${r.usedCount} ข้อ</span></div>` : '';
@@ -1936,7 +1949,7 @@ function focusCard(r) {
   return `<section class="card focus" id="t-focus" tabindex="-1" aria-label="ห้องที่ต้องทำต่อ ${esc(r.room)} ${esc(r.subject)}">
     <div class="focus-head"><div class="t"><span><b>${esc(r.room)}</b>${r.extra ? '<span class="now-tag warn">ค้างรายงาน</span>' : ''}</span>
       <span class="sub">${esc(r.subject)}${when ? ' · ' + esc(when) : ''}</span></div><span class="st ${st.cls}">${esc(st.text.split(' · ')[0])}</span></div>
-    ${stepsHtml(r)}${body}${r.extra ? '' : weekLine(r)}</section>`;
+    ${stepsHtml(r)}${body}${r.extra ? '' : weekLine(r)}${act ? `<button class="btn-p focus-act" type="button" data-main>${esc(act.label)}</button>` : ''}</section>`;
 }
 
 function roomRow(r) {
@@ -1962,12 +1975,12 @@ function renderHome() {
         <div class="side"><span>${esc(weekBadge(D.weekInfo) || (D.week ? 'สัปดาห์ที่ ' + D.week : ''))}</span><button type="button" id="t-menu" aria-haspopup="dialog">เมนู</button></div></div></header>
     <main class="pad home${f && side ? ' two' : ''}">
       ${!D.rooms.length && !(D.extra || []).length ? `<div class="card empty">ไม่พบห้องที่สอนในชีตครูผู้สอน<br>กรุณาแจ้งผู้ดูแลระบบ (รหัสครู ${esc(D.teacher.tid)})</div>` : ''}
-      ${f ? `<div class="home-main">${focusCard(f)}</div>` : ''}
+      ${f ? `<div class="home-main">${focusCard(f, act)}</div>` : ''}
       ${side ? `<div class="home-side">${side}</div>` : ''}
     </main>
     ${act ? `<div class="dock"><button class="btn-p" type="button" id="t-main">${esc(act.label)}</button></div>` : ''}`;
   $('#t-menu').onclick = teacherMenu;
-  if (act) $('#t-main').onclick = e => act.fn(e.currentTarget);
+  if (act) { $('#t-main').onclick = e => act.fn(e.currentTarget); $$('[data-main]', el).forEach(b => b.onclick = e => act.fn(e.currentTarget)); }
   $$('[data-row]', el).forEach(b => b.onclick = () => {
     T.focus = b.dataset.row; renderHome();
     const card = $('#t-focus');
