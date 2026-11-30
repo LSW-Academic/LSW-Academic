@@ -753,6 +753,15 @@ details.more > summary::-webkit-details-marker { display: none; }
 .loading { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 .loading::before { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* หน้ารอโหลดเต็มหน้า (เปิดระบบ โหลดห้องเรียน โหลดแบบประเมิน): อยู่กลางจอทุกขนาด
+   จอกว้างไม่แสดงกรอบคอลัมน์ว่าง ๆ ระหว่างรอ */
+.app:has(> main.splash:only-child) { max-width: none; background: transparent; box-shadow: none; }
+.splash { flex-grow: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px 10vh; text-align: center; }
+.splash .seal { width: 52px; height: 52px; border-radius: 14px; font-size: 17px; }
+.splash .loading { padding: 0; }
+/* รอโหลดในหน้าที่มีแถบหัว (เปิดข้อสอบ โหลดคลังข้อสอบ) และหน้าผู้ดูแล: ตัวหมุนอยู่กลางพื้นที่ ไม่ติดขอบบน */
+.app > main:has(> .loading:only-child) { display: flex; align-items: center; justify-content: center; padding-bottom: 10vh; }
+.admin > main:has(> .loading:only-child) { justify-content: center; padding-bottom: 10vh; }
 /* แท็บเล็ต: เมนูข้างย้ายขึ้นเป็นแถบบน (ชื่อระบบ + ออกจากระบบ แถวแรก · เมนูหน้า แถวสอง ขึ้นบรรทัดใหม่ได้ เห็นครบทุกหน้า) */
 .ad-menu { display: none; }
 @media (max-width: 900px) {
@@ -874,6 +883,7 @@ const FAIL_MSG = {
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const splash = t => `<main class="splash"><span class="seal" aria-hidden="true">ลว</span><div class="loading" role="status">${t}</div></main>`;
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtCode = (c) => String(c || '').replace(/^(\d{3})(\d{3})$/, '$1 $2');
 
@@ -1508,7 +1518,7 @@ function asHow() {
 
 function asRender() {
   const el = $('#view-assess'), I = AS.info;
-  if (AS.step === 'loading') { el.innerHTML = '<main><div class="loading">กำลังโหลดแบบประเมิน…</div></main>'; return; }
+  if (AS.step === 'loading') { el.innerHTML = splash('กำลังโหลดแบบประเมิน…'); return; }
   if (AS.step === 'error') {
     el.innerHTML = `${I ? asHero() : '<header class="bar"><div class="t"><b>แบบประเมินรวม</b></div></header>'}<main class="pad"><div class="notice wait" role="alert">${esc(AS.err)}</div></main>
       <div class="dock"><button class="btn-p" type="button" id="as-retry">ลองอีกครั้ง</button></div>`;
@@ -1819,7 +1829,7 @@ async function tInit() {
 }
 
 async function tLoad(keepPage) {
-  if (!T.data) { $('#view-teacher').dataset.pg = 'load'; $('#view-teacher').innerHTML = '<main><div class="loading">กำลังโหลดห้องเรียน…</div></main>'; }
+  if (!T.data) { $('#view-teacher').dataset.pg = 'load'; $('#view-teacher').innerHTML = splash('กำลังโหลดห้องเรียน…'); }
   const nx = T.next; T.next = null;
   try { T.data = nx && Date.now() - nx.at < 15000 ? nx.home : await api('teacherHome'); }
   catch (e) {
@@ -3636,7 +3646,7 @@ async function boot() {
     if (PARAMS.a) { go('assess'); return asInit(); }
     go('student'); return stuInit();
   }
-  $('#view-login').innerHTML = '<main><div class="loading">กำลังเปิดระบบ…</div></main>'; go('login');
+  $('#view-login').innerHTML = splash('กำลังเปิดระบบ…'); go('login');
   try { ME = await run('whoAmI', TK.get()); } catch (e) { ME = {}; }
   if (ME.school) document.title = 'ระบบฝึกข้อสอบระดับชาติ · ' + ME.school;
   if (ME.canTeach) return startStaff();
