@@ -106,7 +106,7 @@ svg { flex: none; }
 button:disabled, .btn-p:disabled { opacity: .5; cursor: not-allowed; }
 .link { background: none; border: 0; padding: 0; color: var(--brand); font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; }
 .link.mute { color: var(--muted); font-weight: 500; }
-#stu-fix, #rp-edit, #q-all, #ov-usage { min-height: 44px; min-width: 44px; margin: -12px 0; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
+#stu-fix, #rp-edit, #q-all, #q-back, #ov-usage { min-height: 44px; min-width: 44px; margin: -12px 0; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
 .hero-top .side #t-menu { min-width: 48px; justify-content: center; }
 .link.warn { color: var(--warn); }
 
@@ -386,6 +386,9 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .input.code-in::placeholder { font-size: 17px; letter-spacing: 0; }
 .input.id13 { font-size: 18px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .input.id-in { height: 56px; font-size: 22px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+/* ข้อความไทยในช่องว่างไม่ถ่างตามตัวเลข */
+.input.id-in::placeholder { font-size: 17px; letter-spacing: 0; }
+.input[aria-invalid="true"] { border-color: var(--bad); }
 
 /* ===== นักเรียน: ข้อประจำคาบ และแบบประเมิน ===== */
 .stu { padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
@@ -475,7 +478,16 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .sheet details.more > summary { padding: 6px 0; }
 .sheet details.more[open] > summary { margin-bottom: 10px; }
 .sheet .stack { display: flex; flex-direction: column; gap: 10px; }
-.grid-jump button.cur { outline: 2px solid var(--brand); outline-offset: 1px; }
+.dock .two.even { grid-template-columns: 1fr 1fr; }
+#q-stem:focus, #done-h:focus { outline: none; }
+/* หลักฐานการส่ง (แคปให้ครูดูได้) */
+.done-big .receipt { align-self: stretch; margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sum { display: flex; flex-direction: column; padding: 14px 16px; }
+.sum > b { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.sum > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-2); font-size: 15px; }
+.sum > div span + span { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sum > .muted { font-size: 13px; margin-top: 6px; }
+.grid-jump button.cur { outline: 2px solid var(--ink); outline-offset: 2px; }
 .foot-links { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 4px; }
 .foot-links button { background: none; border: 0; padding: 10px; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 /* แบบประเมินรวม: เลือกวิชา การ์ดวิชา (นักเรียน) */
@@ -486,7 +498,8 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .pick { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border: 0; background: var(--surface); color: var(--ink); text-align: left; width: 100%; }
 .pick + .pick { border-top: 1px solid var(--line-2); }
 .pick[aria-checked="true"] { background: var(--brand-soft); }
-.pick[aria-disabled="true"] { color: var(--faint); }
+.pick[aria-disabled="true"] { color: var(--muted); }
+.pick[aria-disabled="true"] .bx { border-style: dashed; }
 .pick .bx { width: 22px; height: 22px; border-radius: 6px; flex: none; border: 1.5px solid var(--faint); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .pick[aria-checked="true"] .bx { background: var(--brand); border-color: var(--brand); }
 .pick .bx svg { width: 15px; height: 15px; stroke: var(--brand-ink); }
@@ -572,7 +585,9 @@ table.tb { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tb tr:last-child td { border-bottom: 0; }
 .tb td.r, .tb th.r { text-align: right; }
 .tb td.c, .tb th.c { text-align: center; }
-.tb .nw { white-space: nowrap; }
+.tb .nw, .nw { white-space: nowrap; }
+.tb td.acts { white-space: normal; }
+.tb td.acts .btn { margin: 3px 0 3px 6px; }
 .tb .b { font-weight: 600; white-space: nowrap; }
 .tb .m { color: var(--muted); }
 .tb .read { line-height: 1.6; min-width: 260px; }
@@ -1063,6 +1078,7 @@ function openSheet(html, after) {
   sheetBack = document.activeElement;
   const sh = $('#sheet');
   sh.innerHTML = html; $('#scrim').hidden = false;
+  clearTimeout(toastTimer); $('#toast').hidden = true;
   if ($('#sh-title', sh)) sh.setAttribute('aria-labelledby', 'sh-title'); else sh.removeAttribute('aria-labelledby');
   $$('[data-x]', sh).forEach(b => b.onclick = closeSheet);
   after && after();
@@ -1467,14 +1483,17 @@ function asHero(sub) {
   return `<header class="as-start"><b>${title}</b><span>${esc(meta)}</span>
     ${sub ? `<span class="d">${sub}</span>` : I.closeText ? `<span class="d">ปิดรับ ${esc(I.closeText)}</span>` : ''}</header>`;
 }
+// เวลาโดยประมาณต่อวิชา (ปัดให้อ่านง่าย) · วันปิดรับ (ไม่มีก็ไม่พูดถึง)
+const asTime = () => { const m = AS.info.minutes || 0; return m <= 30 ? 'ไม่เกิน 30 นาที' : m <= 60 ? 'ไม่เกิน 1 ชั่วโมง' : 'ประมาณ ' + Math.ceil(m / 30) / 2 + ' ชั่วโมง'; };
+const asClose = () => AS.info.closeText ? 'ก่อนปิดรับ ' + AS.info.closeText : '';
 function asHow() {
   const I = AS.info, r = I.rules;
   const steps = I.choose
     ? [`เลือกวิชาที่จะสอบ${r ? `: ${[r.tp ? 'TGAT/TPAT อย่างน้อย 1 วิชา' : '', r.al ? 'A-Level อย่างน้อย 1 วิชา' : ''].filter(Boolean).join(' และ ')} รวมไม่เกิน ${r.max} วิชา` : ''}`,
-      `ทำทีละวิชา วิชาละ ${I.setN} ข้อ ประมาณ ${I.minutes} นาที ทำวันไหนก็ได้ก่อนปิดรับ`,
+      `ทำทีละวิชา วิชาละ ${I.setN} ข้อ ใช้เวลา${asTime()} ทำวันไหนก็ได้${asClose() ? ' ' + asClose() : ''}`,
       I.round > 1 ? 'นักเรียนที่เลือกวิชาไว้ตอนต้นเทอมแล้ว สอบวิชาเดิม' : 'วิชาที่เลือกครั้งนี้ ใช้สอบต่อในกลางเทอมและปลายเทอม']
     : [`สอบ ${I.subjects.length} วิชา: ${I.subjects.map(s => s.subject).join(' ')}`,
-      `ทำทีละวิชา วิชาละ ${I.setN} ข้อ ประมาณ ${I.minutes} นาที ทำวันไหนก็ได้ก่อนปิดรับ`];
+      `ทำทีละวิชา วิชาละ ${I.setN} ข้อ ใช้เวลา${asTime()} ทำวันไหนก็ได้${asClose() ? ' ' + asClose() : ''}`];
   return `<div class="card mix"><div class="top"><div class="h"><b>สอบรายวิชา วิชาละ ${I.setN} ข้อ</b><span class="muted" style="font-size:14px">${I.roundName && !String(I.title || '').includes(I.roundName) ? esc(I.roundName) : ''}</span></div></div>
     <div><ol class="as-how">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div></div>`;
 }
@@ -1504,6 +1523,7 @@ function asRender() {
       AS.room = ''; asWho();
     };
     $('#as-no').addEventListener('keydown', e => { if (e.key === 'Enter') $('#as-start').click(); });
+    if (AS.err) $('#as-no').focus();
     $('#as-no').addEventListener('input', () => { if (!AS.err) return; AS.err = ''; const x = $('#as-no-err'); x && x.remove(); $('#as-no').removeAttribute('aria-invalid'); });
     return;
   }
@@ -1557,12 +1577,13 @@ function asPick(el) {
             <span class="t"><span class="ex">${esc(s.exam)}</span><span>${esc(s.subject)}</span></span></button>`; }).join('')}</div>`).join('')}
       <button class="link mute" type="button" id="as-notme" style="align-self:center;padding:8px">ไม่ใช่รหัส ${esc(AS.no)}? เปลี่ยนรหัส</button>
     </main>
-    <div class="dock"><span class="cap left" style="color:${st.miss ? 'var(--warn-ink)' : 'var(--good)'};font-weight:600">${st.miss || `เลือกแล้ว ${AS.pick.length} วิชา · ทำทีละวิชา วิชาละประมาณ ${I.minutes} นาที`}</span>
+    <div class="dock"><span class="cap left" style="color:${AS.pickMsg || st.miss ? 'var(--warn-ink)' : 'var(--good)'};font-weight:600">${esc(AS.pickMsg || st.miss) || `เลือกแล้ว ${AS.pick.length} วิชา · ทำทีละวิชา วิชาละ${asTime()}`}</span>
       <button class="btn-p" type="button" id="as-pick-ok" ${st.miss ? 'disabled' : ''}>ยืนยันวิชาที่เลือก</button></div>`;
   $$('[data-k]', el).forEach(b => b.onclick = () => {
     const k = b.dataset.k, i = AS.pick.indexOf(k);
+    AS.pickMsg = '';
     if (i >= 0) AS.pick.splice(i, 1);
-    else if (asPickState().full) return toast('เลือกได้ไม่เกิน ' + asPickState().r.max + ' วิชา');
+    else if (asPickState().full) AS.pickMsg = `เลือกได้ไม่เกิน ${asPickState().r.max} วิชา · เอาวิชาที่เลือกไว้ออกก่อน`;
     else AS.pick.push(k);
     const y = window.scrollY; asRender(); window.scrollTo(0, y);
     const f = $(`[data-k="${CSS.escape(k)}"]`, el); f && f.focus();
@@ -1570,7 +1591,7 @@ function asPick(el) {
   $('#as-notme').onclick = asReset;
   $('#as-pick-ok').onclick = () => {
     if (asPickState().miss) return;
-    const list = I.subjects.filter(s => AS.pick.indexOf(s.key) >= 0);
+    const list = groups.flatMap(g => g.list).filter(s => AS.pick.indexOf(s.key) >= 0);
     openSheet(sheetHead(`ยืนยัน ${list.length} วิชานี้?`, `รหัส ${AS.no}`) +
       `<div class="pick-sum">${list.map(s => `<span><span class="etag">${esc(s.exam)}</span> ${esc(s.subject)}</span>`).join('')}</div>
       <div class="notice wait">วิชาเหล่านี้ใช้สอบทั้งต้นเทอม กลางเทอม และปลายเทอม เปลี่ยนหรือเพิ่มวิชาไม่ได้จนจบภาคเรียน</div>
@@ -1594,21 +1615,21 @@ function asCards(el) {
   const I = AS.info, keys = AS.chosen || [];
   const nDone = keys.filter(k => k in AS.done).length;
   el.innerHTML = asHero(`รหัส ${esc(AS.no)} · ${esc(AS.room)} · ทำแล้ว ${nDone} จาก ${keys.length} วิชา`) + `<main class="pad">
-      <div class="track" aria-hidden="true"><span style="width:${pct(nDone, keys.length)}%"></span></div>
+      ${nDone ? `<div class="track" aria-hidden="true"><span style="width:${pct(nDone, keys.length)}%"></span></div>` : ''}
       ${I.choose && I.round > 1 ? '<div class="notice">วิชาที่เลือกไว้ตอนต้นเทอม ใช้ต่อทั้งภาคเรียน</div>' : ''}
       ${keys.map(k => { const s = asSubj(k), d = k in AS.done, sc = AS.done[k], dr = !d && asDraft(k);
         const ans = dr ? dr.answers.filter(x => !blank(x)).length : 0;
         return `<div class="card subj"><div class="t"><span class="ex">${esc(s.exam)}</span><b>${esc(s.subject)}</b>
-            <span class="${d ? 'ok' : 'm'}">${d ? 'ส่งแล้ว' + (sc !== true && sc !== undefined && sc !== null ? ` · ตอบถูก ${sc} จาก ${I.setN}` : '') : dr ? (ans ? `ทำค้างไว้ ตอบแล้ว ${ans} จาก ${I.setN} ข้อ` : 'เปิดแล้ว ยังไม่ได้ตอบ') : `${I.setN} ข้อ · ประมาณ ${I.minutes} นาที`}</span></div>
+            <span class="${d ? 'ok' : 'm'}">${d ? 'ส่งแล้ว' + (sc !== true && sc !== undefined && sc !== null ? ` · ตอบถูก ${sc} จาก ${I.setN}` : '') : dr ? (ans ? `ทำค้างไว้ ตอบแล้ว ${ans} จาก ${I.setN} ข้อ` : 'เปิดแล้ว ยังไม่ได้ตอบ') : `${I.setN} ข้อ · ${asTime()}`}</span></div>
           ${d ? (store.get('last-' + asKey(k)) ? `<button class="btn-s sm" type="button" data-see="${esc(k)}" aria-label="ดูผล ${esc(s.subject)}">ดูผล</button>` : `<span class="st ok">${IC.check} ส่งแล้ว</span>`)
             : `<button class="btn-p sm" type="button" data-go="${esc(k)}" aria-label="${dr ? 'ทำต่อ' : 'เริ่มทำ'} ${esc(s.subject)}">${dr ? 'ทำต่อ' : 'เริ่มทำ'}</button>`}</div>`; }).join('')}
-      <p class="note" style="padding:0 4px">${nDone >= keys.length && keys.length ? 'ส่งครบทุกวิชาแล้ว ไม่ต้องทำอะไรเพิ่ม' : `ทำทีละวิชา วันไหนก็ได้${I.closeText ? 'ก่อนปิดรับ ' + esc(I.closeText) : ''} · ระหว่างทำ คำตอบบันทึกในเครื่อง ปิดแล้วกลับมาทำต่อได้ · แต่ละวิชาส่งได้ครั้งเดียว`}</p>
+      <p class="note" style="padding:0 4px">${nDone >= keys.length && keys.length ? 'ส่งครบทุกวิชาแล้ว ไม่ต้องทำอะไรเพิ่ม' : `<b>แต่ละวิชาส่งได้ครั้งเดียว</b> · ทำทีละวิชา วันไหนก็ได้${asClose() ? ' ' + esc(asClose()) : ''} · คำตอบที่ทำค้างเก็บในเครื่องนี้ เปิดลิงก์เดิมในแอปเดิมเพื่อทำต่อ`}</p>
       <button class="link mute" type="button" id="as-notme" style="align-self:center;padding:8px">ไม่ใช่รหัส ${esc(AS.no)}? เปลี่ยนรหัส</button>
     </main>`;
   $$('[data-go]', el).forEach(b => b.onclick = () => asStart(b.dataset.go, b));
   $$('[data-see]', el).forEach(b => b.onclick = () => {
     const last = store.get('last-' + asKey(b.dataset.see));
-    Object.assign(AS, { cur: b.dataset.see, result: last.result, answers: last.answers || [], order: last.order || [], step: 'done' });
+    Object.assign(AS, { cur: b.dataset.see, result: last.result, answers: last.answers || [], order: last.order || [], at: last.at || '', step: 'done' });
     asRender(); window.scrollTo(0, 0);
   });
   $('#as-notme').onclick = asReset;
@@ -1621,7 +1642,7 @@ async function asStart(k, btn) {
     catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'เริ่มทำ'; } return toast(failMsg(e)); }
   }
   const I = AS.info, items = AS.items[k], n = items.length, d = asDraft(k);
-  AS.cur = k;
+  AS.cur = k; AS.fix = false;
   if (d && d.answers && d.answers.length === n) Object.assign(AS, { i: d.i || 0, answers: d.answers, order: d.order, optOrder: d.optOrder });
   else Object.assign(AS, { i: 0, answers: Array(n).fill(null), order: I.flags.shuffle ? shuffle(n) : [...Array(n).keys()],
     optOrder: items.map(it => it.type === 'choice' ? (I.flags.shuffleOpts ? shuffle(it.opts.length) : [...Array(it.opts.length).keys()]) : []) });
@@ -1630,7 +1651,7 @@ async function asStart(k, btn) {
 
 function asQuiz(el) {
   const I = AS.info, items = asItems(), n = items.length, s = asSubj(AS.cur);
-  const k = AS.order[AS.i], it = items[k], pick = AS.answers[k], last = AS.i === n - 1;
+  const k = AS.order[AS.i], it = items[k], pick = AS.answers[k];
   const answered = AS.answers.filter((a, x) => !asLeft(x)).length;
   el.innerHTML = `<header class="bar stick"><div class="t"><b>${esc(s.subject)}</b><span>ข้อ ${AS.i + 1}/${n} · ${esc(s.exam)} · รหัส ${esc(AS.no)}</span></div>
       <button class="link" type="button" id="q-back" style="margin-left:auto">หน้าวิชา</button></header>
@@ -1641,38 +1662,71 @@ function asQuiz(el) {
         <div class="bar4" aria-hidden="true"><span id="q-fill" style="width:${pct(answered, n)}%"></span></div>
         <div class="r"><span id="q-cnt">ตอบแล้ว ${answered} · ยังว่าง ${n - answered}</span></div></div>
       ${I.flags.tags && it.c ? `<div class="qtags">${cTag(it.c)}</div>` : ''}
-      ${it.q ? `<h1 class="sm" id="q-stem">${esc(it.q)}</h1>` : '<h1 class="sr" id="q-stem">โจทย์</h1>'}
+      ${it.q ? `<h1 class="sm" id="q-stem" tabindex="-1">${esc(it.q)}</h1>` : `<h1 class="sr" id="q-stem" tabindex="-1">โจทย์ข้อ ${AS.i + 1}</h1>`}
       ${it.img ? `<figure><img src="${esc(it.img)}" alt="รูปโจทย์ข้อ ${AS.i + 1}" referrerpolicy="no-referrer"></figure>` : ''}
       ${ansBox(it, pick, AS.optOrder[k])}
     </main>
-    <div class="dock"><span class="cap left">${last ? 'ข้อสุดท้ายของวิชานี้' : 'บันทึกในเครื่องแล้ว'}</span>
-      <div class="two"><button class="btn-s" type="button" id="q-prev" ${AS.i === 0 ? 'disabled' : ''}>ก่อนหน้า</button>
-        <button class="btn-p" type="button" id="q-next">${last ? 'ตรวจและส่งวิชานี้' : 'ข้อถัดไป'}</button></div></div>`;
-  $$('main [data-k], main [data-yn]', el).forEach(b => b.onclick = () => {
-    AS.answers[k] = ansTap(it, AS.answers[k], b); asSave();
-    ansSync($('main', el), it, AS.answers[k], AS.optOrder[k]);
+    <div class="dock" id="q-dock"></div>`;
+  // ตอบแล้วอัปเดตเฉพาะตัวนับและแถบล่าง (ไม่วาดทั้งหน้า)
+  const upd = () => {
     const a = AS.answers.filter((x, j) => !asLeft(j)).length;
     $('#q-fill').style.width = pct(a, n) + '%'; $('#q-cnt').textContent = `ตอบแล้ว ${a} · ยังว่าง ${n - a}`;
+    asQDock(el);
+  };
+  $$('main [data-k], main [data-yn]', el).forEach(b => b.onclick = () => {
+    AS.answers[k] = ansTap(it, AS.answers[k], b); asSave();
+    ansSync($('main', el), it, AS.answers[k], AS.optOrder[k]); upd();
   });
-  const numIn = $('#q-num'); if (numIn) numIn.oninput = () => { AS.answers[k] = numIn.value.trim() || null; asSave(); };
-  $('#q-prev').onclick = () => { AS.i--; asSave(); asRender(); window.scrollTo(0, 0); };
-  $('#q-next').onclick = () => { if (last) asConfirm(); else { AS.i++; asSave(); asRender(); window.scrollTo(0, 0); } };
+  const numIn = $('#q-num'); if (numIn) numIn.oninput = () => { AS.answers[k] = numIn.value.trim() || null; asSave(); upd(); };
+  asQDock(el);
   $('#q-all').onclick = () => asGrid();
-  $('#q-back').onclick = () => { asSave(); AS.step = 'cards'; asRender(); window.scrollTo(0, 0); };
+  $('#q-back').onclick = () => { asSave(); AS.fix = false; AS.step = 'cards'; asRender(); window.scrollTo(0, 0); };
+}
+// ไปข้อที่ p แล้วเริ่มที่โจทย์ (โปรแกรมอ่านหน้าจออ่านโจทย์ใหม่ทันที)
+function asGo(p) {
+  AS.i = p; asSave(); asRender(); window.scrollTo(0, 0);
+  const h = $('#q-stem'); h && h.focus({ preventScroll: true });
+}
+// แถบล่างหน้าทำข้อ · โหมดเติมข้อว่าง (มาจากหน้าส่ง): ข้อว่างถัดไป + กลับไปหน้าส่ง
+function asQDock(el) {
+  const n = asItems().length, last = AS.i === n - 1, d = $('#q-dock', el);
+  if (AS.fix) {
+    const blanks = [...Array(n).keys()].filter(p => asLeft(AS.order[p]));
+    const nxt = blanks.find(p => p > AS.i) ?? blanks.find(p => p !== AS.i);
+    d.innerHTML = `<span class="cap left">${blanks.length ? `เติมข้อที่ยังว่าง · เหลือ ${blanks.length} ข้อ` : 'ตอบครบทุกข้อแล้ว'}</span>
+      <div class="two even"><button class="btn-s" type="button" id="q-tosend">กลับไปหน้าส่ง</button>
+        <button class="btn-p" type="button" id="q-next">${nxt === undefined ? 'ไปหน้าส่ง' : `ข้อว่างถัดไป (ข้อ ${nxt + 1})`}</button></div>`;
+    $('#q-tosend', d).onclick = asConfirm;
+    $('#q-next', d).onclick = () => (nxt === undefined ? asConfirm() : asGo(nxt));
+    return;
+  }
+  const any = AS.answers.some(x => !blank(x));
+  d.innerHTML = `<span class="cap left">${last ? 'ข้อสุดท้ายของวิชานี้' : any ? 'บันทึกในเครื่องแล้ว' : ''}</span>
+    <div class="two"><button class="btn-s" type="button" id="q-prev" ${AS.i === 0 ? 'disabled' : ''}>ก่อนหน้า</button>
+      <button class="btn-p" type="button" id="q-next">${last ? 'ตรวจและส่งวิชานี้' : 'ข้อถัดไป'}</button></div>`;
+  $('#q-prev', d).onclick = () => asGo(AS.i - 1);
+  $('#q-next', d).onclick = () => (last ? asConfirm() : asGo(AS.i + 1));
 }
 
 function asDone(el) {
   const I = AS.info, r = AS.result || {}, s = asSubj(AS.cur), items = asItems();
   const keys = AS.chosen || [], left = keys.filter(k => !(k in AS.done)).length;
   const hasScore = r.score !== null && r.score !== undefined, total = r.total || items.length || I.setN;
+  const all = !left && keys.length && !r.dup, got = AS.answers.filter(x => !blank(x)).length;
   const next = keys.find(k => !(k in AS.done)), nx = next && asSubj(next), nxDraft = next && asDraft(next);
+  const scoreOf = v => v !== true && v !== undefined && v !== null;
+  const WHY = 'ผลนี้ใช้ดูว่าควรทบทวนเรื่องไหน ไม่ใช่เกรด';
   el.innerHTML = asHero(`รหัส ${esc(AS.no)}${AS.room ? ' · ' + esc(AS.room) : ''}`) + `<main class="pad">
     <div class="card done-big${r.dup ? ' warn' : ''}" style="padding:22px 16px"><span class="ic">${r.dup ? IC.alert : IC.check}</span>
-      <b>${r.dup ? 'วิชานี้ส่งไปแล้ว' : !left && keys.length ? `ส่งครบ ${keys.length} วิชาแล้ว` : 'ส่ง' + esc(s.subject) + 'แล้ว'}</b>
-      <span class="muted">${r.dup || left || !keys.length ? `${esc(s.exam)} · ${total} ข้อ` : `${esc(s.subject)} เป็นวิชาสุดท้าย ไม่ต้องทำอะไรเพิ่มแล้ว`}</span>
-      ${hasScore ? `<span class="got">ตอบถูก <b>${r.score}</b> จาก ${r.total} ข้อ${r.dup ? ' (นับครั้งแรก)' : ''}</span>` : ''}</div>
+      <b id="done-h" tabindex="-1">${r.dup ? 'วิชานี้ส่งไปแล้ว' : all ? `ส่งครบ ${keys.length} วิชาแล้ว` : 'ส่ง' + esc(s.subject) + 'แล้ว'}</b>
+      <span class="muted">${all ? 'ทำแบบประเมินครั้งนี้ครบแล้ว ไม่ต้องทำอะไรเพิ่ม' : `${esc(s.exam)} · ${total} ข้อ`}</span>
+      ${hasScore && !all ? `<span class="got">ตอบถูก <b>${r.score}</b> จาก ${r.total} ข้อ${r.dup ? ' (นับครั้งแรก)' : ''}</span><span class="muted" style="font-size:13px">${WHY}</span>` : ''}
+      <span class="receipt">${esc(s.subject)}${AS.at ? ` ส่งเมื่อ ${esc(AS.at)}` : ' ส่งแล้ว'} · <span class="nw">ตอบ ${got}/${total} ข้อ</span> · <span class="nw">รหัส ${esc(AS.no)}</span></span></div>
     ${r.dup ? '<div class="notice wait" role="status">รหัสนี้ส่งวิชานี้ไปก่อนแล้ว ระบบนับเฉพาะครั้งแรก</div>' : ''}
-    ${left ? `<div class="notice"><span>ส่งแล้ว ${keys.length - left} จาก ${keys.length} วิชา · เหลืออีก ${left} วิชา ทำวันไหนก็ได้${I.closeText ? 'ก่อนปิดรับ ' + esc(I.closeText) : 'ก่อนปิดรับ'}</span></div>` : ''}
+    ${left ? `<div class="notice"><span>ส่งแล้ว ${keys.length - left} จาก ${keys.length} วิชา · เหลืออีก ${left} วิชา ทำวันไหนก็ได้${asClose() ? ' ' + esc(asClose()) : ''}</span></div>` : ''}
+    ${all ? `<div class="card sum"><b>สรุปครั้งนี้</b>${keys.map(x => { const v = AS.done[x];
+        return `<div><span>${esc(asSubj(x).subject)}</span><span>${scoreOf(v) ? `ตอบถูก ${v}/${I.setN}` : 'ส่งแล้ว'}</span></div>`; }).join('')}
+      <span class="muted">${WHY}</span></div>` : ''}
     ${r.review ? `<h2 style="font-size:16px;padding:4px 4px 0">เฉลย</h2>${r.review.map((x, k) => {
       const mine = AS.answers[k], none = !ansReady(x, mine);
       const ok = ansRight(x, mine, x.ans), q = x.q || (items[k] && items[k].q);
@@ -1681,11 +1735,12 @@ function asDone(el) {
         ${none ? '' : `<span>คำตอบของคุณ: ${esc(ansText(x, mine, x.type === 'choice'))}</span>`}
         <span class="key-line">คำตอบที่ถูก: <b>${esc(ansText(x, x.ans, x.type === 'choice' || x.type === 'multi'))}</b></span>${x.why ? `<span class="read muted">${esc(x.why)}</span>` : ''}</div>`; }).join('')}` : ''}
     </main>
-    <div class="dock">${nx ? `<div class="two"><button class="btn-s" type="button" id="as-cards">หน้าวิชา</button>
+    <div class="dock">${nx ? `<span class="cap left">พักก่อนก็ได้ ไม่ต้องทำต่อทันที</span><div class="two even"><button class="btn-s" type="button" id="as-cards">หน้าวิชา</button>
         <button class="btn-p" type="button" id="as-next">${nxDraft ? 'ทำ' : 'เริ่ม'}${esc(nx.subject)}${nxDraft ? 'ต่อ' : ''}</button></div>`
       : '<button class="btn-p" type="button" id="as-cards">กลับไปหน้าวิชา</button>'}</div>`;
   $('#as-cards').onclick = () => { AS.step = AS.chosen ? 'cards' : 'id'; asRender(); window.scrollTo(0, 0); };
   const nb = $('#as-next'); if (nb) nb.onclick = () => asStart(next, nb);
+  const dh = $('#done-h'); dh && dh.focus({ preventScroll: true });
 }
 
 // ปุ่มเลขข้อ: ตอบแล้ว = ทึบ · ยังว่าง = ขอบ · ข้อที่เปิดอยู่มีกรอบ
@@ -1698,7 +1753,7 @@ function asGrid(onlyLeft) {
     `<div class="grid-key" aria-hidden="true"><span><i class="on"></i>ตอบแล้ว</span><span><i></i>ยังว่าง</span></div>
     <div class="grid-jump">${pos.map(asCell).join('')}</div>
     ${onlyLeft ? '' : '<button class="btn-p" type="button" id="g-send">ไปหน้าส่งวิชานี้</button>'}`, () => {
-    $$('#sheet [data-p]').forEach(b => b.onclick = () => { AS.i = +b.dataset.p; closeSheet(); asSave(); asRender(); window.scrollTo(0, 0); });
+    $$('#sheet [data-p]').forEach(b => b.onclick = () => { closeSheet(); asGo(+b.dataset.p); });
     const s = $('#g-send'); if (s) s.onclick = () => { closeSheet(); asConfirm(); };
   });
 }
@@ -1706,8 +1761,10 @@ function asGrid(onlyLeft) {
 function asConfirm() {
   const n = asItems().length, left = AS.answers.filter((a, k) => asLeft(k)).length, s = asSubj(AS.cur);
   const blanks = [...Array(n).keys()].filter(p => asLeft(AS.order[p]));
-  const go = p => { AS.i = p; closeSheet(); asSave(); asRender(); window.scrollTo(0, 0); };
-  openSheet(sheetHead(`ส่ง${s.subject}ตอนนี้?`, `${s.exam} · ${n} ข้อ`) + (left
+  const go = p => { AS.fix = true; closeSheet(); asGo(p); };
+  // ครบทุกข้อแล้ว: กลับมาตรวจก็ใช้ปุ่มก่อนหน้า/ถัดไปตามปกติ
+  if (!left && AS.fix) { AS.fix = false; const qv = $('#q-dock'); qv && asQDock(qv.parentNode); }
+  openSheet(sheetHead(`ส่ง${s.subject}ตอนนี้?`, `${s.exam} · ${n} ข้อ · ส่งในรหัส ${AS.no}`) + (left
     ? `<div class="notice wait" role="alert"><span><b>ยังว่าง ${left} ข้อ</b> จาก ${n} ข้อ · ส่งแล้วกลับมาแก้ไม่ได้ ข้อที่ว่างนับเป็นไม่ได้ตอบ</span></div>
       <details class="more"><summary>ดูข้อที่ยังว่าง</summary><div class="grid-jump">${blanks.map(asCell).join('')}</div></details>
       <div class="stack"><button class="btn-s" type="button" id="c-yes">ส่งทั้งที่ยังว่าง ${left} ข้อ</button>
@@ -1723,7 +1780,7 @@ function asConfirm() {
 async function asSubmit(payload) {
   const key = asKey();
   payload = payload || { a: PARAMS.a, studentId: AS.no, room: AS.room, subject: AS.cur, answers: AS.answers, order: AS.order, subId: uid() };
-  AS.cur = payload.subject;
+  AS.cur = payload.subject; AS.fix = false;
   store.set('outbox-' + key, payload); store.del('draft-' + asKey(payload.subject));
   AS.step = 'sending'; asRender();
   for (let tries = 0; ; tries++) {
@@ -1736,7 +1793,8 @@ async function asSubmit(payload) {
   }
   store.del('outbox-' + key);
   AS.done[payload.subject] = AS.result.score === null || AS.result.score === undefined ? true : AS.result.score;
-  store.set('last-' + asKey(payload.subject), { no: AS.no, result: AS.result, answers: AS.answers, order: AS.order });
+  AS.at = new Date().toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' น.';
+  store.set('last-' + asKey(payload.subject), { no: AS.no, result: AS.result, answers: AS.answers, order: AS.order, at: AS.at });
   // กลับจากกล่องส่งค้าง (เปิดหน้าใหม่): ยังไม่รู้วิชาที่เลือก ดึงจากระบบอีกครั้งตอนกลับหน้าวิชา
   if (!AS.chosen) { try { const w = await run('assessWho', { a: PARAMS.a, studentId: AS.no }); AS.chosen = w.chosen; AS.done = w.done || AS.done; AS.room = w.room || AS.room; store.set('who-' + key, { no: AS.no, room: AS.room }); } catch (e) { /* แสดงผลวิชานี้ไปก่อน */ } }
   AS.step = 'done'; asRender(); window.scrollTo(0, 0);
@@ -1766,8 +1824,9 @@ async function tLoad(keepPage) {
     if (/^LOGIN:/.test(userMsg(e) || '')) return;
     $('#view-teacher').dataset.pg = 'load';
     $('#view-teacher').innerHTML = `<main class="pad"><div class="notice wait" role="alert">${esc(failMsg(e))}</div></main>
-      <div class="dock"><button class="btn-p" type="button" id="t-retry">ลองอีกครั้ง</button></div>`;
+      <div class="dock"><div class="two even"><button class="btn-s" type="button" id="t-out">ออกจากระบบ</button><button class="btn-p" type="button" id="t-retry">ลองอีกครั้ง</button></div></div>`;
     $('#t-retry').onclick = () => tLoad(keepPage);
+    $('#t-out').onclick = doLogout;
     return;
   }
   if (!keepPage) T.page = 'home';
@@ -3191,7 +3250,7 @@ function asmRounds(d, c) {
   (d.rounds || []).forEach(x => { have[x.round] = x; });
   return `<div class="rounds" aria-label="ครั้งที่สอบในภาคเรียน${c.term ? ' ' + esc(c.term) : ''}">${[1, 2, 3].map(r => {
     const x = have[r], cur = d.exists ? c.round === r : r === 1, p = x ? PHASE[x.phase] || PHASE.none : null;
-    return `<div class="${cur ? 'cur' : ''}"><div class="h"><b>${esc(RN(r))} · ครั้งที่ ${r}</b><span class="st ${p ? p[0] : 'mute'}">${p ? esc(p[1].split(' · ')[0]) : cur ? 'กำลังจัด' : 'ยังไม่เริ่ม'}</span></div>
+    return `<div class="${cur ? 'cur' : ''}"><div class="h"><b>${esc(RN(r))} · <span class="nw">ครั้งที่ ${r}</span></b><span class="st ${p ? p[0] : 'mute'}">${p ? esc(p[1].split(' · ')[0]) : cur ? 'กำลังจัด' : 'ยังไม่เริ่ม'}</span></div>
       <span>${x && x.when ? esc(x.when) : r === 1 ? 'นักเรียน' + (d.choose ? 'เลือกวิชาครั้งนี้' : 'สอบทุกวิชาที่เปิด') : 'วิชาเดิม สุ่มข้อใหม่ตามตัวชี้วัดของครั้งที่ 1'}</span></div>`;
   }).join('')}</div>`;
 }
@@ -3311,7 +3370,7 @@ function asmLive(d, c, s, edit) {
           <tbody>${p.rooms.map(x => `<tr class="top"><td class="b">${esc(x.room)}</td>
             <td class="r num">${x.done} <span class="m">/ ${x.size || '?'}</span></td><td class="r num">${x.part}</td><td class="r num${x.size && x.none / x.size > 0.5 && s.phase !== 'scheduled' ? ' bad' : ''}">${x.none}</td>
             <td style="min-width:140px"><div class="track2" role="img" aria-label="ครบ ${x.done} บางวิชา ${x.part} ยังไม่เริ่ม ${x.none} จาก ${x.size} คน"><span class="f" style="width:${x.size ? x.done / x.size * 100 : 0}%"></span><span class="p" style="width:${x.size ? x.part / x.size * 100 : 0}%"></span></div></td>
-            <td class="r nw">${x.share && s.phase !== 'closed' ? `<button class="btn sm" type="button" data-copy="${esc(x.share)}">คัดลอกข้อความส่งต่อ</button> ` : ''}${s.phase === 'live' && x.size && x.done < x.size ? `<button class="btn sm" type="button" data-copy="${esc(x.remind)}">คัดลอกข้อความเตือน</button>` : x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
+            <td class="r acts">${x.share && s.phase !== 'closed' ? `<button class="btn sm" type="button" data-copy="${esc(x.share)}">คัดลอกข้อความส่งต่อ</button> ` : ''}${s.phase === 'live' && x.size && x.done < x.size ? `<button class="btn sm" type="button" data-copy="${esc(x.remind)}">คัดลอกข้อความเตือน</button>` : x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
         <div class="legend"><span><i class="f"></i>ครบแล้ว</span><span><i class="p"></i>ทำบางวิชา</span><span><i></i>ยังไม่เริ่ม</span></div>
         ${p.dups.length ? `<details class="more"><summary>รหัสที่ส่งวิชาเดิมซ้ำ ${p.dups.length} รหัส</summary><div class="sec-pad" style="padding-top:0"><span>${p.dups.map(x => `${esc(x.id)} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">ระบบนับเฉพาะครั้งแรกของแต่ละวิชา</span></div></details>` : ''}</section>
       <div class="narrow">
