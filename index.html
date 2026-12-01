@@ -744,6 +744,45 @@ details.more > summary::-webkit-details-marker { display: none; }
 .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .room-grid label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; font-size: 14px; }
 .room-grid label:has(input:checked) { background: var(--brand-soft); border-color: transparent; }
+/* ตั้งค่าต้นเทอม */
+.steps.s4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 599px) {
+  .steps.s4 .lb { display: none; }
+  .issues.fix > div { flex-wrap: wrap; }
+  .issues.fix .t { flex: 1 1 calc(100% - 20px); }
+  .issues.fix .btn { margin-left: 20px; }
+}
+.su-step { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 20px; border: 0; border-top: 1px solid var(--line-2); background: transparent; text-align: left; color: var(--ink); }
+.su-step:first-child { border-top: 0; }
+.su-step:hover { background: var(--surface-2); }
+.su-step .n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: var(--bg); color: var(--ink-2); }
+.su-step .n.ok { background: var(--good-soft); color: var(--good); }
+.su-step .n.now { background: var(--brand); color: var(--brand-ink); }
+.su-step .t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.su-step .t b { font-size: 15px; font-weight: 600; } .su-step .t span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.su-paste { width: 100%; min-height: 180px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; background: var(--surface); color: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 14px; line-height: 1.7; resize: vertical; tab-size: 12; }
+.su-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; padding: 14px 20px; border-top: 1px solid var(--line-2); }
+.su-foot > span { margin-right: auto; font-size: 14px; color: var(--ink-2); }
+.su-pair { display: flex; flex-wrap: wrap; gap: 20px 28px; padding: 16px 20px; align-items: flex-start; }
+.su-pair > .l { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.su-pair > .r { flex: 2 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.su-tl { display: flex; flex-direction: column; gap: 2px; max-height: 440px; overflow-y: auto; }
+.su-t { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; color: var(--ink); }
+.su-t:hover { background: var(--surface-2); }
+.su-t[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand-line); }
+.su-t .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+.su-t b { font-size: 14px; font-weight: 600; } .su-t small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.su-t small.wait { color: var(--warn); font-weight: 600; }
+.su-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.su-room { min-height: 56px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; line-height: 1.35; }
+.su-room b { font-size: 15px; font-weight: 600; } .su-room small { font-size: 12px; color: var(--muted); }
+.su-room[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.su-room[aria-pressed="true"] small { color: var(--brand); }
+.mxc { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; border: 0; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--bg); color: var(--ink-2); }
+.mxc.miss { background: var(--warn-soft); color: var(--warn-ink); }
+button.mxc.miss { min-height: 40px; min-width: 64px; justify-content: center; cursor: pointer; }
+button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
+.mxc.none { background: transparent; color: var(--mute); font-weight: 500; }
 @media (max-width: 900px) { .cf-rows > div { grid-template-columns: 1fr; } }
 /* มือถือ: ตารางที่แก้ได้เปลี่ยนเป็นการ์ดทีละแถว มีชื่อช่องกำกับ ไม่ต้องเลื่อนซ้ายขวา */
 @media (max-width: 640px) {
@@ -2593,7 +2632,7 @@ function adNav() {
   const n = issueOpen(A.ov).length;
   const badge = n ? `<span class="badge" aria-label="ต้องแก้ ${n} เรื่อง">${n}</span>` : '';
   const groups = [['รายงาน', [['week', 'สัปดาห์นี้'], ['items', 'ข้อสอบที่ใช้'], ['usage', 'รายครู / รายห้อง'], ['assess', 'แบบประเมินรวม']]],
-    ['ระบบ', [...(ME.canAdmin ? [['config', 'ข้อมูลและการตั้งค่า']] : []), ['system', 'ตรวจระบบและแก้ปัญหา', badge]]]];
+    ['ระบบ', [...(ME.canAdmin ? [['setup', 'ตั้งค่าต้นเทอม'], ['config', 'ข้อมูลและการตั้งค่า']] : []), ['system', 'ตรวจระบบและแก้ปัญหา', badge]]]];
   const item = ([p, label, b]) => `<button type="button" data-nav="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span>${label}</span>${b || ''}</button>`;
   $('#ad-nav').innerHTML = groups.map(([g, list]) => `<span class="grp">${g}</span>` + list.map(item).join('')).join('');
   $('#ad-foot').innerHTML = (ME.canTeach ? '<button type="button" data-nav="teacher">ห้องเรียนของฉัน</button>' : '') + `<button type="button" id="ad-out">ออกจากระบบ</button>`;
@@ -2627,6 +2666,7 @@ function adShow(page, level) {
   if (page === 'usage') return dbLoad(DB.level);
   if (page === 'system') return sysLoad();
   if (page === 'config') return ME.canAdmin ? cfLoad() : adShow('system');
+  if (page === 'setup') return ME.canAdmin ? cfLoad() : adShow('system');
 }
 // ไปแก้ข้อมูลหมวดนั้นในหน้า ข้อมูลและการตั้งค่า
 function cfGo(tab) {
@@ -2856,7 +2896,7 @@ const tcLogin = t => !t.active ? ['mute', 'ปิดใช้งาน'] : t.idM
 async function cfLoad() {
   adMain().innerHTML = '<div class="loading">กำลังโหลดข้อมูล…</div>';
   try { CF.d = await api('adminConfigGet'); } catch (e) { if (!loginErr(e)) adErr(e, cfLoad); return; }
-  if (A.page === 'config') cfFresh();
+  if (A.page === 'config') cfFresh(); else if (A.page === 'setup') suRender();
 }
 // ร่างที่กำลังแก้ เริ่มจากค่าที่โหลดมา (ครูบันทึกทีละคน ไม่มีร่าง)
 function cfFresh() {
@@ -3227,7 +3267,7 @@ function tcEdit(tid) {
   const x = t || { tid: '', name: '', group: '', role: d.roles[0], active: true, idMask: '', hasPw: false };
   let active = x.active;
   openSheet(sheetHead(isNew ? 'เพิ่มครู' : x.name, isNew ? 'ตั้ง ID และรหัสผ่านตอนนี้หรือภายหลังได้' : `${x.tid} · ${tcLogin(x)[1]}${x.pwAt ? ' · ตั้งรหัสผ่านเมื่อ ' + x.pwAt : ''}`) + `
-    ${isNew ? `<div class="field"><label for="tc-id">รหัสครู</label><input class="input" id="tc-id" maxlength="20" autocomplete="off" spellcheck="false" placeholder="เช่น T015" aria-describedby="tc-id-n"><span class="note" id="tc-id-n">ใช้อ้างอิงในระบบ เปลี่ยนภายหลังไม่ได้</span></div>` : ''}
+    ${isNew ? `<div class="field"><label for="tc-id">รหัสครู</label><input class="input" id="tc-id" maxlength="20" autocomplete="off" spellcheck="false" placeholder="เช่น T015" value="${esc(nextTid())}" aria-describedby="tc-id-n"><span class="note" id="tc-id-n">ใช้อ้างอิงในระบบ เปลี่ยนภายหลังไม่ได้</span></div>` : ''}
     <div class="field"><label for="tc-name">ชื่อที่แสดง</label><input class="input" id="tc-name" maxlength="80" value="${esc(x.name)}" placeholder="เช่น ครูสมศรี ใจดี"></div>
     <div class="field"><label for="tc-grp">กลุ่มสาระ</label><input class="input" id="tc-grp" list="cf-grp" maxlength="80" value="${esc(x.group)}" placeholder="เช่น คณิตศาสตร์"></div>
     <div class="field"><label for="tc-role">บทบาท</label><select class="input" id="tc-role" ${self ? 'disabled aria-describedby="tc-self"' : ''}>${d.roles.map(r => `<option ${r === x.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
@@ -3238,18 +3278,14 @@ function tcEdit(tid) {
     <div class="field"><label for="tc-13">ID (รหัส 13 หลัก)</label><input class="input num id13" id="tc-13" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="${x.idMask ? 'เว้นว่าง = ใช้ ID เดิม' : 'x-xxxx-xxxxx-xx-x'}" aria-describedby="tc-13n">
       <span class="note" id="tc-13n">${x.idMask ? 'ตั้งไว้แล้ว ' + esc(x.idMask) + ' · กรอกเฉพาะเมื่อต้องการเปลี่ยน' : 'กรอกเฉพาะตัวเลข'}</span></div>
     <div class="field"><label for="tc-pw">${x.hasPw ? 'ตั้งรหัสผ่านใหม่' : 'รหัสผ่าน'}</label>
-      <div class="pw-wrap"><input class="input" id="tc-pw" autocomplete="off" spellcheck="false" maxlength="64" placeholder="${x.hasPw ? 'เว้นว่าง = ใช้รหัสผ่านเดิม' : 'อย่างน้อย ' + d.pwMin + ' ตัว'}" aria-describedby="tc-pw-n"><button type="button" class="pw-eye" id="tc-gen">สุ่มให้</button></div>
-      <span class="note" id="tc-pw-n">อย่างน้อย ${d.pwMin} ตัว · ระบบไม่แสดงรหัสผ่านเดิม กรุณาจดรหัสใหม่เพื่อแจ้งครู${isNew ? '' : ' · เมื่อเปลี่ยน ID หรือรหัสผ่าน ครูคนนี้ต้องเข้าสู่ระบบใหม่ทุกเครื่อง'}</span></div>
+      <div class="pw-wrap"><input class="input" id="tc-pw" autocomplete="off" spellcheck="false" maxlength="64" placeholder="${x.hasPw ? 'เว้นว่าง = ใช้รหัสผ่านเดิม' : 'อย่างน้อย ' + d.pwMin + ' ตัว'}" value="${isNew ? genPw() : ''}" aria-describedby="tc-pw-n"><button type="button" class="pw-eye" id="tc-gen">สุ่มให้</button></div>
+      <span class="note" id="tc-pw-n">อย่างน้อย ${d.pwMin} ตัว · บันทึกแล้วระบบแสดงข้อความพร้อมรหัสผ่านให้คัดลอกส่งครู${isNew ? '' : ' · เมื่อเปลี่ยน ID หรือรหัสผ่าน ครูคนนี้ต้องเข้าสู่ระบบใหม่ทุกเครื่อง'}</span></div>
     ${!isNew && x.idMask ? '<button class="link" type="button" id="tc-unlock" style="align-self:flex-start;min-height:44px">ปลดล็อก กรณีครูกรอกรหัสผิดเกิน 15 ครั้ง</button>' : ''}
     <span class="err" id="tc-err" role="alert"></span>
     ${sheetBtns('tc-save', isNew ? 'เพิ่มครู' : 'บันทึก')}`, () => {
     bindId13($('#tc-13'), $('#tc-13n'), x.idMask ? 'ตั้งไว้แล้ว ' + x.idMask + ' · กรอกเฉพาะเมื่อต้องการเปลี่ยน' : 'กรอกเฉพาะตัวเลข');
     $('#tc-act').onclick = e => { active = !active; e.currentTarget.setAttribute('aria-checked', active); };
-    $('#tc-gen').onclick = () => {
-      const abc = 'abcdefghjkmnpqrstuvwxyz23456789', r = new Uint32Array(8);
-      crypto.getRandomValues(r);
-      const pw = $('#tc-pw'); pw.value = Array.from(r, n => abc[n % abc.length]).join(''); pw.focus(); pw.select();
-    };
+    $('#tc-gen').onclick = () => { const pw = $('#tc-pw'); pw.value = genPw(); pw.focus(); pw.select(); };
     const ul = $('#tc-unlock');
     if (ul) ul.onclick = async () => {
       ul.disabled = true;
@@ -3265,7 +3301,10 @@ function tcEdit(tid) {
         : pw && pw.length < d.pwMin ? ['tc-pw', `รหัสผ่านต้องมีอย่างน้อย ${d.pwMin} ตัว`] : null;
       if (bad) { err.textContent = bad[1]; $('#' + bad[0]).focus(); return; }
       err.textContent = ''; b.disabled = true; b.textContent = 'กำลังบันทึก…';
-      try { const m = await api('adminTeacherSave', body); closeSheet(); toast(m); cfStale(); cfLoad(); }
+      try {
+        const m = await api('adminTeacherSave', body); closeSheet(); toast(m); cfStale(); cfLoad();
+        if (pw) tcMsg(body.name, pw, id ? id.slice(-4) : (x.idMask || '').slice(-4));
+      }
       catch (e) { b.disabled = false; b.textContent = isNew ? 'เพิ่มครู' : 'บันทึก'; if (!loginErr(e)) err.textContent = failMsg(e); }
     };
   });
@@ -3293,6 +3332,318 @@ function ttBulk() {
       toast(n ? `เพิ่ม ${n} ห้องแล้ว กด บันทึก เพื่อใช้งาน` : 'มีครบทุกห้องที่เลือกแล้ว');
     };
   });
+}
+
+/* ----- ตั้งค่าต้นเทอม: ทำทีละขั้น นักเรียนและห้อง › ครู › ครูผู้สอน › ปฏิทิน พร้อมตรวจความเชื่อมโยง ----- */
+// ใช้ข้อมูลชุดเดียวกับหน้า ข้อมูลและการตั้งค่า (CF.d จาก adminConfigGet) · ส่วนที่แก้ทีละรายการยังอยู่หน้านั้น
+const SU = { view: 'hub', text: '', drop: null, tid: '', subj: '', sel: null, lv: '', tq: '', acts: [] };
+const suSort = a => a.sort((x, y) => x.localeCompare(y, 'th', { numeric: true }));
+const nf = n => Number(n || 0).toLocaleString('en-US');
+function genPw() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789', r = new Uint32Array(8);
+  crypto.getRandomValues(r);
+  return Array.from(r, n => abc[n % abc.length]).join('');
+}
+// รหัสครูถัดไป ต่อจากเลขมากสุดในรูปแบบ T01, T02 … (จำนวนหลักตามที่ใช้อยู่)
+function nextTid() {
+  let max = 0, w = 2;
+  ((CF.d && CF.d.teachers) || []).forEach(t => { const m = /^T(\d+)$/.exec(t.tid); if (m) { max = Math.max(max, +m[1]); w = Math.max(w, m[1].length); } });
+  return 'T' + String(max + 1).padStart(w, '0');
+}
+const last4 = v => (/\d{4}$/.test(v || '') ? v.slice(-4) : '');
+// ข้อความส่ง ID/รหัสผ่านให้ครู แสดงครั้งเดียวหลังบันทึก (หน้าเว็บไม่ได้รับรหัสผ่านเดิมกลับมา)
+function tcMsg(name, pw, l4) {
+  const text = `เรียน ${name}\nระบบฝึกข้อสอบระดับชาติ\nID: เลข 13 หลัก${l4 ? ' ลงท้ายด้วย ' + l4 : ''}\nรหัสผ่าน: ${pw}\nเข้าใช้งาน: ${location.origin + location.pathname}?page=teacher\nกรุณาเก็บรหัสผ่านเป็นความลับ`;
+  openSheet(sheetHead('ส่งรหัสให้ครู', 'ส่งทาง LINE ส่วนตัวเท่านั้น') + `<div class="msg">${esc(text)}</div>
+    <div class="dock" style="position:static;padding:0;border:0;background:none"><div class="two"><button class="btn-s" type="button" data-x>ปิด</button><button class="btn-p" type="button" id="tm-copy">คัดลอกข้อความ</button></div></div>`,
+  () => { $('#tm-copy').onclick = () => copyText(text, 'คัดลอกข้อความแล้ว'); });
+}
+
+function suData() {
+  const d = CF.d, lvOf = {}, tch = {};
+  d.rooms.forEach(r => { lvOf[r.room] = r.level; });
+  d.teachers.forEach(t => { tch[t.tid] = t; });
+  const bs = d.bankSubjects || [];
+  return { d, lvOf, tch, bs, inBank: new Set(bs.map(b => b.level + '|' + b.subject)), levels: suSort([...new Set(d.rooms.map(r => r.level).filter(Boolean))]) };
+}
+// ตารางห้อง × วิชาของระดับชั้น · วิชาที่สอนเกินครึ่งของห้องในระดับนั้น ห้องที่ยังไม่มีครูนับเป็นช่องที่ขาด
+function suMatrix(D, level) {
+  const rooms = D.d.rooms.filter(r => r.level === level).map(r => r.room);
+  const tt = D.d.timetable.filter(x => D.lvOf[x.room] === level && x.subject && x.tid);
+  const subs = suSort([...new Set(tt.map(x => x.subject))]), cell = {};
+  tt.forEach(x => { const k = x.room + '|' + x.subject; cell[k] = cell[k] || []; if (!cell[k].includes(x.tid)) cell[k].push(x.tid); });
+  const any = {}; tt.forEach(x => { any[x.room] = true; });
+  const common = {}; subs.forEach(s => { common[s] = rooms.filter(r => cell[r + '|' + s]).length * 2 > rooms.length; });
+  const gaps = [];
+  rooms.forEach(r => { if (any[r]) subs.forEach(s => { if (common[s] && !cell[r + '|' + s]) gaps.push([r, s]); }); });
+  return { rooms, subs, cell, common, gaps, none: rooms.filter(r => !any[r]) };
+}
+
+function suSteps(D) {
+  const d = D.d, R = d.roster || {}, N = d.names || {};
+  const nStu = d.rooms.reduce((t, r) => t + (R[r.room] || []).length, 0);
+  const noR = d.rooms.filter(r => !(R[r.room] || []).length).length;
+  const noName = d.rooms.reduce((t, r) => t + (R[r.room] || []).filter(id => !N[id]).length, 0);
+  const act = d.teachers.filter(t => t.active), ready = act.filter(t => t.idMask && t.hasPw).length;
+  const M = D.levels.map(l => suMatrix(D, l)), gaps = M.reduce((t, m) => t + m.gaps.length, 0), none = M.reduce((t, m) => t + m.none.length, 0);
+  const badTT = d.timetable.filter(x => !D.lvOf[x.room] || !D.tch[x.tid] || !D.tch[x.tid].active || (D.bs.length && !D.inBank.has(D.lvOf[x.room] + '|' + x.subject))).length;
+  const q = d.weeks.filter(w => w.quota).length;
+  return [
+    { k: 'students', label: 'นักเรียนและห้องเรียน', st: !nStu ? 'todo' : noR || noName ? 'wait' : 'ok',
+      desc: !nStu ? 'ยังไม่มีรายชื่อนักเรียน' : [`${d.rooms.length} ห้อง · ${nf(nStu)} คน`, noR ? `ยังไม่มีรายชื่อ ${noR} ห้อง` : '', noName ? `ยังไม่มีชื่อ-สกุล ${nf(noName)} คน` : ''].filter(Boolean).join(' · ') },
+    { k: 'teachers', label: 'ครูและรหัสเข้าระบบ', st: !act.length ? 'todo' : ready < act.length ? 'wait' : 'ok',
+      desc: !act.length ? 'ยังไม่มีครู' : `${act.length} คน · เข้าระบบได้ ${ready} คน` + (act.length - ready ? ` · ยังไม่ตั้ง ID หรือรหัสผ่าน ${act.length - ready} คน` : '') },
+    { k: 'assign', label: 'ครูผู้สอน', st: !d.timetable.length ? 'todo' : gaps || none || badTT ? 'wait' : 'ok',
+      desc: !d.timetable.length ? 'ยังไม่ได้จับคู่ครูกับห้องและวิชา' : `${nf(d.timetable.length)} ห้อง–วิชา` + (none ? ` · ห้องที่ยังไม่มีครู ${none} ห้อง` : '')
+        + (gaps ? ` · ยังไม่มีครู ${gaps} ห้อง–วิชา` : '') + (badTT ? ` · ต้องแก้ ${badTT} รายการ` : '') },
+    { k: 'weeks', label: 'ปฏิทินสัปดาห์', st: d.weeks.length ? 'ok' : 'todo', desc: d.weeks.length ? `${d.weeks.length} สัปดาห์ · นับโควตา ${q} สัปดาห์` : 'ยังไม่มีปฏิทิน' }
+  ];
+}
+
+// เรื่องที่ข้อมูลไม่เชื่อมกัน · act = ปุ่มแก้ (เก็บฟังก์ชันไว้ใน SU.acts ผูกด้วย data-sua)
+function suChecks(D) {
+  const d = D.d, out = [], tt = d.timetable;
+  const act = (label, fn) => { SU.acts.push(fn); return { label, i: SU.acts.length - 1 }; };
+  const toAssign = () => act('ไปขั้นที่ 3', () => suGo('assign'));
+  const grp = (list, key) => { const o = {}; list.forEach(x => { const k = key(x); (o[k] = o[k] || []).push(x); }); return o; };
+  const noRoom = grp(tt.filter(x => x.room && !D.lvOf[x.room]), x => x.room);
+  Object.keys(noRoom).forEach(r => out.push({ tone: 'bad', title: `ห้อง ${r} ไม่มีในห้องเรียน`, detail: `ครูผู้สอน ${noRoom[r].length} รายการ`, btn: act('ไปขั้นที่ 1', () => suGo('students')) }));
+  const noT = grp(tt.filter(x => x.tid && (!D.tch[x.tid] || !D.tch[x.tid].active)), x => x.tid);
+  Object.keys(noT).forEach(t => out.push({ tone: 'bad', title: D.tch[t] ? `${D.tch[t].name} ปิดใช้งานแล้ว แต่ยังมีห้องสอน` : `รหัสครู ${t} ไม่มีในรายชื่อครู`, detail: `${noT[t].length} ห้อง–วิชา`, btn: toAssign() }));
+  if (D.bs.length) {
+    const bad = grp(tt.filter(x => D.lvOf[x.room] && x.subject && !D.inBank.has(D.lvOf[x.room] + '|' + x.subject)), x => D.lvOf[x.room] + '|' + x.subject);
+    Object.keys(bad).forEach(k => {
+      const [lv, sub] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
+      const sg = D.bs.find(b => b.level === lv && (b.subject.includes(sub) || sub.includes(b.subject)));
+      out.push({ tone: 'bad', title: `วิชา “${sub}” ไม่มีในคลังข้อสอบ ${lv}`, detail: `ครูผู้สอน ${bad[k].length} รายการ` + (sg ? ` · ใกล้เคียง: ${sg.subject}` : ''),
+        btn: sg ? act(`เปลี่ยนเป็น “${sg.subject}”`, b => suFixSubj(b, lv, sub, sg.subject)) : toAssign() });
+    });
+  }
+  const noBank = D.levels.filter(l => !D.bs.some(b => b.level === l));
+  noBank.forEach(l => out.push({ tone: 'wait', title: `ระดับชั้น ${l} ยังไม่มีข้อสอบในคลัง`, detail: `${d.rooms.filter(r => r.level === l).length} ห้อง · ครูระดับชั้นนี้เลือกข้อไม่ได้` }));
+  const M = D.levels.map(l => suMatrix(D, l));
+  const none = M.flatMap(m => m.none), gaps = M.flatMap(m => m.gaps);
+  if (tt.length && none.length) out.push({ tone: 'wait', title: `ห้องที่ยังไม่มีครูผู้สอน ${none.length} ห้อง`, detail: none.slice(0, 8).join(' · ') + (none.length > 8 ? ' …' : ''), btn: toAssign() });
+  if (gaps.length) out.push({ tone: 'wait', title: `ห้อง–วิชาที่ยังไม่มีครูผู้สอน ${gaps.length} รายการ`, detail: gaps.slice(0, 4).map(g => g[0] + ' ' + g[1]).join(' · ') + (gaps.length > 4 ? ' …' : ''), btn: toAssign() });
+  const okRows = [];
+  if (tt.length && !Object.keys(noRoom).length && !Object.keys(noT).length && !out.some(x => /^วิชา/.test(x.title))) okRows.push('ครูผู้สอนตรงกับรายชื่อครู ห้องเรียน และคลังข้อสอบ');
+  if (D.levels.length && !noBank.length) okRows.push('ทุกระดับชั้นมีข้อสอบในคลัง');
+  if (tt.length && !none.length && !gaps.length) okRows.push('ทุกห้องมีครูผู้สอนครบ');
+  return out.concat(okRows.map(t => ({ tone: 'ok', title: t })));
+}
+
+function suGo(view) { if (A.dirty && !confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่')) return; A.dirty = false; SU.view = view; window.scrollTo(0, 0); suRender(); }
+async function suSave(btn, fn, after) {
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  try { const m = await fn(); A.dirty = false; toast(m); if (after) after(); cfStale(); cfLoad(); }
+  catch (e) { btn.disabled = false; btn.textContent = label; if (!loginErr(e)) toast(failMsg(e)); }
+}
+function suFixSubj(btn, lv, from, to) {
+  const D = suData(), list = D.d.timetable.map(x => (D.lvOf[x.room] === lv && x.subject === from ? Object.assign({}, x, { subject: to }) : x));
+  suSave(btn, () => api('adminTimetableSave', list));
+}
+
+function suRender() {
+  if (!CF.d) return cfLoad();
+  SU.acts = [];
+  const D = suData(), back = '<button class="back" type="button" data-sv="hub" style="min-height:40px">← ตั้งค่าต้นเทอม</button>';
+  const head = (h, p, acts) => `<div class="pg-head"><div class="t">${SU.view === 'hub' ? '' : back}<h1>${h}</h1><p>${p}</p></div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+  const V = { hub: suHub, students: suStudents, teachers: suTeachers, assign: suAssign }[SU.view] || suHub;
+  adMain().innerHTML = V(D, head);
+  $$('[data-sv]', adMain()).forEach(b => b.onclick = () => suGo(b.dataset.sv));
+  $$('[data-sua]', adMain()).forEach(b => b.onclick = () => SU.acts[+b.dataset.sua](b));
+  const rl = $('#su-reload'); if (rl) rl.onclick = () => { cfStale(); cfLoad(); };
+  ({ hub: suHubBind, students: suStudentsBind, teachers: suTeachersBind, assign: suAssignBind }[SU.view] || (() => {}))(D);
+}
+
+function suHub(D, head) {
+  const S = suSteps(D), cur = S.findIndex(s => s.st !== 'ok'), done = S.filter(s => s.st === 'ok').length, C = suChecks(D);
+  const nBad = C.filter(c => c.tone !== 'ok').length;
+  const pill = { ok: ['ok', 'ครบแล้ว'], wait: ['wait', 'ต้องตรวจ'], todo: ['mute', 'ยังไม่ทำ'] };
+  const chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  return head('ตั้งค่าต้นเทอม', done === 4 ? 'ข้อมูลครบทั้ง 4 ขั้น' : `ทำแล้ว ${done} จาก 4 ขั้น`, '<button class="btn" type="button" id="su-reload">โหลดใหม่</button>') + `
+    <ol class="steps s4" aria-label="ความคืบหน้า">${S.map((s, i) => `<li class="${s.st === 'ok' ? 'done' : i === cur ? 'now' : ''}">${i + 1}<span class="lb"> ${s.label}</span></li>`).join('')}</ol>
+    <div class="cols">
+      <section class="sec wide" aria-labelledby="su-h-steps"><div class="sec-h line"><h2 id="su-h-steps">ขั้นตอน</h2></div>
+        <div>${S.map((s, i) => `<button class="su-step" type="button" ${s.k === 'weeks' ? 'data-cfgo="weeks"' : `data-sv="${s.k}"`}>
+          <span class="n ${s.st === 'ok' ? 'ok' : i === cur ? 'now' : ''}">${s.st === 'ok' ? chk : i + 1}</span>
+          <span class="t"><b>${s.label}</b><span>${esc(s.desc)}</span></span><span class="st ${pill[s.st][0]}">${pill[s.st][1]}</span></button>`).join('')}</div></section>
+      <div class="narrow"><section class="sec" aria-labelledby="su-h-chk"><div class="sec-h line"><div class="t"><h2 id="su-h-chk">ตรวจความเชื่อมโยง</h2>
+          <span class="s">${nBad ? `ต้องแก้ ${nBad} เรื่อง` : 'ข้อมูลเชื่อมกันครบ'}</span></div></div>
+        <div class="issues fix">${C.map(c => `<div class="${c.tone}"><span class="dot"></span><span class="t"><b>${esc(c.title)}</b>${c.detail ? `<span>${esc(c.detail)}</span>` : ''}</span>${c.btn ? `<button class="btn sm" type="button" data-sua="${c.btn.i}">${esc(c.btn.label)}</button>` : ''}</div>`).join('')
+          || '<div class="mute"><span class="dot"></span><span class="t"><b>ยังไม่มีข้อมูลให้ตรวจ</b></span></div>'}</div></section></div>
+    </div>`;
+}
+function suHubBind() { $$('[data-cfgo]', adMain()).forEach(b => b.onclick = () => cfGo(b.dataset.cfgo)); }
+
+/* ขั้นที่ 1: วางรายชื่อทุกห้อง · รองรับ 2 แบบ: ทุกบรรทัดมีห้อง (คัดลอกคอลัมน์จาก Excel) หรือบรรทัดชื่อห้องขึ้นก่อนรายชื่อของห้องนั้น */
+function suParse(text) {
+  const rows = [], issues = [], seen = {};
+  let cur = '';
+  const ROOM = /^ม\.\d\/\d{1,2}$/;
+  String(text || '').split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.replace(/ม\s*\.?\s*(\d)\s*\/\s*0*(\d{1,2})(?!\d)/g, (m, a, b) => ` ม.${a}/${b} `).trim();
+    if (!line) return;
+    const toks = line.split(/[\s,;|]+/).filter(Boolean), n = i + 1, show = raw.trim().replace(/\t+/g, ' · ');
+    const rm = toks.filter(t => ROOM.test(t)), ids = toks.filter(t => /^\d{4,6}$/.test(t));
+    const words = toks.filter(t => !ROOM.test(t) && !/^[\d.\-()/]+$/.test(t) && !/^(ห้อง|ชั้น|เลขที่|รหัส)$/.test(t));
+    if (rm.length) cur = rm[0];
+    if (!ids.length) { if (!rm.length && !/รหัส|ชื่อ|เลขที่/.test(line)) issues.push({ n, text: show, why: 'ไม่มีรหัสนักเรียน' }); return; }
+    if (ids.length > 1) return issues.push({ n, text: show, why: 'มีรหัสมากกว่า 1 รหัสในบรรทัดเดียว' });
+    if (!cur) return issues.push({ n, text: show, why: 'ไม่ทราบห้อง' });
+    if (seen[ids[0]]) return issues.push({ n, text: show, why: `รหัสซ้ำกับบรรทัด ${seen[ids[0]]}` });
+    seen[ids[0]] = n;
+    rows.push({ room: cur, id: ids[0], name: words.join(' ').slice(0, 80) });
+  });
+  return { rows, issues, seen };
+}
+function suStudents(D, head) {
+  return head('นักเรียนและห้องเรียน', 'วางรายชื่อทุกห้องในครั้งเดียว บรรทัดละ 1 คน') + `
+    <section class="sec" aria-labelledby="su-h-paste"><div class="sec-pad">
+      <div class="field"><label for="su-text" id="su-h-paste">รายชื่อจากงานทะเบียน</label>
+        <textarea class="su-paste" id="su-text" spellcheck="false" aria-describedby="su-text-n" placeholder="ม.3/1&#9;31201&#9;ด.ช.กิตติพงษ์ รักเรียน&#10;ม.3/1&#9;31202&#9;ด.ญ.จิราพร ใจงาม">${esc(SU.text)}</textarea>
+        <span class="note" id="su-text-n">คัดลอกคอลัมน์ ห้อง · รหัสนักเรียน · ชื่อ-สกุล จาก Excel มาวาง · รายชื่อที่แยกเป็นห้อง ให้มีบรรทัดชื่อห้อง เช่น ม.3/1 ก่อนรายชื่อของห้องนั้น</span></div>
+    </div></section>
+    <div id="su-res" aria-live="polite">${suRes(D)}</div>`;
+}
+function suRes(D) {
+  const P = suParse(SU.text);
+  if (!P.rows.length && !P.issues.length) return '';
+  const R = D.d.roster || {}, where = {};
+  Object.keys(R).forEach(k => R[k].forEach(id => { where[id] = k; }));
+  const by = {}; P.rows.forEach(x => { (by[x.room] = by[x.room] || []).push(x.id); });
+  const rooms = suSort(Object.keys(by)), newRooms = rooms.filter(r => !D.lvOf[r]);
+  const fresh = P.rows.filter(x => !where[x.id]).length, moved = P.rows.filter(x => where[x.id] && where[x.id] !== x.room).length;
+  const left = Object.keys(where).filter(id => !P.seen[id]);
+  const covered = Object.keys(R).filter(k => R[k].length).every(k => by[k]);
+  const drop = SU.drop === null ? covered : SU.drop;
+  const rows = rooms.map(r => {
+    const old = new Set(R[r] || []), now = new Set(by[r]);
+    const add = by[r].filter(id => !old.has(id)).length, out = [...old].filter(id => !now.has(id)).length;
+    const ch = !D.lvOf[r] ? ['info', 'ห้องใหม่'] : add || out ? ['wait', [add ? `เพิ่ม ${add}` : '', out ? `ออก ${out}` : ''].filter(Boolean).join(' · ')] : ['mute', 'ไม่เปลี่ยน'];
+    return `<tr><td class="b">${esc(r)}</td><td>${esc(D.lvOf[r] || r.split('/')[0])}</td><td class="r">${by[r].length}</td><td><span class="st ${ch[0]}">${ch[1]}</span></td></tr>`;
+  }).join('');
+  const radio = (v, t, s) => `<button type="button" class="src" role="radio" aria-checked="${drop === v}" data-sudrop="${v ? 1 : 0}" style="flex:1 1 260px;width:auto"><span class="rd"></span><span class="t"><b>${t}</b><span>${s}</span></span></button>`;
+  return `<section class="sec" aria-labelledby="su-h-res"><div class="sec-h line"><div class="t"><h2 id="su-h-res">ผลการอ่าน</h2>
+        <span class="s">${nf(P.rows.length)} คน · ${rooms.length} ห้อง${P.issues.length ? ` · ข้าม ${P.issues.length} บรรทัด` : ''}</span></div></div>
+      <div class="kpis"><div><span>ห้องเรียน</span><b>${rooms.length}</b><span>ห้องใหม่ ${newRooms.length} ห้อง</span></div>
+        <div><span>นักเรียน</span><b>${nf(P.rows.length)}</b><span>ใหม่ ${nf(fresh)} · ย้ายห้อง ${nf(moved)}</span></div>
+        <div><span>บรรทัดที่ข้าม</span><b class="${P.issues.length ? 'wait' : ''}">${P.issues.length}</b><span>${P.issues.length ? 'แก้ในช่องด้านบน' : 'ไม่มี'}</span></div></div>
+      ${P.issues.length ? `<div class="issues">${P.issues.slice(0, 30).map(x => `<div class="wait"><span class="dot"></span><span class="t"><b>บรรทัด ${x.n} · ${esc(x.why)}</b><span>${esc(x.text.slice(0, 120))}</span></span></div>`).join('')}
+        ${P.issues.length > 30 ? `<div class="mute"><span class="dot"></span><span class="t"><span>และอีก ${P.issues.length - 30} บรรทัด</span></span></div>` : ''}</div>` : ''}
+      ${rows ? `<div class="tw"><table class="tb"><thead><tr><th>ห้อง</th><th>ระดับชั้น</th><th class="r">นักเรียน</th><th>เปลี่ยนแปลง</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+      ${left.length && P.rows.length ? `<div class="sec-pad" style="border-top:1px solid var(--line-2)"><b style="font-size:15px">นักเรียนเดิมที่ไม่อยู่ในรายชื่อนี้ ${nf(left.length)} คน</b>
+        <div role="radiogroup" aria-label="นักเรียนเดิมที่ไม่อยู่ในรายชื่อนี้" style="display:flex;flex-wrap:wrap;gap:10px">${radio(true, 'นำออกจากรายชื่อ', 'คำตอบเดิมยังเก็บในชีต')}${radio(false, 'เก็บไว้ในห้องเดิม', 'ใช้เมื่อรายชื่อที่วางยังไม่ครบทุกห้อง')}</div></div>` : ''}
+      <div class="su-foot"><span>${P.rows.length ? `บันทึก ${nf(P.rows.length)} คน${P.issues.length ? ` · ข้าม ${P.issues.length} บรรทัด` : ''}` : 'ยังไม่มีรายชื่อที่อ่านได้'}</span>
+        <button class="btn pri" type="button" id="su-imp" ${P.rows.length ? '' : 'disabled'}>บันทึกรายชื่อ</button></div></section>`;
+}
+function suStudentsBind(D) {
+  const ta = $('#su-text');
+  let tm = 0;
+  const bindRes = () => {
+    $$('[data-sudrop]', adMain()).forEach(b => b.onclick = () => { SU.drop = b.dataset.sudrop === '1'; $('#su-res').innerHTML = suRes(D); bindRes(); });
+    const imp = $('#su-imp');
+    if (imp) imp.onclick = () => {
+      const P = suParse(SU.text), R = D.d.roster || {};
+      const covered = Object.keys(R).filter(k => R[k].length).every(k => P.rows.some(x => x.room === k));
+      const drop = SU.drop === null ? covered : SU.drop;
+      suSave(imp, () => api('adminRosterImport', P.rows, drop), () => { SU.text = ''; SU.drop = null; SU.view = 'hub'; });
+    };
+  };
+  ta.oninput = () => { SU.text = ta.value; A.dirty = !!ta.value.trim(); clearTimeout(tm); tm = setTimeout(() => { $('#su-res').innerHTML = suRes(D); bindRes(); }, 250); };
+  bindRes();
+}
+
+/* ขั้นที่ 2: ครู · ปุ่มเดียวตามสิ่งที่ขาด แล้วได้ข้อความส่งครูทันที */
+function suTeachers(D, head) {
+  const T = D.d.teachers.slice(), need = t => t.active && !(t.idMask && t.hasPw);
+  T.sort((a, b) => (need(b) - need(a)) || (b.active - a.active) || a.tid.localeCompare(b.tid, 'th', { numeric: true }));
+  const act = T.filter(t => t.active), ready = act.filter(t => !need(t)).length;
+  const row = t => {
+    const st = !t.active ? ['mute', 'ปิดใช้งาน'] : !t.idMask ? ['wait', 'ยังไม่ตั้ง ID'] : !t.hasPw ? ['wait', 'ยังไม่มีรหัสผ่าน'] : ['ok', 'เข้าระบบได้'];
+    const btn = t.active && !t.idMask ? `<button class="btn sm pri" type="button" data-sute="${esc(t.tid)}">ตั้ง ID และรหัสผ่าน</button>`
+      : t.active && !t.hasPw ? `<button class="btn sm pri" type="button" data-supw="${esc(t.tid)}">สร้างรหัสผ่าน</button>`
+      : `<button class="btn sm" type="button" data-sute="${esc(t.tid)}">แก้ไข</button>`;
+    return `<tr><td><span class="b" style="white-space:normal">${esc(t.name)}</span><div class="m" style="font-size:13px">${esc(t.tid)}${last4(t.idMask) ? ' · ID ลงท้าย ' + last4(t.idMask) : ''}</div></td>
+      <td>${esc(t.group || '—')}</td><td>${esc(t.role)}</td><td><span class="st ${st[0]}">${st[1]}</span></td><td class="r">${btn}</td></tr>`;
+  };
+  return head('ครูและรหัสเข้าระบบ', 'ส่ง ID และรหัสผ่านให้ครูทาง LINE ส่วนตัว', '<button class="btn pri" type="button" id="su-tadd">เพิ่มครู</button>') + `
+    <section class="sec" aria-labelledby="su-h-t"><div class="sec-h line"><div class="t"><h2 id="su-h-t">ครู ${act.length} คน</h2>
+      <span class="s">เข้าระบบได้ ${ready} คน${act.length - ready ? ` · ต้องตั้งค่า ${act.length - ready} คน` : ''}${T.length - act.length ? ` · ปิดใช้งาน ${T.length - act.length} คน` : ''}</span></div></div>
+      ${T.length ? `<div class="tw"><table class="tb"><thead><tr><th>ครู</th><th>กลุ่มสาระ</th><th>บทบาท</th><th>เข้าระบบ</th><th class="r"><span class="sr">จัดการ</span></th></tr></thead><tbody>${T.map(row).join('')}</tbody></table></div>`
+        : '<div class="sec-pad"><span class="note">ยังไม่มีครู กด เพิ่มครู</span></div>'}
+      <div class="su-foot"><span></span><button class="btn" type="button" data-sv="assign">ไปขั้นที่ 3 ครูผู้สอน</button></div></section>`;
+}
+function suTeachersBind(D) {
+  $('#su-tadd').onclick = () => tcEdit(null);
+  $$('[data-sute]', adMain()).forEach(b => b.onclick = () => tcEdit(b.dataset.sute));
+  $$('[data-supw]', adMain()).forEach(b => b.onclick = () => {
+    const t = D.tch[b.dataset.supw], pw = genPw();
+    suSave(b, () => api('adminTeacherSave', { tid: t.tid, isNew: false, name: t.name, group: t.group, role: t.role, active: t.active, id: '', pw }),
+      () => tcMsg(t.name, pw, last4(t.idMask)));
+  });
+}
+
+/* ขั้นที่ 3: ครูผู้สอน · เลือกครู › วิชาจากคลัง (ได้ระดับชั้นมาด้วย) › แตะห้อง · ตารางห้อง × วิชาบอกช่องที่ยังขาด */
+function suAssign(D, head) {
+  const d = D.d, cnt = {};
+  d.timetable.forEach(x => { cnt[x.tid] = (cnt[x.tid] || 0) + 1; });
+  const q = SU.tq.trim().toLowerCase();
+  const T = d.teachers.filter(t => t.active && (!q || (t.tid + ' ' + t.name + ' ' + t.group).toLowerCase().includes(q)));
+  const me = D.tch[SU.tid];
+  const [lv, sub] = SU.subj ? [SU.subj.slice(0, SU.subj.indexOf('|')), SU.subj.slice(SU.subj.indexOf('|') + 1)] : ['', ''];
+  const rooms = d.rooms.filter(r => r.level === lv).map(r => r.room);
+  if (me && sub && SU.sel === null) SU.sel = d.timetable.filter(x => x.tid === SU.tid && x.subject === sub && D.lvOf[x.room] === lv).map(x => x.room);
+  const sel = new Set(SU.sel || []);
+  const others = r => [...new Set(d.timetable.filter(x => x.room === r && x.subject === sub && x.tid !== SU.tid).map(x => x.tid))];
+  const levels = D.levels, mlv = levels.includes(SU.lv) ? SU.lv : (lv && levels.includes(lv) ? lv : levels[0] || '');
+  const M = mlv ? suMatrix(D, mlv) : null, inB = s => D.inBank.has(mlv + '|' + s);
+  const byLv = {}; D.bs.forEach(b => { (byLv[b.level] = byLv[b.level] || []).push(b); });
+  const right = !me ? '<span class="note">เลือกครูจากรายชื่อ</span>' : `
+      <div class="field"><label for="su-subj">2 วิชา</label>
+        <select class="box" id="su-subj"><option value="">เลือกวิชา</option>${Object.keys(byLv).sort((a, b) => a.localeCompare(b, 'th', { numeric: true })).map(l => `<optgroup label="${esc(l)}">${byLv[l].map(b => `<option value="${esc(b.level + '|' + b.subject)}" ${SU.subj === b.level + '|' + b.subject ? 'selected' : ''}>${esc(b.subject)} · ${esc(b.exams.join(', '))} · ${nf(b.n)} ข้อ</option>`).join('')}</optgroup>`).join('')}</select>
+        ${D.bs.length ? '' : '<span class="note">คลังข้อสอบยังไม่มีวิชา</span>'}</div>
+      ${!sub ? '' : !rooms.length ? `<span class="note">ยังไม่มีห้อง ${esc(lv)} ในห้องเรียน</span>` : `
+      <div class="field"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span id="su-r-l" style="font-size:13px;color:var(--muted)">3 ห้อง ${esc(lv)} ที่ ${esc(me.name)} สอน${esc(sub)}</span>
+          <button class="link" type="button" id="su-rall" style="min-height:40px">${rooms.every(r => sel.has(r)) ? 'ล้างทั้งหมด' : 'เลือกทั้งหมด'}</button></div>
+        <div class="su-rooms" role="group" aria-labelledby="su-r-l">${rooms.map(r => { const o = others(r); return `<button class="su-room" type="button" aria-pressed="${sel.has(r)}" data-suroom="${esc(r)}"><b>${esc(r)}</b><small>${o.length ? esc(o.join(', ')) + ' สอนอยู่' : sel.has(r) ? 'เลือกแล้ว' : 'ยังไม่มีครู'}</small></button>`; }).join('')}</div></div>
+      <div class="su-foot" style="padding:14px 0 0"><span>${esc(me.tid)} · ${esc(sub)} · ${sel.size} ห้อง</span><button class="btn pri" type="button" id="su-asave">บันทึก</button></div>`}`;
+  return head('ครูผู้สอน', 'เลือกครู เลือกวิชา แล้วแตะห้องที่สอน') + `
+    <section class="sec" aria-labelledby="su-h-pair" id="su-pair"><h2 id="su-h-pair" class="sr">จับคู่ครู วิชา และห้อง</h2><div class="su-pair">
+      <div class="l"><div class="field"><label for="su-tq">1 ครู</label><input class="box" type="search" id="su-tq" placeholder="ค้นหาชื่อ รหัส หรือกลุ่มสาระ" value="${esc(SU.tq)}"></div>
+        <div class="su-tl" id="su-tl">${T.map(t => `<button class="su-t" type="button" aria-pressed="${t.tid === SU.tid}" data-sut="${esc(t.tid)}"><span class="t"><b>${esc(t.name)}</b><small>${esc(t.tid)}${t.group ? ' · ' + esc(t.group) : ''}</small></span>${cnt[t.tid] ? `<small>${cnt[t.tid]} ห้อง–วิชา</small>` : '<small class="wait">ยังไม่มีห้อง</small>'}</button>`).join('') || '<span class="note">ไม่พบครู</span>'}</div></div>
+      <div class="r">${right}</div></div></section>
+    <section class="sec" aria-labelledby="su-h-mx"><div class="sec-h line"><div class="t"><h2 id="su-h-mx">ภาพรวมรายห้อง</h2>
+        <span class="s">${M ? (M.gaps.length || M.none.length ? [M.none.length ? `ห้องที่ยังไม่มีครู ${M.none.length} ห้อง` : '', M.gaps.length ? `ยังไม่มีครู ${M.gaps.length} ห้อง–วิชา` : ''].filter(Boolean).join(' · ') : 'มีครูครบทุกห้อง') : 'ยังไม่มีห้องเรียน'}</span></div>
+        ${levels.length > 1 ? `<div class="seg" role="radiogroup" aria-label="ระดับชั้น">${levels.map(l => `<button type="button" role="radio" aria-checked="${l === mlv}" data-sulv="${esc(l)}">${esc(l)}</button>`).join('')}</div>` : ''}</div>
+      ${M && M.subs.length ? `<div class="tw"><table class="tb mx"><thead><tr><th>ห้อง</th>${M.subs.map(s => `<th>${esc(s)}${D.bs.length && !inB(s) ? ' <span class="bad">(ไม่มีในคลัง)</span>' : ''}</th>`).join('')}</tr></thead>
+        <tbody>${M.rooms.map(r => `<tr><td class="b">${esc(r)}</td>${M.subs.map(s => { const c = M.cell[r + '|' + s];
+          return `<td>${c ? `<span class="mxc">${esc(c.join(' · '))}</span>` : M.common[s] || M.none.includes(r) ? (inB(s) ? `<button class="mxc miss" type="button" data-sugap="${esc(mlv + '|' + s)}" aria-label="${esc(r + ' ' + s)} ยังไม่มีครู เลือกวิชานี้">ยังไม่มี</button>` : '<span class="mxc miss">ยังไม่มี</span>') : '<span class="mxc none">—</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`
+        : `<div class="sec-pad"><span class="note">${M ? `ยังไม่มีครูผู้สอนใน ${esc(mlv)}` : 'เพิ่มรายชื่อนักเรียนในขั้นที่ 1 ก่อน'}</span></div>`}</section>`;
+}
+function suAssignBind(D) {
+  const tq = $('#su-tq');
+  tq.oninput = () => { SU.tq = tq.value; const p = tq.selectionStart; suRender(); const n = $('#su-tq'); n.focus(); n.setSelectionRange(p, p); };
+  const dirtyCheck = () => !A.dirty || confirm('ยังไม่ได้บันทึกห้องที่เลือก ต้องการทิ้งหรือไม่');
+  $$('[data-sut]', adMain()).forEach(b => b.onclick = () => { if (b.dataset.sut === SU.tid || !dirtyCheck()) return; A.dirty = false; SU.tid = b.dataset.sut; SU.sel = null;
+    if (!SU.subj) { const x = D.d.timetable.find(y => y.tid === SU.tid && D.inBank.has(D.lvOf[y.room] + '|' + y.subject)); if (x) SU.subj = D.lvOf[x.room] + '|' + x.subject; }
+    suRender(); });
+  const sj = $('#su-subj');
+  if (sj) sj.onchange = () => { if (!dirtyCheck()) { sj.value = SU.subj; return; } A.dirty = false; SU.subj = sj.value; SU.sel = null; SU.lv = ''; suRender(); };
+  $$('[data-suroom]', adMain()).forEach(b => b.onclick = () => { const r = b.dataset.suroom, s = new Set(SU.sel || []); s.has(r) ? s.delete(r) : s.add(r); SU.sel = [...s]; A.dirty = true; suRender(); });
+  const all = $('#su-rall');
+  if (all) all.onclick = () => { const lv = SU.subj.slice(0, SU.subj.indexOf('|')), rooms = D.d.rooms.filter(r => r.level === lv).map(r => r.room);
+    SU.sel = rooms.every(r => (SU.sel || []).includes(r)) ? [] : rooms; A.dirty = true; suRender(); };
+  const sv = $('#su-asave');
+  if (sv) sv.onclick = () => {
+    const lv = SU.subj.slice(0, SU.subj.indexOf('|')), sub = SU.subj.slice(SU.subj.indexOf('|') + 1), tid = SU.tid;
+    const list = D.d.timetable.filter(x => !(x.tid === tid && x.subject === sub && D.lvOf[x.room] === lv)).concat((SU.sel || []).map(room => ({ tid, room, subject: sub })));
+    suSave(sv, () => api('adminTimetableSave', list), () => { SU.sel = null; });
+  };
+  $$('[data-sulv]', adMain()).forEach(b => b.onclick = () => { SU.lv = b.dataset.sulv; suRender(); });
+  $$('[data-sugap]', adMain()).forEach(b => b.onclick = () => { if (!dirtyCheck()) return; A.dirty = false; SU.subj = b.dataset.sugap; SU.sel = null; SU.lv = SU.subj.slice(0, SU.subj.indexOf('|')); suRender();
+    $('#su-pair').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (!SU.tid) toast('เลือกครูที่สอนวิชานี้'); });
 }
 
 /* ----- แบบประเมินรายระดับชั้น ----- */
