@@ -446,6 +446,33 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .yn-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .yn-b button { min-height: 46px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 16px; margin: 1px; }
 .yn-b button[aria-checked="true"] { border: 2px solid var(--brand); margin: 0; background: var(--brand-soft); font-weight: 600; }
+/* ข้อเติมสมการ: ช่องสมการ (MathLive) แสดงเป็นสมการขณะพิมพ์ + แป้นแม่แบบแบบ Wolfram|Alpha */
+.mx { display: flex; flex-direction: column; gap: 8px; }
+.mx-lab { font-size: 14px; color: var(--muted); }
+.mx-field math-field, .mx-field .mx-empty { display: block; width: 100%; min-height: 64px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); padding: 10px 14px; font-size: 24px; }
+.mx-field math-field { outline: none; --caret-color: var(--brand); --selection-background-color: var(--brand-soft); --contains-highlight-background-color: transparent; --placeholder-color: var(--faint); --smart-fence-color: var(--faint); }
+.mx-field math-field:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.mx-field math-field.bad { border-color: var(--warn); }
+math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
+.mx-field .mx-txt { height: 56px; font-size: 20px; }
+.mx-st { font-size: 13px; color: var(--muted); min-height: 1.5em; margin-top: -2px; }
+.mx-st.bad { color: var(--warn-ink); font-weight: 600; }
+.mx-pad { max-width: 520px; width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface-2); }
+.mx-tpl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 8px; background: var(--hero); }
+.mx-tpl button { height: 46px; border: 0; border-radius: 9px; background: color-mix(in srgb, var(--hero-ink) 16%, transparent); color: var(--hero-ink); display: flex; align-items: center; justify-content: center; padding: 0; }
+.mx-tpl button:active { background: color-mix(in srgb, var(--hero-ink) 32%, transparent); }
+.mx-tpl svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.mx-tpl svg text { fill: currentColor; stroke: none; font: 700 8px var(--font); }
+.mx-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+.mx-keys button { height: 44px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 18px; display: flex; align-items: center; justify-content: center; padding: 0; font-variant-numeric: tabular-nums; }
+.mx-keys button:active { background: var(--brand-soft); border-color: var(--brand-line); }
+.mx-keys .v { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 21px; }
+.mx-keys .op { color: var(--brand); }
+.mx-keys .nav { color: var(--muted); background: var(--bg); }
+.mx-keys .sm { font-size: 13px; font-weight: 600; }
+@media (hover: hover) { .mx-tpl button:hover { background: color-mix(in srgb, var(--hero-ink) 24%, transparent); } .mx-keys button:hover { background: var(--bg); } }
+.mx-hint { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.dist .r .l.mxl { display: block; -webkit-line-clamp: unset; overflow-x: auto; overflow-y: hidden; }
 .ans .kc { color: var(--good); }
 .qtags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
 .qtags .sj { color: var(--ink-2); font-weight: 600; }
@@ -1037,15 +1064,225 @@ const OPT_L = ['ก', 'ข', 'ค', 'ง', 'จ'];
 // คำตอบเก็บเป็นข้อความ: multi "2,4" · order "3,1,2" · yesno "1,2,1" (1 = ใช่ 2 = ไม่ใช่ ช่องว่าง = ยังไม่ตอบ)
 const aParts = v => (v === null || v === undefined ? '' : String(v)).split(',').filter(Boolean);
 const YN_TXT = { 1: 'ใช่', 2: 'ไม่ใช่' };
+/* ===================== ข้อเติมสมการ (ชนิดคำตอบ expr) =====================
+   นักเรียนตอบผ่านช่องสมการ (MathLive) ซึ่งส่ง LaTeX มา เช่น \frac{x^4}{y^3}
+   ครูพิมพ์เฉลยในชีตเป็นข้อความบรรทัดเดียว เช่น x^4/y^3 · y = 2x + 1 (พิมพ์เป็น LaTeX ก็ได้)
+   ตรวจโดยแทนค่าตัวแปรด้วยตัวเลขชุดเดิม 8 ชุด หากได้ค่าเท่ากับเฉลยทุกชุด = ถูก จึงให้คะแนนคำตอบที่เขียนต่างรูปแต่เท่ากัน
+   สมการ: ผลต่างสองข้างของคำตอบต้องเป็นพหุคูณคงที่ของเฉลย (ย้ายข้างหรือคูณตลอดแล้วยังถูก)
+   โค้ดส่วนนี้มีทั้งใน Code.gs และ Index.html ต้องแก้ให้ตรงกันทั้งสองไฟล์ */
+const EXPR = (function () {
+  const BAD = 'ยังกรอกช่องว่างไม่ครบ';
+  // LaTeX → ข้อความบรรทัดเดียว เช่น \frac{x^4}{y^3} → ((x^(4))/(y^(3)))
+  function fromLatex(L) {
+    const s = String(L); let i = 0;
+    const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+    function cmd() {
+      i++;
+      if (/[a-zA-Z]/.test(s[i] || '')) { let j = i; while (j < s.length && /[a-zA-Z]/.test(s[j])) j++; const c = s.slice(i, j); i = j; return c; }
+      return s[i++] || '';
+    }
+    function group() {
+      ws();
+      if (i >= s.length) throw new Error(BAD);
+      if (s[i] === '{') { i++; const r = seq('}'); i++; return r; }
+      if (s[i] === '\\') return atom();
+      return s[i++];
+    }
+    const need = x => { if (!String(x).trim()) throw new Error(BAD); return x; };
+    function delim() { ws(); return s[i] === '\\' ? cmd() : s[i++]; }
+    function atom() {
+      const ch = s[i];
+      if (ch === '\\') {
+        const c = cmd();
+        switch (c) {
+          case 'frac': case 'dfrac': case 'tfrac': case 'cfrac': { const a = need(group()), b = need(group()); return '((' + a + ')/(' + b + '))'; }
+          case 'sqrt': {
+            ws(); let n = null;
+            if (s[i] === '[') { i++; n = seq(']'); i++; }
+            const a = need(group());
+            if (n === null) return '√(' + a + ')';
+            need(n);
+            return n.trim() === '3' ? '∛(' + a + ')' : '((' + a + ')^(1/(' + n + ')))';
+          }
+          case 'left': case 'mleft': case 'bigl': case 'Bigl': { const d = delim(); return d === '.' ? '' : '('; }
+          case 'right': case 'mright': case 'bigr': case 'Bigr': { const d = delim(); return d === '.' ? '' : ')'; }
+          case 'lparen': case 'lbrack': return '(';
+          case 'rparen': case 'rbrack': return ')';
+          case 'pi': return 'π';
+          case 'times': case 'cdot': case 'ast': return '*';
+          case 'div': return '/';
+          case 'placeholder': { ws(); if (s[i] === '[') { i++; seq(']'); i++; } group(); throw new Error(BAD); }
+          case 'mathrm': case 'mathit': case 'mathbf': case 'operatorname': case 'text': return group();
+          case ',': case ';': case ':': case '!': case ' ': case 'quad': case 'qquad': case 'displaystyle': return '';
+          default: throw new Error('มีสัญลักษณ์ที่ระบบตรวจไม่ได้');
+        }
+      }
+      if (ch === '{') { i++; const r = seq('}'); i++; return '(' + r + ')'; }
+      if (ch === '^') { i++; return '^(' + need(group()) + ')'; }
+      if (ch === '_') throw new Error('ระบบไม่รองรับตัวห้อย');
+      if (ch === '}') throw new Error('วงเล็บไม่ครบ');
+      i++; return ch;
+    }
+    function seq(stop) {
+      let out = '';
+      while (i < s.length && s[i] !== stop) out += atom();
+      if (stop && i >= s.length) throw new Error('วงเล็บไม่ครบ');
+      return out;
+    }
+    return seq(null);
+  }
+  function tokens(src) {
+    const s = String(src)
+      .replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/sqrt/gi, '√').replace(/cbrt/gi, '∛').replace(/pi/gi, 'π').replace(/\s+/g, '');
+    const out = [];
+    for (let i = 0; i < s.length;) {
+      const ch = s[i], m = /^(\d+(\.\d+)?|\.\d+)/.exec(s.slice(i));
+      if (m) { out.push({ k: 'num', v: m[0] }); i += m[0].length; continue; }
+      if (ch === '√' || ch === '∛') { out.push({ k: 'fn', v: ch === '√' ? 'sqrt' : 'cbrt' }); i++; continue; }
+      if (ch === 'π') { out.push({ k: 'pi' }); i++; continue; }
+      if (/[a-zA-Z]/.test(ch)) { out.push({ k: 'var', v: ch }); i++; continue; }
+      if ('+-*/^()='.indexOf(ch) >= 0) { out.push({ k: ch }); i++; continue; }
+      throw new Error('มีสัญลักษณ์ที่ระบบตรวจไม่ได้: ' + ch);
+    }
+    return out;
+  }
+  // ข้อความบรรทัดเดียว → ต้นไม้ · ลำดับ: = แล้ว + − แล้ว × ÷ (รวมคูณแบบเขียนติดกัน เช่น 2x) แล้วยกกำลัง
+  function parse(src) {
+    const t = tokens(src); let i = 0;
+    if (!t.length) throw new Error('ยังไม่ได้ตอบ');
+    const peek = () => t[i], eat = k => (t[i] && t[i].k === k ? t[i++] : null);
+    const starts = x => x && (x.k === 'num' || x.k === 'var' || x.k === 'pi' || x.k === 'fn' || x.k === '(');
+    function expr() {
+      let a = term();
+      for (;;) {
+        if (eat('+')) a = { t: 'add', a, b: term() };
+        else if (eat('-')) a = { t: 'sub', a, b: term() };
+        else return a;
+      }
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        if (eat('*')) a = { t: 'mul', a, b: unary() };
+        else if (eat('/')) a = { t: 'div', a, b: unary() };
+        else if (starts(peek())) a = { t: 'mul', a, b: power(), imp: true };
+        else return a;
+      }
+    }
+    function unary() { if (eat('-')) return { t: 'neg', e: unary() }; if (eat('+')) return unary(); return power(); }
+    function power() { const b = primary(); return eat('^') ? { t: 'pow', b, e: unary() } : b; }
+    function primary() {
+      const x = peek();
+      if (!x) throw new Error('ยังกรอกไม่ครบ');
+      i++;
+      if (x.k === 'num') return { t: 'num', v: x.v };
+      if (x.k === 'var') return { t: 'var', v: x.v };
+      if (x.k === 'pi') return { t: 'pi' };
+      if (x.k === 'fn') return { t: x.v, e: power() };
+      if (x.k === '(') { const e = expr(); if (!eat(')')) throw new Error('วงเล็บไม่ครบ'); return { t: 'par', e }; }
+      throw new Error(x.k === ')' ? 'วงเล็บไม่ครบ' : 'เครื่องหมาย ' + x.k + ' อยู่ผิดตำแหน่ง');
+    }
+    let root = expr();
+    if (eat('=')) root = { t: 'eq', a: root, b: expr() };
+    if (i < t.length) throw new Error(t[i].k === ')' ? 'วงเล็บไม่ครบ' : t[i].k === '=' ? 'มีเครื่องหมาย = เกิน 1 ตัว' : 'เครื่องหมาย ' + t[i].k + ' อยู่ผิดตำแหน่ง');
+    return root;
+  }
+  const clean = v => String(v === null || v === undefined ? '' : v).trim().replace(/^\$+|\$+$/g, '').trim()
+    .replace(/[๐-๙]/g, d => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(d)));
+  const isLatex = s => /[\\{}]/.test(s);
+  // คำตอบหรือเฉลย (LaTeX หรือข้อความบรรทัดเดียว) → ต้นไม้
+  function ast(v) { const s = clean(v); if (!s) throw new Error('ยังไม่ได้ตอบ'); return parse(isLatex(s) ? fromLatex(s) : s); }
+  function ev(n, x) {
+    switch (n.t) {
+      case 'num': return parseFloat(n.v);
+      case 'var': return x[n.v];
+      case 'pi': return Math.PI;
+      case 'par': return ev(n.e, x);
+      case 'neg': return -ev(n.e, x);
+      case 'add': return ev(n.a, x) + ev(n.b, x);
+      case 'sub': return ev(n.a, x) - ev(n.b, x);
+      case 'mul': return ev(n.a, x) * ev(n.b, x);
+      case 'div': return ev(n.a, x) / ev(n.b, x);
+      case 'pow': return Math.pow(ev(n.b, x), ev(n.e, x));
+      case 'sqrt': return Math.sqrt(ev(n.e, x));
+      case 'cbrt': return Math.cbrt(ev(n.e, x));
+      case 'eq': return ev(n.a, x) - ev(n.b, x);
+    }
+    return NaN;
+  }
+  // ค่าตัวแปรคงที่ 8 ชุด (ตัวอักษรละค่า 0.60–3.00) ผลตรวจจึงเหมือนกันทุกครั้งทั้งหน้าเว็บและเซิร์ฟเวอร์ · เป็นบวกเพื่อเลี่ยงรากของจำนวนลบ
+  const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const ENVS = (function () {
+    let x = 20261201;
+    const r = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const out = [];
+    for (let k = 0; k < 8; k++) { const e = {}; for (let j = 0; j < LETTERS.length; j++) e[LETTERS[j]] = Math.round((0.6 + r() * 2.4) * 100) / 100; out.push(e); }
+    return out;
+  })();
+  const close = (p, q) => Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(p), Math.abs(q));
+  function same(k, a) {
+    const isEq = k.t === 'eq';
+    if (isEq !== (a.t === 'eq')) return false;
+    const rows = ENVS.map(e => ({ k: ev(k, e), a: ev(a, e) })).filter(r => isFinite(r.k) && isFinite(r.a));
+    if (rows.length < 4) return false;
+    if (!isEq) return rows.every(r => close(r.k, r.a));
+    const use = rows.filter(r => Math.abs(r.k) > 1e-12);
+    if (use.length < 4) return false;
+    const c = use[0].a / use[0].k;
+    return Math.abs(c) > 1e-12 && use.every(r => close(r.a, c * r.k)) && rows.every(r => Math.abs(r.k) > 1e-12 || Math.abs(r.a) < 1e-9);
+  }
+  // ลายนิ้วมือของค่า ใช้รวมคำตอบผิดที่เขียนต่างรูปแต่เท่ากันเป็นกลุ่มเดียว
+  function fp(a) {
+    let v = ENVS.map(e => ev(a, e));
+    if (a.t === 'eq') { const f = v.find(x => isFinite(x) && Math.abs(x) > 1e-12); v = v.map(x => (f ? x / f : x)); }
+    return (a.t === 'eq' ? 'eq:' : '') + v.map(x => (isFinite(x) ? Number(x.toPrecision(9)) : 'x')).join(',');
+  }
+  // ต้นไม้ → LaTeX สำหรับแสดงเฉลยที่ครูพิมพ์เป็นข้อความ
+  const strip = n => (n.t === 'par' ? strip(n.e) : n);
+  const lead = n => (n.t === 'mul' || n.t === 'add' || n.t === 'sub' || n.t === 'eq' ? lead(n.a) : n.t === 'pow' ? lead(n.b) : n);
+  function tex(n) {
+    switch (n.t) {
+      case 'num': case 'var': return n.v;
+      case 'pi': return '\\pi ';
+      case 'par': { const e = strip(n); return ['num', 'var', 'pi', 'pow', 'div', 'sqrt', 'cbrt'].indexOf(e.t) >= 0 ? tex(e) : '\\left(' + tex(e) + '\\right)'; }
+      case 'neg': return '-' + (n.e.t === 'add' || n.e.t === 'sub' ? '\\left(' + tex(n.e) + '\\right)' : tex(n.e));
+      case 'add': return tex(n.a) + '+' + tex(n.b);
+      case 'sub': return tex(n.a) + '-' + tex(n.b);
+      case 'mul': {
+        const b = strip(n.b), bt = b.t === 'neg' ? '\\left(' + tex(b) + '\\right)' : tex(n.b);
+        return tex(n.a) + (lead(b).t === 'num' || !n.imp ? '\\times ' : '') + bt;
+      }
+      case 'div': return '\\dfrac{' + tex(strip(n.a)) + '}{' + tex(strip(n.b)) + '}';
+      case 'pow': { const b = strip(n.b); return (['num', 'var', 'pi'].indexOf(b.t) >= 0 ? tex(b) : '{\\left(' + tex(b) + '\\right)}') + '^{' + tex(strip(n.e)) + '}'; }
+      case 'sqrt': return '\\sqrt{' + tex(strip(n.e)) + '}';
+      case 'cbrt': return '\\sqrt[3]{' + tex(strip(n.e)) + '}';
+      case 'eq': return tex(n.a) + '=' + tex(n.b);
+    }
+    return '';
+  }
+  // LaTeX สำหรับแสดงคำตอบหรือเฉลย (คำตอบนักเรียนเป็น LaTeX อยู่แล้ว)
+  function display(v) {
+    const s = clean(v);
+    if (!s) return s;
+    if (isLatex(s)) return s.replace(/\\frac(?![a-zA-Z])/g, '\\dfrac');   // เศษส่วนขนาดเต็มบรรทัด อ่านง่ายกว่า
+    try { return tex(parse(s)); } catch (e) { return s; }
+  }
+  // ข้อความแจ้งเมื่อคำตอบยังตรวจไม่ได้ ('' = พร้อมส่ง)
+  function problem(v) { try { ast(v); return ''; } catch (e) { return e.message; } }
+  return { ast, same, fp, display, problem };
+})();
 // ตอบครบพอจะส่งได้หรือยัง
 function ansReady(it, v) {
   if (v === null || v === undefined || v === '') return false;
   if (it.type === 'yesno') { const a = String(v).split(','); return it.opts.every((o, j) => a[j] === '1' || a[j] === '2'); }
   if ((it.type === 'multi' || it.type === 'order') && it.need) return aParts(v).length === it.need;
+  if (it.type === 'expr') return !EXPR.problem(v);
   return true;
 }
 function ansRight(it, v, key) {
   if (!ansReady(it, v)) return false;
+  if (it.type === 'expr') { try { return EXPR.same(EXPR.ast(key), EXPR.ast(v)); } catch (e) { return false; } }
   if (it.type === 'number') return Number(String(v).replace(/,/g, '')) === Number(String(key).replace(/,/g, ''));
   if (it.type === 'multi') return aParts(v).sort().join(',') === String(key);
   return String(v) === String(key);
@@ -1056,6 +1293,7 @@ function ansText(it, v, full) {
   if (v === null || v === undefined || v === '') return 'ไม่ได้ตอบ';
   const opt = k => `${OPT_L[k - 1] || k}${full && it.opts[k - 1] ? ' ' + it.opts[k - 1] : ''}`;
   if (it.type === 'number') return String(v);
+  if (it.type === 'expr') return '\\(' + EXPR.display(v) + '\\)';   // หน้าเว็บแปลงเป็นสมการด้วย KaTeX
   if (it.type === 'choice') return opt(Number(v));
   if (it.type === 'multi') return aParts(v).map(k => opt(Number(k))).join(' และ ');
   if (it.type === 'order') return aParts(v).map(k => opt(Number(k))).join(' → ');
@@ -1066,6 +1304,7 @@ function ansText(it, v, full) {
 function ansBox(it, pick, ord) {
   const order = ord && ord.length ? ord : it.opts.map((o, j) => j), long = it.opts.some(o => o.length > 40) ? ' long' : '';
   if (it.type === 'number') return `<div class="field"><label for="q-num">คำตอบ (ตัวเลข)</label><input id="q-num" class="input id-in" inputmode="decimal" autocomplete="off" maxlength="20" value="${esc(pick ?? '')}" placeholder="พิมพ์ตัวเลข"></div>`;
+  if (it.type === 'expr') return mxBox();
   if (it.type === 'yesno') {
     const a = String(pick ?? '').split(',');
     return `<p class="note ahint">ตอบ ใช่ หรือ ไม่ใช่ ทุกข้อความ</p><div class="yn" role="group" aria-labelledby="q-stem">${it.opts.map((o, j) => `<div class="yn-r"><span class="v">${j + 1}) ${esc(o)}</span>
@@ -1082,6 +1321,94 @@ function ansBox(it, pick, ord) {
         return `<button type="button" class="opt ord" aria-pressed="${at >= 0}" aria-label="${OPT_L[p]} ${esc(it.opts[j])}${at >= 0 ? ' ลำดับที่ ' + (at + 1) : ''}" data-k="${j + 1}"><span class="dot">${at >= 0 ? at + 1 : ''}</span><span class="k">${OPT_L[p]}</span><span class="v">${esc(it.opts[j])}</span></button>`; }).join('')}</div>`;
   }
   return `<div class="opts${long}" role="radiogroup" aria-labelledby="q-stem">${order.map((j, p) => `<button type="button" class="opt" role="radio" aria-checked="${String(pick) === String(j + 1)}" data-k="${j + 1}"><span class="dot"></span><span class="k">${OPT_L[p]}</span><span class="v">${esc(it.opts[j])}</span></button>`).join('')}</div>`;
+}
+// ช่องคำตอบสมการ: MathLive โหลดเฉพาะเมื่อเจอข้อเติมสมการ (ไฟล์ใหญ่ ไม่ให้ข้ออื่นช้าลง) · โหลดไม่ได้ใช้ช่องพิมพ์ข้อความแทน
+const MX_URL = 'https://cdn.jsdelivr.net/npm/mathlive@0.103.0/dist/mathlive.min.js';
+let MX_LOAD = null;
+function mxLib() {
+  if (window.MathfieldElement) return Promise.resolve(true);
+  if (!MX_LOAD) MX_LOAD = new Promise(res => {
+    const s = document.createElement('script');
+    s.src = MX_URL; s.async = true;
+    s.onload = () => res(!!window.MathfieldElement);
+    s.onerror = () => { MX_LOAD = null; s.remove(); res(false); };
+    document.head.appendChild(s);
+  });
+  return MX_LOAD;
+}
+// แม่แบบแบบ Wolfram|Alpha: #@ = ดึงสิ่งที่พิมพ์ไว้ก่อนหน้าเข้าไป (พิมพ์ x แล้วแตะเศษส่วน x เป็นตัวเศษ) · #? = ช่องว่างให้กรอก · #0 = สิ่งที่เลือกไว้
+const MX_RT = '<path d="M2 14h2.5l3 7 4-17h10.5"/><rect x="13" y="8" width="8" height="11" rx="1.2"/>';
+const MX_TPL = [
+  ['frac', 'เศษส่วน', '\\frac{#@}{#?}', '<rect x="7.5" y="2" width="9" height="7" rx="1.2"/><path d="M4 12h16"/><rect x="7.5" y="15" width="9" height="7" rx="1.2"/>'],
+  ['pow', 'ยกกำลัง', '#@^{#?}', '<rect x="2.5" y="9" width="11" height="12" rx="1.2"/><rect x="15.5" y="2.5" width="6" height="6" rx="1"/>'],
+  ['sqrt', 'รากที่สอง', '\\sqrt{#0}', MX_RT],
+  ['cbrt', 'รากที่สาม', '\\sqrt[3]{#0}', MX_RT + '<text x="2.2" y="10">3</text>'],
+  ['nroot', 'รากที่ n', '\\sqrt[#?]{#0}', MX_RT + '<rect x="1.5" y="5" width="5" height="5" rx=".8"/>'],
+  ['paren', 'วงเล็บ', '\\left(#0\\right)', '<path d="M7 3c-3.5 3.5-3.5 14.5 0 18M17 3c3.5 3.5 3.5 14.5 0 18"/><rect x="8.5" y="7" width="7" height="10" rx="1.2"/>']
+];
+// แป้นตัวเลข ตัวแปร เครื่องหมาย: [ข้อความบนปุ่ม, สิ่งที่ใส่ (หรือ !คำสั่ง), คลาส, ชื่อสำหรับโปรแกรมอ่านหน้าจอ]
+const MX_KEYS = [
+  ['7', '7'], ['8', '8'], ['9', '9'], ['x', 'x', 'v'], ['y', 'y', 'v'], ['⌫', '!del', 'nav', 'ลบ'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['×', '\\times', 'op', 'คูณ'], ['÷', '\\div', 'op', 'หาร'], ['◀', '!left', 'nav', 'เลื่อนไปทางซ้าย'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'op', 'บวก'], ['−', '-', 'op', 'ลบ'], ['▶', '!right', 'nav', 'เลื่อนไปทางขวา'],
+  ['0', '0'], ['.', '.', '', 'จุดทศนิยม'], ['z', 'z', 'v'], ['π', '\\pi', 'op', 'พาย'], ['=', '=', 'op', 'เท่ากับ'], ['ล้าง', '!clear', 'nav sm', 'ล้างคำตอบ'],
+  ['a', 'a', 'v'], ['b', 'b', 'v'], ['c', 'c', 'v'], ['k', 'k', 'v'], ['m', 'm', 'v'], ['n', 'n', 'v']
+];
+function mxBox() {
+  return `<div class="mx"><span class="mx-lab" id="mx-l">คำตอบ</span>
+    <div class="mx-field no-tex" id="mx-slot"><span class="mx-empty"></span></div>
+    <span class="mx-st" id="mx-st" aria-live="polite"></span>
+    <div class="mx-pad" id="mx-pad">
+      <div class="mx-tpl" role="group" aria-label="แม่แบบสมการ">${MX_TPL.map(t => `<button type="button" data-mt="${t[0]}" aria-label="${t[1]}" title="${t[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[3]}</svg></button>`).join('')}</div>
+      <div class="mx-keys" role="group" aria-label="ตัวเลขและตัวแปร">${MX_KEYS.map((k, j) => `<button type="button" data-mk="${j}"${k[2] ? ` class="${k[2]}"` : ''}${k[3] ? ` aria-label="${k[3]}"` : ''}>${esc(k[0])}</button>`).join('')}</div>
+    </div>
+    <p class="mx-hint" id="mx-hint">แตะแม่แบบเพื่อใส่เศษส่วน ยกกำลัง หรือราก แล้วกรอกในช่องว่าง ใช้ ◀ ▶ เพื่อเลื่อนช่อง</p></div>`;
+}
+// สร้างช่องคำตอบใน root (ที่มี mxBox) · onChange(คำตอบ LaTeX หรือ null)
+async function mxMount(root, pick, onChange) {
+  const slot = $('#mx-slot', root), st = $('#mx-st', root), pad = $('#mx-pad', root);
+  if (!slot) return;
+  st.textContent = 'กำลังโหลดช่องคำตอบ…';
+  const ok = await mxLib();
+  if (!document.contains(slot)) return;   // เปลี่ยนหน้าไปแล้วระหว่างโหลด
+  let read;
+  const show = v => { const p = v ? EXPR.problem(v) : ''; st.textContent = p; st.classList.toggle('bad', !!p); return p; };
+  const changed = () => { const v = read().trim(); const p = show(v); if (mf) mf.classList.toggle('bad', !!p); onChange(v || null); };
+  let mf = null;
+  if (ok) {
+    try { MathfieldElement.soundsDirectory = null; } catch (e) {}
+    mf = new MathfieldElement();
+    mf.setAttribute('aria-labelledby', 'mx-l');
+    mf.mathVirtualKeyboardPolicy = 'manual';
+    mf.smartFence = true;
+    try { mf.menuItems = []; } catch (e) {}
+    slot.replaceChildren(mf);
+    mf.value = pick || '';
+    read = () => mf.value;
+    mf.addEventListener('input', changed);
+    pad.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const t = b.dataset.mt ? MX_TPL.find(x => x[0] === b.dataset.mt) : null, k = b.dataset.mk ? MX_KEYS[+b.dataset.mk] : null;
+      if (t) mf.executeCommand(['insert', t[2], { selectionMode: 'placeholder' }]);
+      else if (k && k[1] === '!del') mf.executeCommand('deleteBackward');
+      else if (k && k[1] === '!left') mf.executeCommand('moveToPreviousChar');
+      else if (k && k[1] === '!right') mf.executeCommand('moveToNextChar');
+      else if (k && k[1] === '!clear') mf.value = '';
+      else if (k) mf.executeCommand(['insert', k[1]]);
+      mf.focus();
+      changed();
+    };
+  } else {
+    // โหลดช่องสมการไม่ได้ (เน็ตช้า/ถูกบล็อก): พิมพ์เป็นข้อความบรรทัดเดียวแทน ระบบตรวจได้เหมือนกัน
+    slot.innerHTML = '<input class="input mx-txt" id="mx-txt" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-labelledby="mx-l" placeholder="เช่น x^4/y^3">';
+    const inp = $('#mx-txt', slot);
+    inp.value = pick && !/[\\{}]/.test(pick) ? pick : '';
+    read = () => inp.value;
+    inp.oninput = changed;
+    pad.hidden = true;
+    $('#mx-hint', root).textContent = 'พิมพ์ ^ แทนยกกำลัง และ / แทนเศษส่วน หากตัวเศษหรือตัวส่วนมีหลายพจน์ ให้ใส่วงเล็บ เช่น (x+1)/(x-1)';
+  }
+  show(read().trim());
 }
 // คำตอบใหม่หลังแตะปุ่ม b
 function ansTap(it, pick, b) {
@@ -1114,13 +1441,14 @@ function ansSync(root, it, pick, ord) {
 // เฉลยแบบรายการสำหรับหน้าครู
 function keyHtml(it) {
   if (it.type === 'number') return `<span class="ans one"><span class="key">คำตอบแบบตัวเลข · เฉลย ${esc(it.ans)}</span></span>`;
+  if (it.type === 'expr') return `<span class="ans one"><span class="key">คำตอบแบบสมการ · เฉลย ${esc(ansText(it, it.ans))}</span></span>`;
   if (it.type === 'yesno') { const a = String(it.ans).split(',');
     return `<span class="ans one">${it.opts.map((x, j) => `<span>${j + 1}) ${esc(x)} · <b class="kc">${YN_TXT[a[j]] || 'ไม่มีเฉลย'}</b></span>`).join('')}</span>`; }
   const wide = it.opts.some(x => x.length > 28) || it.type === 'order' ? ' one' : '';
   return `<span class="ans${wide}">${it.opts.map((x, j) => `<span class="${isKey(it, j) ? 'key' : ''}">${OPT_L[j]} ${esc(x)}${isKey(it, j) ? ' · เฉลย' : ''}</span>`).join('')}</span>`
     + (it.type === 'order' ? `<span class="ans one"><span class="key">เฉลยลำดับ: ${esc(ansText(it, it.ans))}</span></span>` : '');
 }
-const TYPE_TXT = { multi: 'เลือกหลายคำตอบ', yesno: 'ใช่/ไม่ใช่', order: 'เรียงลำดับ', number: 'เติมตัวเลข' };
+const TYPE_TXT = { multi: 'เลือกหลายคำตอบ', yesno: 'ใช่/ไม่ใช่', order: 'เรียงลำดับ', number: 'เติมตัวเลข', expr: 'เติมสมการ' };
 
 const C_TXT ={ C1: 'จำ', C2: 'เข้าใจ', C3: 'ประยุกต์ใช้', C4: 'วิเคราะห์', C5: 'ประเมินค่า', C6: 'สร้างสรรค์' };
 const cTag = (c, cls) => c ? `<span class="ctag${cls ? ' ' + cls : ''}">${esc(c)} ${esc(C_TXT[c] || '')}</span>` : '';
@@ -1435,7 +1763,7 @@ function stuRender() {
         ${body}
       </main>
       <div class="dock">${STU.step === 'confirm'
-        ? `<span class="cap strong" role="alert">ยืนยันคำตอบ ${esc(short(ansText(it, STU.pick, it.type === 'choice'), 40))} ของรหัส ${esc(STU.no)} (ส่งแล้วแก้ไขไม่ได้)</span>
+        ? `<span class="cap strong" role="alert">ยืนยันคำตอบ ${esc(it.type === 'expr' ? ansText(it, STU.pick) : short(ansText(it, STU.pick, it.type === 'choice'), 40))} ของรหัส ${esc(STU.no)} (ส่งแล้วแก้ไขไม่ได้)</span>
            <div class="two"><button class="btn-s" type="button" id="c-no">แก้ไข</button><button class="btn-p" type="button" id="c-yes">ยืนยัน</button></div>`
         : `<span class="cap">ส่งได้ครั้งเดียว</span>
            <button class="btn-p" type="button" id="q-send" ${has ? '' : 'disabled'}>ส่งคำตอบ</button>`}</div>`;
@@ -1448,6 +1776,11 @@ function stuRender() {
     $('#stu-fix').onclick = () => { STU.step = 'id'; STU.err = ''; stuRender(); };
     const numIn = $('#q-num');
     if (numIn) numIn.oninput = () => { STU.pick = numIn.value.trim() || null; stuSave(); $('#q-send') && ($('#q-send').disabled = !STU.pick); };
+    if (it.type === 'expr') mxMount($('main', el), STU.pick, v => {
+      STU.pick = v; stuSave();
+      if (STU.step === 'confirm') { STU.step = 'quiz'; stuRender(); return; }
+      const q = $('#q-send'); if (q) q.disabled = !ansReady(it, STU.pick);
+    });
     if (STU.step === 'confirm') { $('#c-no').onclick = () => { STU.step = 'quiz'; stuRender(); }; $('#c-yes').onclick = () => stuSubmit(); $('#c-yes').focus(); }
     else $('#q-send').onclick = () => { STU.step = 'confirm'; stuRender(); };
     return;
@@ -1767,6 +2100,7 @@ function asQuiz(el) {
     ansSync($('main', el), it, AS.answers[k], AS.optOrder[k]); upd();
   });
   const numIn = $('#q-num'); if (numIn) numIn.oninput = () => { AS.answers[k] = numIn.value.trim() || null; asSave(); upd(); };
+  if (it.type === 'expr') mxMount($('main', el), pick, v => { AS.answers[k] = v; asSave(); upd(); });
   asQDock(el);
   $('#q-all').onclick = () => asGrid();
   $('#q-back').onclick = () => { asSave(); AS.fix = false; AS.step = 'cards'; asRender(); window.scrollTo(0, 0); };
@@ -1799,7 +2133,7 @@ function asDone(el) {
   const I = AS.info, r = AS.result || {}, s = asSubj(AS.cur), items = asItems();
   const keys = AS.chosen || [], left = keys.filter(k => !(k in AS.done)).length;
   const hasScore = r.score !== null && r.score !== undefined, total = r.total || items.length || I.setN;
-  const all = !left && keys.length && !r.dup, got = AS.answers.filter(x => !blank(x)).length;
+  const all = !left && keys.length && !r.dup, got = AS.answers.filter((x, k) => !blank(x) && !asLeft(k)).length;
   const next = keys.find(k => !(k in AS.done)), nx = next && asSubj(next), nxDraft = next && asDraft(next);
   const scoreOf = v => v !== true && v !== undefined && v !== null;
   el.innerHTML = asHero(`รหัส ${esc(AS.no)}${AS.room ? ' · ' + esc(AS.room) : ''}`) + `<main class="pad">
@@ -1863,7 +2197,9 @@ function asConfirm() {
 
 async function asSubmit(payload) {
   const key = asKey();
-  payload = payload || { a: PARAMS.a, studentId: AS.no, room: AS.room, subject: AS.cur, answers: AS.answers, order: AS.order, subId: uid() };
+  // ข้อเติมสมการที่ยังกรอกช่องว่างไม่ครบ ส่งเป็น "ไม่ได้ตอบ"
+  const sendAns = AS.answers.map((a, k) => { const it = asItems()[k]; return it && it.type === 'expr' && !ansReady(it, a) ? null : a; });
+  payload = payload || { a: PARAMS.a, studentId: AS.no, room: AS.room, subject: AS.cur, answers: sendAns, order: AS.order, subId: uid() };
   AS.cur = payload.subject; AS.fix = false;
   store.set('outbox-' + key, payload); store.del('draft-' + asKey(payload.subject));
   AS.step = 'sending'; asRender();
@@ -2463,6 +2799,14 @@ function renderResult(r) {
       stats += `<p class="note">ลำดับที่ถูก: <b>${esc(ansText(it, it.ans))}</b>${res.blank ? ` · ไม่ตอบ ${res.blank} คน` : ''}</p>`;
       if (res.seq && res.seq.n >= 3) stats += `<p class="warnline">${res.seq.n} คนเรียงเป็น ${esc(ansText(it, res.seq.ans))} ควรอธิบายเพิ่มเติม</p>`;
     } else if (it.type === 'number') stats += `<p class="note">คำตอบที่ถูก: <b>${esc(it.ans)}</b>${res.blank ? ` · ไม่ตอบ ${res.blank} คน` : ''}</p>`;
+    else if (it.type === 'expr') {
+      // คำตอบผิดที่พบบ่อย (เซิร์ฟเวอร์รวมคำตอบที่เขียนต่างรูปแต่มีค่าเท่ากันเป็นกลุ่มเดียวแล้ว)
+      stats += `<p class="note">คำตอบที่ถูก: <b>${esc(ansText(it, it.ans))}</b>${res.blank ? ` · ไม่ตอบ ${res.blank} คน` : ''}</p>`;
+      const ws = res.wrongs || [];
+      if (ws.length) stats += `<p class="note" style="margin-top:4px">คำตอบผิดที่พบบ่อย</p><div class="dist" aria-label="คำตอบผิดที่พบบ่อย">${ws.map(w => `<div class="r"><span class="l mxl">${esc(ansText(it, w.a))}</span>
+          <span class="b"><span class="hot" style="width:${pct(w.n, res.n)}%"></span></span><span class="n">${w.n} คน</span></div>`).join('')}</div>`;
+      if (ws[0] && ws[0].n >= 3 && ws[0].pct >= 15) { res.top = ws[0]; stats += `<p class="warnline">${ws[0].n} คนตอบ ${esc(ansText(it, ws[0].a))} ควรอธิบายเพิ่มเติม</p>`; }
+    }
     if (res.pct < 50 && !(res.top && res.top.pct >= 15 && res.top.n >= 3)) stats += '<p class="warnline">ตอบถูกต่ำกว่าร้อยละ 50 ควรอธิบายเพิ่มเติม</p>';
   }
   const repHtml = !rp.editing && r.report ? `
@@ -3693,7 +4037,8 @@ async function screenInit(token) {
           return `<div class="fs-bar${key ? ' key' : ''}"><span class="k">${OPT_L[j]}</span><span class="tx" title="${esc(o)}">${esc(o)}${key ? ' ✓' : ''}</span><span class="tr"><span style="width:${pct(n, res.n)}%"></span></span><span class="n">${n}</span></div>`; }).join('') : '';
         fs.innerHTML = `<div class="fs-top"><h2>${esc(d.subject || '')} · ห้อง ${esc(d.room)} · ปิดรับคำตอบแล้ว</h2></div>
           <div class="fs-res">${it.q ? `<p class="fs-q" style="max-width:none">${esc(it.q)}</p>` : ''}
-            <div><span class="pct">${res.pct}%</span> <span class="sum">ตอบถูก ${res.ok} จาก ${res.n} คน</span></div>${bars}</div>
+            <div><span class="pct">${res.pct}%</span> <span class="sum">ตอบถูก ${res.ok} จาก ${res.n} คน</span></div>${bars}
+            ${it.type === 'expr' ? `<div class="sum">คำตอบที่ถูก ${esc(ansText(it, it.ans))}</div>` : ''}</div>
           <p class="fs-foot">${res.dist ? 'แถบสีเขียวคือคำตอบที่ถูก ตัวเลขคือจำนวนนักเรียนที่เลือก' : ''}</p>`;
       } else fs.innerHTML = `<div></div><div class="fs-closed"><b class="fs-room">${d.room ? 'ห้อง ' + esc(d.room) : ''}</b><span>ปิดรับคำตอบแล้ว</span></div><div></div>`;
       return true;
