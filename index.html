@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบฝึกข้อสอบระดับชาติ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai+Looped:wght@400;500;600&family=Noto+Serif+Thai:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
@@ -567,7 +567,7 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .admin { min-height: 100vh; background: var(--bg); display: flex; align-items: stretch; }
 .admin aside { flex: none; width: 248px; background: var(--surface); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 0; height: 100vh; overflow: auto; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
-.seal { width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex: none; }
+.seal { width: 40px; height: 40px; border-radius: 50%; object-fit: contain; display: block; flex: none; }
 .brand .t { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
 .brand .t b { font-size: 14px; } .brand .t span { font-size: 13px; color: var(--muted); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
@@ -818,7 +818,7 @@ button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
    จอกว้างไม่แสดงกรอบคอลัมน์ว่าง ๆ ระหว่างรอ */
 .app:has(> main.splash:only-child) { max-width: none; background: transparent; box-shadow: none; }
 .splash { flex-grow: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px 10vh; text-align: center; }
-.splash .seal { width: 52px; height: 52px; border-radius: 14px; font-size: 17px; }
+.splash .seal { width: 72px; height: 72px; }
 .splash .loading { padding: 0; }
 /* รอโหลดในหน้าที่มีแถบหัว (เปิดข้อสอบ โหลดคลังข้อสอบ) และหน้าผู้ดูแล: ตัวหมุนอยู่กลางพื้นที่ ไม่ติดขอบบน */
 .app > main:has(> .loading:only-child) { display: flex; align-items: center; justify-content: center; padding-bottom: 10vh; }
@@ -851,32 +851,55 @@ button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
 }
 
 /* QR เต็มจอสำหรับฉายขึ้นจอ: พื้นขาวเสมอเพื่อให้สแกนง่าย */
-.fs { position: fixed; inset: 0; z-index: 30; background: #fff; color: #101828; display: grid; grid-template-rows: auto 1fr auto; gap: 12px; padding: 20px max(20px, env(safe-area-inset-left)); overflow: auto; }
-.fs-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.fs-top h2 { font-size: clamp(1.2rem, 2.6vw, 1.8rem); font-weight: 600; }
-.fs-main { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(16px, 5vw, 64px); }
-.fs-qr canvas, .fs-qr img { display: block; width: min(68vh, 86vw); height: auto; image-rendering: pixelated; }
-.fs-q { flex-basis: 100%; max-width: 60ch; margin: 0 auto; text-align: center; font-family: var(--font-read); font-size: clamp(1.2rem, 2.8vw, 2.1rem); line-height: 1.5; color: #101828; }
-.fs-main:has(.fs-q) .fs-qr canvas, .fs-main:has(.fs-q) .fs-qr img { width: min(52vh, 80vw); }
-.fs-side { display: grid; gap: 6px; justify-items: center; text-align: center; }
-.fs-room { font-size: clamp(2rem, 6vw, 4rem); font-weight: 700; line-height: 1.1; }
-.fs-code { font-size: clamp(2.2rem, 7vw, 4.6rem); font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: #173f8a; }
-.fs-count { font-size: clamp(1.1rem, 2.4vw, 1.6rem); }
-.fs .btn { color: #101828; background: #fff; border-color: #d0d5dd; }
-.fs-foot { text-align: center; color: #475467; font-size: clamp(1rem, 2vw, 1.4rem); }
-.fs-how { font-size: clamp(1.1rem, 2.4vw, 1.75rem); color: #344054; }
-.fs-url { font-size: clamp(1.25rem, 2.8vw, 2.1rem); font-weight: 700; color: #101828; overflow-wrap: break-word; max-width: 24ch; line-height: 1.25; }
-.fs-res { display: grid; gap: clamp(10px, 2vh, 18px); width: min(100%, 980px); margin: 0 auto; align-content: center; }
-.fs-res .pct { font-size: clamp(2.6rem, 8vw, 5.5rem); font-weight: 700; line-height: 1; color: #173f8a; font-variant-numeric: tabular-nums; }
-.fs-res .sum { font-size: clamp(1.1rem, 2.4vw, 1.7rem); color: #344054; }
-.fs-bar { display: grid; grid-template-columns: 1.6em minmax(0, 12em) minmax(0, 1fr) 2.6em; align-items: center; gap: 14px; font-size: clamp(1.1rem, 2.6vw, 1.9rem); }
-.fs-bar .k { font-weight: 700; text-align: center; }
-.fs-bar .tr { position: relative; height: 1.4em; border-radius: 8px; background: #f2f4f7; overflow: hidden; }
-.fs-bar .tr span { position: absolute; inset: 0 auto 0 0; background: #98a2b3; border-radius: 8px; }
-.fs-bar.key .tr span { background: #067647; } .fs-bar.key .k, .fs-bar.key .tx { color: #067647; font-weight: 700; }
-.fs-bar .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #101828; }
-.fs-bar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-.fs-closed { display: grid; place-items: center; text-align: center; gap: 10px; font-size: 1.3rem; }
+.fs { --paper-ink: #111; --navy: #1d3f8f; --serif: "Noto Serif Thai", "Leelawadee UI", serif; --ui: Sarabun, "Leelawadee UI", Tahoma, sans-serif;
+  position: fixed; inset: 0; z-index: 30; background: #e8edf3; color: var(--paper-ink); font-family: var(--ui); overflow: auto;
+  display: block; padding: clamp(8px, 2.2vh, 28px) clamp(8px, 3vw, 56px); }
+.fs-paper { position: relative; width: min(100%, 1400px); min-height: 100%; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #cfd6df, 0 1px 3px rgba(17,17,17,.12);
+  padding: clamp(14px, 4vh, 40px) clamp(14px, 4.4vw, 70px); display: flex; flex-direction: column; gap: clamp(10px, 2.6vh, 26px); }
+.fs-paper::before { content: ""; position: absolute; left: -14px; top: 22px; width: 56px; height: 7px; border-radius: 1px; background: #9aa3ad; transform: rotate(-38deg); pointer-events: none; }
+@media (min-width: 768px) { :is(#view-student, #view-assess).app::before { content: ""; position: absolute; left: -20px; top: 8px; width: 56px; height: 7px; border-radius: 1px; background: #9aa3ad; transform: rotate(-38deg); pointer-events: none; z-index: 6; } }
+@media (max-width: 767px) { .fs-paper::before { display: none; } }
+.fs-x { position: fixed; top: 10px; right: 12px; z-index: 31; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--paper-ink); border-radius: 2px; background: #fff; color: var(--paper-ink); font: 600 15px var(--ui); }
+.fs-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, 2vw, 24px); border: 2px solid var(--paper-ink); padding: clamp(8px, 1.6vh, 16px) clamp(12px, 1.6vw, 22px); }
+.fs-head .crest { width: clamp(48px, 10.6vh, 96px); height: auto; }
+.fs-head .t { display: flex; flex-direction: column; min-width: 0; }
+.fs-head .t b { font: 700 clamp(1.3rem, 3.8vh, 2.2rem)/1.3 var(--serif); }
+.fs-head .t span { font: 400 clamp(1rem, 2.4vh, 1.4rem)/1.4 var(--serif); }
+.fs-head .r { border-left: 2px solid var(--paper-ink); padding-left: clamp(12px, 1.4vw, 20px); display: flex; flex-direction: column; font: 400 clamp(1rem, 2.4vh, 1.4rem)/1.6 var(--serif); }
+.fs-head .r b { font-size: 1.35em; font-weight: 700; }
+.fs-ins { font: 400 clamp(1rem, 2.6vh, 1.5rem)/1.55 var(--serif); }
+.fs-ins > b { text-decoration: underline; text-underline-offset: .2em; }
+.fs-url { font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+.fs-q { font: 500 clamp(1.1rem, 3.2vh, 2rem)/1.55 var(--serif); max-width: 62ch; }
+.fs-main { flex-grow: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; align-content: center; gap: clamp(20px, 4.2vw, 64px); }
+.fs-qrw { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 400 clamp(1rem, 2.4vh, 1.4rem) var(--serif); }
+.fs-qr { border: 2px solid var(--paper-ink); padding: clamp(8px, 2vh, 18px); background: #fff; }
+.fs-qr canvas, .fs-qr img { display: block; width: min(46vh, 38vw); height: auto; image-rendering: pixelated; }
+.fs-paper:has(.fs-q) .fs-qr canvas, .fs-paper:has(.fs-q) .fs-qr img { width: min(36vh, 32vw); }
+.fs-side { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(8px, 2vh, 18px); min-width: 0; padding-top: clamp(4px, 1vh, 10px); }
+.fs-side .fs-foot { align-self: stretch; margin-top: clamp(4px, 1.4vh, 14px); }
+.fs-lab { font: 400 clamp(1.1rem, 2.9vh, 1.7rem) var(--serif); }
+.fs-code { display: flex; gap: clamp(6px, .8vw, 12px); }
+.fs-code i { font: 700 clamp(2.6rem, 9.4vh, 5.4rem)/1 var(--serif); font-style: normal; color: var(--navy); width: 1.15em; height: 1.4em; border: 2px solid var(--paper-ink); display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.fs-count { font: 400 clamp(1.2rem, 3.2vh, 1.9rem)/1.4 var(--serif); display: flex; align-items: center; gap: .5em; flex-wrap: wrap; }
+.fs-count b { font: 700 2.3em/1.15 var(--serif); color: var(--navy); border: 2px solid var(--paper-ink); padding: 0 .35em; min-width: 1.6em; text-align: center; font-variant-numeric: tabular-nums; }
+.fs-foot { border-top: 1px dashed var(--paper-ink); padding-top: clamp(8px, 1.6vh, 14px); font: 400 clamp(1rem, 2.6vh, 1.45rem) var(--serif); }
+.fs-res { flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(10px, 2.2vh, 20px); }
+.fs-score { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; font: 400 clamp(1.2rem, 3.4vh, 2rem) var(--serif); }
+.fs-score .bx { font: 700 2.2em/1.15 var(--serif); color: var(--navy); border: 2px solid var(--paper-ink); padding: 0 .35em; font-variant-numeric: tabular-nums; }
+.fs-score .pct { color: #4a515c; }
+.fs-bar { display: grid; grid-template-columns: 1.7em minmax(0, 14em) minmax(0, 1fr) 2.4em; align-items: center; gap: clamp(8px, 1.2vw, 16px); font: 400 clamp(1.05rem, 3vh, 1.8rem)/1.4 var(--serif); }
+.fs-bar .k { width: 1.7em; height: 1.7em; border-radius: 50%; border: 2px solid var(--paper-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.fs-bar .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs-bar .tx em { font-style: normal; font-family: var(--serif); font-size: 1em; font-weight: 700; color: var(--navy); margin-left: .6em; }
+.fs-bar .tr { position: relative; height: 1.25em; border: 1.5px solid var(--paper-ink); background: #fff; }
+.fs-bar .tr span { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, #9aa3ad 0 2px, transparent 2px 7px); }
+.fs-bar.key .k { background: var(--navy); border-color: var(--navy); color: #fff; }
+.fs-bar.key .tx { font-weight: 700; }
+.fs-bar.key .tr span { background: var(--navy); }
+.fs-bar .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fs-closed { flex-grow: 1; display: grid; place-items: center; font: 600 clamp(1.4rem, 4.4vh, 2.6rem) var(--serif); }
+.fs-paper > .loading { margin: auto; }
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 40; max-width: min(440px, calc(100% - 32px)); padding: 12px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1.5; box-shadow: 0 8px 24px rgba(16,24,40,.2); }
 .katex { font-size: 1.08em; }
 .katex-display { margin: .5em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
@@ -915,9 +938,17 @@ button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
 /* จอแคบมาก: ช่องกรอกในตารางที่แก้ได้เรียงคอลัมน์เดียว ตัวอักษรไม่ถูกตัด */
 @media (max-width: 380px) { .tb.cf tr { grid-template-columns: minmax(0, 1fr); } }
 /* QR เต็มจอบนจอแนวตั้ง (แท็บเล็ต/มือถือ): ย่อ QR ให้เห็นรหัสห้องและยอดตอบโดยไม่ต้องเลื่อน */
-@media (orientation: portrait) {
-  .fs-qr canvas, .fs-qr img { width: min(46vh, 86vw); }
-  .fs-main:has(.fs-q) .fs-qr canvas, .fs-main:has(.fs-q) .fs-qr img { width: min(38vh, 80vw); }
+@media (orientation: portrait), (max-width: 760px) {
+  .fs-main { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .fs-side { align-items: center; }
+  .fs-qr canvas, .fs-qr img { width: min(36vh, 72vw); }
+  .fs-paper:has(.fs-q) .fs-qr canvas, .fs-paper:has(.fs-q) .fs-qr img { width: min(28vh, 60vw); }
+  .fs-code i { font-size: clamp(2rem, 11vw, 4.4rem); }
+  .fs-head { grid-template-columns: auto minmax(0, 1fr); }
+  .fs-head .r { grid-column: 1 / -1; border-left: 0; border-top: 1.5px solid var(--paper-ink); padding: 6px 0 0; flex-direction: row; gap: 16px; flex-wrap: wrap; }
+  .fs-bar { grid-template-columns: 1.7em minmax(0, 1fr) 2.4em; }
+  .fs-bar .tr { grid-column: 2; grid-row: 2; }
+  .fs-bar .n { grid-row: 1 / span 2; grid-column: 3; }
 }
 /* แท็บเล็ตและคอมพิวเตอร์: หน้านักเรียน แบบประเมินรวม และหน้าเข้าสู่ระบบ ใช้ความกว้างจอ
    ไม่เป็นคอลัมน์มือถือมีกรอบลอยกลางจอ · แถบหัวเต็มความกว้างจอ เนื้อหาอยู่ในความกว้างที่อ่านง่าย
@@ -938,6 +969,94 @@ button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
     background: linear-gradient(to bottom, transparent, var(--bg) 18px); }
   #view-student > .dock { background: linear-gradient(to bottom, transparent, var(--surface) 18px); }
   :is(#view-student, #view-assess, #view-login) > .dock > * { width: 100%; max-width: 560px; }
+}
+/* ===== แผ่นข้อสอบ: หน้านักเรียน (ข้อประจำคาบ แบบประเมินรวม) =====
+   กระดาษขาวบนโต๊ะเทาฟ้า · เส้นดำมุมเหลี่ยม · หมึกน้ำเงินเฉพาะสิ่งที่เขียนลงไป · ฟ้าเฉพาะตัวเลือกที่เลือกอยู่
+   หน้านักเรียนเป็นสีสว่างเสมอ (เหมือนกระดาษ) แม้เครื่องตั้งโหมดมืด */
+:is(#view-student, #view-assess) {
+  --canvas: #e8edf3; --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f6f9;
+  --line: #c9d0da; --line-2: #dfe4ea; --line-strong: #111111;
+  --ink: #111111; --ink-2: #2b2f36; --muted: #4a515c; --faint: #7b838f; --mute: #5c6470;
+  --brand: #1d3f8f; --brand-ink: #ffffff; --brand-soft: #e7f1fb; --brand-line: #9cc4ea;
+  --hero: #ffffff; --hero-ink: #111111; --hero-sub: #4a515c;
+  --good: #1d3f8f; --good-soft: #e7f1fb; --warn: #9a4a07; --warn-ink: #7d3b06; --warn-soft: #fdf6e9;
+  --bad: #a3261b; --bad-bar: #c4372a; --bad-soft: #fcefed;
+  --serif: "Noto Serif Thai", "Leelawadee UI", serif;
+  --font: Sarabun, "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-read: "Noto Serif Thai", "Leelawadee UI", serif;
+  color-scheme: light; background: var(--surface); color: var(--ink); font-family: var(--font);
+}
+body:has(> :is(#view-student, #view-assess):not([hidden])) { background: #e8edf3; color-scheme: light; }
+:is(#view-student, #view-assess) .crest { width: 40px; height: 40px; flex: none; display: block; }
+/* หัวกระดาษ: ตรา + ชื่อ + โรงเรียน ในกรอบเส้นดำล่าง */
+:is(#view-student, #view-assess) > .bar { gap: 12px; border-bottom: 2px solid var(--ink); }
+:is(#view-student, #view-assess) > .bar .t b { font-family: var(--serif); font-size: 17px; font-weight: 700; }
+:is(#view-student, #view-assess) > .bar .t span { color: var(--muted); }
+:is(#view-student, #view-assess) > .bar .qno { flex: none; min-width: 40px; height: 40px; padding: 0 6px; border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; font: 700 20px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.as-start { flex-direction: row; align-items: flex-start; gap: 12px; border-bottom: 2px solid var(--ink); }
+.as-start .crest { width: 48px; height: 48px; margin-top: 2px; }
+.as-start .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.as-start b { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.4; }
+.as-start span, .as-start span.d { color: var(--muted); }
+/* ทุกกล่องเป็นกรอบเส้นมุมเหลี่ยม ไม่มีการ์ดมนลอย */
+:is(#view-student, #view-assess) :is(.card, .rv, .notice, .sum, .yn-r, figure, .msg) { border-radius: 0; }
+:is(#view-student, #view-assess) .card { border: 1.5px solid var(--ink); }
+:is(#view-student, #view-assess) .pad { background: var(--surface); }
+:is(#view-student, #view-assess) .notice { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+:is(#view-student, #view-assess) .notice.wait { border: 1px dashed var(--warn); background: var(--warn-soft); color: var(--warn-ink); }
+:is(#view-student, #view-assess) .notice.ok { border: 1px dashed var(--good); background: var(--good-soft); }
+:is(#view-student, #view-assess) .rv { border: 0; border-top: 1px dashed var(--ink); padding: 14px 2px 4px; }
+:is(#view-student, #view-assess) figure { background: none; border: 1px solid var(--line); }
+:is(#view-student, #view-assess) figure img { border-radius: 0; }
+/* โจทย์: ตัวพิมพ์มีหัวแบบข้อสอบ */
+.stu h1, .stu h1.sm { font-family: var(--serif); font-weight: 500; }
+:is(#view-student, #view-assess) .stu .meta { font-size: 14px; }
+/* ตัวเลือก: วงกลมตัวอักษรแบบกระดาษคำตอบ เลือกแล้วระบายทึบสีน้ำเงิน */
+:is(#view-student, #view-assess) .opt { border-radius: 0; border: 1px solid var(--line); gap: 14px; transition: background-color .12s; }
+:is(#view-student, #view-assess) .opt:hover { background: var(--surface-2); }
+:is(#view-student, #view-assess) .opt[aria-checked="true"], :is(#view-student, #view-assess) .opt[aria-pressed="true"] { border: 2px solid #3d9be0; background: #d6ebfb; }
+:is(#view-student, #view-assess) .opt:not(.ord) .dot { display: none; }
+:is(#view-student, #view-assess) .opt .k { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; flex: none; font: 600 16px/1 var(--serif); color: var(--ink); transition: background-color .12s, color .12s; }
+:is(#view-student, #view-assess) .opt[role="checkbox"] .k { border-radius: 2px; }
+:is(#view-student, #view-assess) .opt[aria-checked="true"] .k { background: var(--brand); border-color: var(--brand); color: #fff; }
+:is(#view-student, #view-assess) .opt.ord .dot { width: 30px; height: 30px; border-radius: 2px; border: 1.5px dashed var(--faint); font: 700 15px/1 var(--serif); }
+:is(#view-student, #view-assess) .opt.ord[aria-pressed="true"] .dot { border: 0; background: var(--brand); color: #fff; }
+:is(#view-student, #view-assess) .opt .v { font-family: var(--serif); }
+:is(#view-student, #view-assess) .yn-r { border: 1px solid var(--line); }
+:is(#view-student, #view-assess) .yn-b button { border-radius: 0; border: 1px solid var(--ink); }
+:is(#view-student, #view-assess) .yn-b button[aria-checked="true"] { border: 2px solid var(--brand); background: var(--brand); color: #fff; }
+/* ปุ่ม ช่องกรอก แถบ: มุมเหลี่ยม เส้นดำ */
+:is(#view-student, #view-assess) :is(.btn-p, .btn-s, .btn, .input, select.input) { border-radius: 2px; }
+:is(#view-student, #view-assess) .btn-s { border: 1.5px solid var(--ink); }
+:is(#view-student, #view-assess) .input { border: 1.5px solid var(--ink); }
+:is(#view-student, #view-assess) .input.code-in, :is(#view-student, #view-assess) .input.id-in { font-family: var(--serif); font-weight: 700; color: var(--brand); }
+:is(#view-student, #view-assess) .input.code-in::placeholder, :is(#view-student, #view-assess) .input.id-in::placeholder { font-family: var(--font); font-weight: 400; }
+:is(#view-student, #view-assess) .field > label { font-family: var(--serif); }
+:is(#view-student, #view-assess) :is(.track, .bar4, .track2) { border-radius: 0; height: 8px; background: #fff; border: 1px solid var(--ink); }
+:is(#view-student, #view-assess) :is(.track, .bar4) > span { background: var(--brand); border-radius: 0; }
+:is(#view-student, #view-assess) .dock { border-top: 1px solid var(--ink); }
+:is(#view-student, #view-assess) .grid-jump button { border-radius: 0; border: 1.5px solid var(--ink); font-family: var(--serif); }
+:is(#view-student, #view-assess) .grid-key i { border-radius: 0; border-color: var(--ink); }
+:is(#view-student, #view-assess) :is(.pick .bx, .subj .bx) { border-radius: 2px; border-color: var(--ink); }
+:is(#view-student, #view-assess) .pickg > .h, :is(#view-student, #view-assess) .mix .top { border-bottom: 1px solid var(--ink); }
+:is(#view-student, #view-assess) .pickg > .h b, :is(#view-student, #view-assess) .mix .top .h b, :is(#view-student, #view-assess) .subj .t b, :is(#view-student, #view-assess) .sum > b { font-family: var(--serif); font-weight: 700; }
+:is(#view-student, #view-assess) :is(.ctag, .etag) { border-radius: 0; background: transparent; border-color: var(--ink); color: var(--ink); }
+:is(#view-student, #view-assess) .subj .st::before { display: none; }
+:is(#view-student, #view-assess) .subjs .subj + .subj { border-top: 1px dashed var(--ink); }
+:is(#view-student, #view-assess) .subj .sn { flex: none; min-width: 1.6em; font: 700 17px/1 var(--serif); }
+:is(#view-student, #view-assess) :is(.subj .t b small, .pick .t small) { font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--muted); }
+/* ผลการส่ง: กรอบตราประทับเหลี่ยม ไม่ใช่วงสีทึบ */
+:is(#view-student, #view-assess) .done-big .ic { background: none; border: 2px solid currentColor; border-radius: 2px; color: var(--brand); }
+:is(#view-student, #view-assess) .done-big.verdict.learn .ic { background: none; color: var(--brand); }
+:is(#view-student, #view-assess) .done-big.warn .ic { background: none; color: var(--warn); }
+:is(#view-student, #view-assess) .done-big b { font-family: var(--serif); }
+:is(#view-student, #view-assess) .done-big .score, :is(#view-student, #view-assess) .done-big .got b { font-family: var(--serif); color: var(--brand); }
+:is(#view-student, #view-assess) .done-big .receipt { border-top-color: var(--ink); }
+/* แท็บเล็ตและคอม: แผ่นกระดาษกว้าง 720px วางบนโต๊ะ ไม่มีแถบสีเต็มจอ */
+@media (min-width: 768px) {
+  :is(#view-student, #view-assess).app { position: relative; box-shadow: 0 0 0 1px #c3cbd6, 0 1px 3px rgba(17,17,17,.12); margin-top: 24px; margin-bottom: 24px; min-height: calc(100vh - 48px); min-height: calc(100dvh - 48px); }
+  :is(#view-student, #view-assess) > :is(.hero, .as-start, .bar) { box-shadow: none; clip-path: none; border-image: none; }
+  :is(#view-student, #view-assess) > .dock, #view-student > .dock { background: var(--surface); border-top: 1px solid var(--ink); }
 }
 @media print {
   body > *:not(#print-area) { display: none !important; }
@@ -961,7 +1080,7 @@ button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
 <div class="app" id="view-teacher" hidden></div>
 <div class="admin" id="view-admin" hidden>
   <aside aria-label="เมนูผู้ดูแลระบบ">
-    <div class="brand"><span class="seal" aria-hidden="true">ลว</span><div class="t"><b>ฝึกข้อสอบระดับชาติ</b><span id="ad-school">หล่มสักวิทยาคม</span></div></div>
+    <div class="brand"><img class="seal" src="img/crest.png" alt="" aria-hidden="true"><div class="t"><b>ฝึกข้อสอบระดับชาติ</b><span id="ad-school">หล่มสักวิทยาคม</span></div></div>
     <button class="ad-menu" type="button" id="ad-menu" aria-haspopup="dialog"></button>
     <nav class="nav" id="ad-nav"></nav>
     <div class="aside-foot nav" id="ad-foot"></div>
@@ -1001,8 +1120,10 @@ const FAIL_MSG = {
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const splash = t => `<main class="splash"><span class="seal" aria-hidden="true">ลว</span><div class="loading" role="status">${t}</div></main>`;
+const splash = t => `<main class="splash"><img class="seal" src="img/crest.png" alt="" aria-hidden="true"><div class="loading" role="status">${t}</div></main>`;
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const schoolName = () => { const s = (typeof ME !== 'undefined' && ME && ME.school) || 'หล่มสักวิทยาคม'; return /^โรงเรียน/.test(s) ? s : 'โรงเรียน' + s; };
+const CREST = '<img class="crest" src="img/crest.png" alt="" aria-hidden="true">';
 const fmtCode = (c) => String(c || '').replace(/^(\d{3})(\d{3})$/, '$1 $2');
 
 /* สมการในโจทย์และตัวเลือก: พิมพ์ในชีตเป็น LaTeX ครอบด้วย $…$ (ในบรรทัด) หรือ $$…$$ (แยกบรรทัด)
@@ -1396,7 +1517,7 @@ const stuSave = () => { if (STU.step === 'quiz' || STU.step === 'confirm') store
 
 function stuBar(sub) {
   const I = STU.info;
-  return `<header class="bar stick"><div class="t"><b>${I ? esc(I.subject) + ' · ข้อประจำคาบ' : 'ข้อประจำคาบ'}</b><span class="lg">${esc(sub)}</span></div></header>`;
+  return `<header class="bar stick">${CREST}<div class="t"><b>${I ? esc(I.subject) + ' · ข้อประจำคาบ' : 'ข้อประจำคาบ'}</b><span class="lg">${esc(sub)}</span></div></header>`;
 }
 
 function stuRender() {
@@ -1410,7 +1531,7 @@ function stuRender() {
     return;
   }
   if (STU.step === 'code') {
-    el.innerHTML = `<header class="bar"><div class="t"><b>ข้อประจำคาบ</b><span class="lg">${esc(ME.school || 'ระบบฝึกข้อสอบระดับชาติ')}</span></div></header>
+    el.innerHTML = `<header class="bar">${CREST}<div class="t"><b>ข้อประจำคาบ</b><span class="lg">${esc(schoolName())}</span></div></header>
       <main class="stu">
         <div class="field"><label for="stu-code" style="font-size:15px;color:var(--ink-2);font-weight:600">รหัสห้อง 6 หลัก</label>
           <input id="stu-code" class="input code-in" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(STU.code)}" placeholder="กรอกรหัสห้อง" aria-describedby="stu-code-hint">
@@ -1615,8 +1736,8 @@ function asHero(sub) {
   // รายละเอียดที่ชื่อยังไม่ได้บอก (ไม่พูดซ้ำ)
   const meta = [t.includes(I.level) ? '' : I.level, term && !t.includes(term) ? term : ''].filter(Boolean).join(' · ');
   const title = esc(t).replace(/((?:ภาคเรียนที่|ปีการศึกษา) [\d/]+)/g, '<span class="nw">$1</span>');
-  return `<header class="as-start"><b>${title}</b><span>${esc(meta)}</span>
-    ${sub ? `<span class="d">${sub}</span>` : I.closeText ? `<span class="d">ปิดรับ ${esc(I.closeText)}</span>` : ''}</header>`;
+  return `<header class="as-start">${CREST}<div class="t"><b>${title}</b><span>${esc([schoolName(), meta].filter(Boolean).join(' · '))}</span>
+    ${sub ? `<span class="d">${sub}</span>` : I.closeText ? `<span class="d">ปิดรับ ${esc(I.closeText)}</span>` : ''}</div></header>`;
 }
 // เวลาโดยประมาณต่อวิชา (ปัดให้อ่านง่าย) · วันปิดรับ (ไม่มีก็ไม่พูดถึง)
 const timeTxt = m => m <= 30 ? 'ไม่เกิน 30 นาที' : m <= 60 ? 'ไม่เกิน 1 ชั่วโมง' : 'ประมาณ ' + Math.ceil(m / 30) / 2 + ' ชั่วโมง';
@@ -1638,7 +1759,7 @@ function asRender() {
   const el = $('#view-assess'), I = AS.info;
   if (AS.step === 'loading') { el.innerHTML = splash('กำลังโหลดแบบประเมิน…'); return; }
   if (AS.step === 'error') {
-    el.innerHTML = `${I ? asHero() : '<header class="bar"><div class="t"><b>แบบประเมินรวม</b></div></header>'}<main class="pad"><div class="notice wait" role="alert">${esc(AS.err)}</div></main>
+    el.innerHTML = `${I ? asHero() : `<header class="bar">${CREST}<div class="t"><b>แบบประเมินรวม</b></div></header>`}<main class="pad"><div class="notice wait" role="alert">${esc(AS.err)}</div></main>
       <div class="dock"><button class="btn-p" type="button" id="as-retry">ลองอีกครั้ง</button></div>`;
     $('#as-retry').onclick = asInit; return;
   }
@@ -1710,7 +1831,7 @@ function asPick(el) {
       ${groups.map(g => `<div class="card pickg"><div class="h"><b>${esc(g.name)}</b>${g.need ? `<span class="${g.n ? 'ok' : 'wait'}">${g.n ? 'เลือกแล้ว ' + g.n : 'อย่างน้อย 1 วิชา'}</span>` : ''}</div>
         ${g.list.map(s => { const on = AS.pick.indexOf(s.key) >= 0, off = !on && st.full;
           return `<button type="button" class="pick" role="checkbox" aria-checked="${on}" data-k="${esc(s.key)}" ${off ? 'aria-disabled="true"' : ''}><span class="bx" aria-hidden="true">${on ? IC.check : ''}</span>
-            <span class="t"><span class="ex">${esc(s.exam)}</span><span>${esc(s.subject)}</span></span></button>`; }).join('')}</div>`).join('')}
+            <span class="t"><span>${esc(s.subject)}${g.need ? '' : ` <small class="m">${esc(s.exam)}</small>`}</span></span></button>`; }).join('')}</div>`).join('')}
       <button class="link mute" type="button" id="as-notme" style="align-self:center;padding:8px">ไม่ใช่รหัส ${esc(AS.no)}? เปลี่ยนรหัส</button>
     </main>
     <div class="dock"><span class="cap left" style="color:${AS.pickMsg || st.miss ? 'var(--warn-ink)' : 'var(--good)'};font-weight:600">${esc(AS.pickMsg || st.miss) || `เลือกแล้ว ${AS.pick.length} วิชา`}</span>
@@ -1753,12 +1874,12 @@ function asCards(el) {
   el.innerHTML = asHero(`รหัส ${esc(AS.no)} · ${esc(AS.room)} · ทำแล้ว ${nDone} จาก ${keys.length} วิชา`) + `<main class="pad">
       ${nDone ? `<div class="track" aria-hidden="true"><span style="width:${pct(nDone, keys.length)}%"></span></div>` : ''}
       ${I.choose && I.round > 1 ? '<div class="notice">วิชาที่เลือกไว้ตอนต้นเทอม ใช้ต่อทั้งภาคเรียน</div>' : ''}
-      ${keys.map(k => { const s = asSubj(k), d = k in AS.done, sc = AS.done[k], dr = !d && asDraft(k);
+      <div class="card subjs">${keys.map((k, x) => { const s = asSubj(k), d = k in AS.done, sc = AS.done[k], dr = !d && asDraft(k);
         const ans = dr ? dr.answers.filter(x => !blank(x)).length : 0;
-        return `<div class="card subj"><div class="t"><span class="ex">${esc(s.exam)}</span><b>${esc(s.subject)}</b>
+        return `<div class="subj"><span class="sn">${x + 1}.</span><div class="t"><b>${esc(s.subject)} <small>${esc(s.exam)}</small></b>
             <span class="${d ? 'ok' : 'm'}">${d ? 'ส่งแล้ว' + (sc !== true && sc !== undefined && sc !== null ? ` · ตอบถูก ${sc} จาก ${I.setN}` : '') : dr ? (ans ? `ตอบแล้ว ${ans} จาก ${I.setN} ข้อ` : 'ยังไม่ได้ตอบ') : 'ยังไม่เริ่ม'}</span></div>
           ${d ? (store.get('last-' + asKey(k)) ? `<button class="btn-s sm" type="button" data-see="${esc(k)}" aria-label="ดูผล ${esc(s.subject)}">ดูผล</button>` : `<span class="st ok">${IC.check} ส่งแล้ว</span>`)
-            : `<button class="btn-p sm" type="button" data-go="${esc(k)}" aria-label="${dr ? 'ทำต่อ' : 'เริ่มทำ'} ${esc(s.subject)}">${dr ? 'ทำต่อ' : 'เริ่มทำ'}</button>`}</div>`; }).join('')}
+            : `<button class="btn-p sm" type="button" data-go="${esc(k)}" aria-label="${dr ? 'ทำต่อ' : 'เริ่มทำ'} ${esc(s.subject)}">${dr ? 'ทำต่อ' : 'เริ่มทำ'}</button>`}</div>`; }).join('')}</div>
       <p class="note" style="padding:0 4px">${nDone >= keys.length && keys.length ? 'ส่งครบทุกวิชาแล้ว' : `<b>แต่ละวิชาส่งได้ครั้งเดียว</b>${asClose() ? ' · ' + esc(asClose()) : ''} · คำตอบที่ยังไม่ส่งเก็บไว้ในอุปกรณ์นี้เท่านั้น`}</p>
       <button class="link mute" type="button" id="as-notme" style="align-self:center;padding:8px">ไม่ใช่รหัส ${esc(AS.no)}? เปลี่ยนรหัส</button>
     </main>`;
@@ -1789,7 +1910,7 @@ function asQuiz(el) {
   const I = AS.info, items = asItems(), n = items.length, s = asSubj(AS.cur);
   const k = AS.order[AS.i], it = items[k], pick = AS.answers[k];
   const answered = AS.answers.filter((a, x) => !asLeft(x)).length;
-  el.innerHTML = `<header class="bar stick"><div class="t"><b>${esc(s.subject)}</b><span>ข้อ ${AS.i + 1}/${n} · ${esc(s.exam)} · รหัส ${esc(AS.no)}</span></div>
+  el.innerHTML = `<header class="bar stick"><span class="qno" aria-hidden="true">${AS.i + 1}</span><div class="t"><b>${esc(s.subject)}</b><span>ข้อ ${AS.i + 1}/${n} · ${esc(s.exam)} · รหัส ${esc(AS.no)}</span></div>
       <button class="link" type="button" id="q-back" style="margin-left:auto">หน้าวิชา</button></header>
     <main class="stu">
       <div class="prog"><div class="h" style="display:flex;justify-content:space-between;align-items:center">
@@ -2584,20 +2705,27 @@ async function tTick() {
 /* ----- QR เต็มจอ (ฉายขึ้นจอในห้องเรียน) ----- */
 // ที่อยู่เว็บแบบสั้นสำหรับพิมพ์เอง (ไม่มี https:// และพารามิเตอร์) · เปิดแล้วเจอช่องกรอกรหัสห้อง
 const typeUrl = link => { try { const u = new URL(link); return (u.host + u.pathname).replace(/\/$/, ''); } catch (e) { return ''; } };
-const fsHow = link => { const u = typeUrl(link);
-  return `<span class="fs-how">สแกน QR Code หรือเข้าเว็บ</span>${u ? `<span class="fs-url">${esc(u).replace(/\//g, '/<wbr>')}</span><span class="fs-how">แล้วกรอกรหัสห้อง</span>` : ''}`; };
+// หน้าฉายจอเป็นแผ่นข้อสอบ: หัวกระดาษมีตรา วิชา ห้อง · คำชี้แจง · QR ในกรอบ · รหัสห้องในช่องตัวเลข
+const fsHead = (d, title) => `<div class="fs-head">${CREST}<div class="t"><b>${title}</b><span>${esc(schoolName())}</span></div>
+  <div class="r">${d.subject ? `<span>วิชา <b>${esc(d.subject)}</b></span>` : ''}${d.room ? `<span>ห้อง <b>${esc(d.room)}</b></span>` : ''}</div></div>`;
+const fsDigits = c => { const v = String(c || '').replace(/\D/g, '');
+  return `<span class="fs-code" role="img" aria-label="รหัสห้อง ${esc(fmtCode(v))}">${v.split('').map(x => `<i>${x}</i>`).join('')}</span>`; };
+// d: { subject, room, code, link, sent, size, q, deadline }
+function fsLive(d) { const u = typeUrl(d.link);
+  return `<div class="fs-paper">${fsHead(d, 'แบบทดสอบ ข้อประจำคาบ')}
+    <p class="fs-ins"><b>คำชี้แจง</b> สแกน QR Code${u ? ` หรือเข้าเว็บ <span class="fs-url">${esc(u).replace(/\//g, '/<wbr>')}</span> แล้วกรอกรหัสห้อง` : ''} จากนั้นกรอกรหัสนักเรียนและเลือกคำตอบ</p>
+    ${d.q ? `<p class="fs-q">${esc(d.q)}</p>` : ''}
+    <div class="fs-main"><div class="fs-qrw"><div class="fs-qr" id="fs-qr"></div><span>สแกนเพื่อเข้าทำ</span></div>
+      <div class="fs-side"><span class="fs-lab">รหัสห้อง</span>${fsDigits(d.code)}
+        <span class="fs-count">ตอบแล้ว <b id="fs-count">${d.sent || 0}</b> จาก ${d.size || '?'} คน</span>
+        <p class="fs-foot">${d.deadline ? `ปิดรับอัตโนมัติ ${esc(d.deadline)} · ` : ''}ใช้ได้เฉพาะห้อง ${esc(d.room)}</p></div></div></div>`; }
 
 function openFs(r) {
   const fs = $('#fs');
   closeSheet();
   fs.dataset.key = r.key;
-  fs.innerHTML = `
-    <div class="fs-top"><h2>${esc(r.subject)} · ข้อประจำคาบ</h2><button class="btn" type="button" id="fs-x">ปิด (Esc)</button></div>
-    <div class="fs-main">${r.item && r.item.q ? `<p class="fs-q">${esc(r.item.q)}</p>` : ''}<div class="fs-qr" id="fs-qr"></div>
-      <div class="fs-side"><span class="fs-room">ห้อง ${esc(r.room)}</span>
-        ${fsHow(r.link)}<span class="fs-code">${fmtCode(r.code)}</span>
-        <span class="fs-count">ตอบแล้ว <b id="fs-count">${r.sent || 0}</b> จาก ${r.size || '?'} คน</span></div></div>
-    <p class="fs-foot">ใช้ได้เฉพาะห้อง ${esc(r.room)}</p>`;
+  fs.innerHTML = fsLive({ subject: r.subject, room: r.room, code: r.code, link: r.link, sent: r.sent, size: r.size, q: r.item && r.item.q, deadline: r.deadline })
+    + '<button class="fs-x" type="button" id="fs-x">ปิด (Esc)</button>';
   fs.hidden = false;
   drawQr($('#fs-qr'), r.link);
   $('#fs-x').onclick = closeFs; $('#fs-x').focus();
@@ -4209,26 +4337,20 @@ async function screenInit(token) {
       const res = d.result, it = d.item;
       if (res && it && res.n) {
         const bars = res.dist ? it.opts.map((o, j) => { const n = res.dist[j] || 0, key = isKey(it, j);
-          return `<div class="fs-bar${key ? ' key' : ''}"><span class="k">${OPT_L[j]}</span><span class="tx" title="${esc(o)}">${esc(o)}${key ? ' ✓' : ''}</span><span class="tr"><span style="width:${pct(n, res.n)}%"></span></span><span class="n">${n}</span></div>`; }).join('') : '';
-        fs.innerHTML = `<div class="fs-top"><h2>${esc(d.subject || '')} · ห้อง ${esc(d.room)} · ปิดรับคำตอบแล้ว</h2></div>
-          <div class="fs-res">${it.q ? `<p class="fs-q" style="max-width:none">${esc(it.q)}</p>` : ''}
-            <div><span class="pct">${res.pct}%</span> <span class="sum">ตอบถูก ${res.ok} จาก ${res.n} คน</span></div>${bars}</div>
-          <p class="fs-foot">${res.dist ? 'แถบสีเขียวคือคำตอบที่ถูก ตัวเลขคือจำนวนนักเรียนที่เลือก' : ''}</p>`;
-      } else fs.innerHTML = `<div></div><div class="fs-closed"><b class="fs-room">${d.room ? 'ห้อง ' + esc(d.room) : ''}</b><span>ปิดรับคำตอบแล้ว</span></div><div></div>`;
+          return `<div class="fs-bar${key ? ' key' : ''}"><span class="k">${OPT_L[j]}</span><span class="tx" title="${esc(o)}">${esc(o)}${key ? ' <em>คำตอบที่ถูก</em>' : ''}</span><span class="tr"><span style="width:${pct(n, res.n)}%"></span></span><span class="n">${n}</span></div>`; }).join('') : '';
+        fs.innerHTML = `<div class="fs-paper">${fsHead(d, 'ข้อประจำคาบ · เฉลย')}
+          <div class="fs-res">${it.q ? `<p class="fs-q">${esc(it.q)}</p>` : ''}
+            <div class="fs-score">ตอบถูก <span class="bx">${res.ok}</span> จาก ${res.n} คน <span class="pct">(${res.pct}%)</span></div>${bars}</div>
+          <p class="fs-foot">${res.dist ? 'ช่องตัวอักษรที่ระบายทึบคือคำตอบที่ถูก ตัวเลขท้ายแถวคือจำนวนนักเรียนที่เลือก' : 'ปิดรับคำตอบแล้ว'}</p></div>`;
+      } else fs.innerHTML = `<div class="fs-paper">${fsHead(d, 'ข้อประจำคาบ')}<div class="fs-closed">ปิดรับคำตอบแล้ว</div></div>`;
       return true;
     }
     if (!drawn) {
-      fs.innerHTML = `
-        <div class="fs-top"><h2>${esc(d.subject)} · ข้อประจำคาบ</h2><span>ปิดรับอัตโนมัติ ${esc(d.deadline)}</span></div>
-        <div class="fs-main">${d.q ? `<p class="fs-q">${esc(d.q)}</p>` : ''}<div class="fs-qr" id="fs-qr"></div>
-          <div class="fs-side"><span class="fs-room">ห้อง ${esc(d.room)}</span>
-            ${fsHow(d.link)}<span class="fs-code">${fmtCode(d.code)}</span>
-            <span class="fs-count">ตอบแล้ว <b id="fs-count">${d.sent}</b> จาก ${d.size || '?'} คน</span></div></div>
-        <p class="fs-foot">ใช้ได้เฉพาะห้อง ${esc(d.room)}</p>`;
+      fs.innerHTML = fsLive(d);
       drawQr($('#fs-qr'), d.link); drawn = true;
     } else $('#fs-count').textContent = d.sent;
   };
-  fs.innerHTML = '<div></div><div class="loading">กำลังโหลด…</div><div></div>';
+  fs.innerHTML = '<div class="fs-paper"><div class="loading">กำลังโหลด…</div></div>';
   if (await tick()) return;
   const timer = setInterval(async () => { if (await tick()) clearInterval(timer); }, 6000);
 }
