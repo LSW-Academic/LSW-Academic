@@ -603,6 +603,13 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .kpis span:not(.ok):not(.wait):not(.bad):not(.info) { color: var(--muted); }
 .kpis b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35; }
 .kpis.ready b { font-size: 22px; }
+.sc-seg { max-width: 560px; }
+.scbar { display: grid; grid-template-columns: minmax(80px, 1fr) 48px; gap: 10px; align-items: center; }
+.scbar b { text-align: right; }
+.tb td.sc-w { min-width: 200px; }
+.sc-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sc-acts .box { width: auto; }
+.sc-note { font-size: 13px; color: var(--muted); padding: 0 20px 14px; }
 .kpis.ready span.lab { font-size: 14px; }
 .tw { overflow-x: auto; }
 table.tb { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -2631,7 +2638,7 @@ function adNav() {
   $('#ad-school').textContent = ME.school || 'ระบบฝึกข้อสอบระดับชาติ';
   const n = issueOpen(A.ov).length;
   const badge = n ? `<span class="badge" aria-label="ต้องแก้ ${n} เรื่อง">${n}</span>` : '';
-  const groups = [['รายงาน', [['week', 'สัปดาห์นี้'], ['items', 'ข้อสอบที่ใช้'], ['usage', 'รายครู / รายห้อง'], ['assess', 'แบบประเมินรวม']]],
+  const groups = [['รายงาน', [['week', 'สัปดาห์นี้'], ['items', 'ข้อสอบที่ใช้'], ['usage', 'รายครู / รายห้อง'], ['assess', 'แบบประเมินรวม'], ['scores', 'วิเคราะห์คะแนน']]],
     ['ระบบ', [...(ME.canAdmin ? [['setup', 'ตั้งค่าต้นเทอม'], ['config', 'ข้อมูลและการตั้งค่า']] : []), ['system', 'ตรวจระบบและแก้ปัญหา', badge]]]];
   const item = ([p, label, b]) => `<button type="button" data-nav="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span>${label}</span>${b || ''}</button>`;
   $('#ad-nav').innerHTML = groups.map(([g, list]) => `<span class="grp">${g}</span>` + list.map(item).join('')).join('');
@@ -2664,6 +2671,7 @@ function adShow(page, level) {
   if (page === 'items') return itLoad();
   if (page === 'assess') return asmLoad(A.level);
   if (page === 'usage') return dbLoad(DB.level);
+  if (page === 'scores') return scLoad(SC.level, SC.term);
   if (page === 'system') return sysLoad();
   if (page === 'config') return ME.canAdmin ? cfLoad() : adShow('system');
   if (page === 'setup') return ME.canAdmin ? cfLoad() : adShow('system');
@@ -4027,6 +4035,166 @@ function dbRender() {
     copyText(lines.join('\n'), 'คัดลอกตารางแล้ว');
   };
   $$('[data-lvl]', adMain()).forEach(b => b.onclick = () => { if (b.dataset.lvl !== D.level) { DB.subject = 'all'; dbLoad(b.dataset.lvl); } });
+}
+
+/* ----- วิเคราะห์คะแนนแบบประเมินรวม (รายห้อง รายตัวชี้วัด รายบุคคล เทียบก่อน-หลัง) ----- */
+const SC = { d: null, level: '', term: '', subject: 'all', view: 'room', ri: -1, room: '', sort: 'id' };
+const SC_VIEWS = [['room', 'รายห้อง'], ['ind', 'รายตัวชี้วัด'], ['stu', 'รายบุคคล'], ['pp', 'ก่อน-หลัง']];
+
+async function scLoad(level, term) {
+  adMain().innerHTML = '<div class="loading">กำลังโหลดผลแบบประเมิน…</div>';
+  try { SC.d = await api('adminScores', level || null, term || null); } catch (e) { if (!loginErr(e)) adErr(e, () => scLoad(level, term)); return; }
+  const D = SC.d;
+  SC.level = D.level; SC.term = D.term;
+  if (!D.subjects.some(s => s.key === SC.subject)) SC.subject = 'all';
+  if (SC.ri < 0 || !D.rounds[SC.ri]) {
+    const has = D.rounds.map((r, i) => (r.n ? i : -1)).filter(i => i >= 0);
+    SC.ri = has.length ? has[has.length - 1] : D.rounds.length - 1;
+  }
+  if (!D.rooms.some(r => r.room === SC.room)) SC.room = D.rooms.length ? D.rooms[0].room : '';
+  scRender();
+}
+
+const scKeys = () => (SC.subject === 'all' ? SC.d.subjects.map(s => s.key) : [SC.subject]);
+const scSubj = k => { const s = SC.d.subjects.find(x => x.key === k); return s ? s.subject : k; };
+// [จำนวนผู้ส่ง, ผลรวมร้อยละ] หลายช่อง → ร้อยละเฉลี่ย
+const scAvg = cells => { let n = 0, t = 0; cells.forEach(c => { if (c) { n += c[0]; t += c[1]; } }); return n ? Math.round(t / n) : null; };
+const scPct = v => (v === null || v === undefined ? '<span class="m">—</span>' : v + '%');
+const scBar = v => (v === null ? '<span class="m">—</span>' : `<div class="scbar"><div class="track${v < 50 ? ' low' : ''}"><span style="width:${v}%"></span></div><b class="num">${v}%</b></div>`);
+const scDelta = d => (d === null ? '<span class="m">—</span>' : `<b class="num ${d > 0 ? 'ok' : d < 0 ? 'bad' : 'm'}">${d > 0 ? '+' : ''}${d}</b>`);
+const scSent = (st, ri) => scKeys().some(k => st.sc[k] && st.sc[k][ri]);
+// ร้อยละเฉลี่ยของวิชาที่นักเรียนส่งในครั้งนี้
+const scStuAvg = (st, ri) => { const xs = scKeys().map(k => st.sc[k] && st.sc[k][ri]).filter(Boolean); return xs.length ? Math.round(xs.reduce((s, x) => s + x[0] / x[1] * 100, 0) / xs.length) : null; };
+const scEmpty = () => `<div class="notice wait">${esc(SC.d.rounds[SC.ri].name)}ยังไม่มีผู้ส่ง</div>`;
+const scCopyBtn = id => `<button class="btn sm" type="button" data-copytb="${id}">คัดลอกตาราง</button>`;
+
+function scRender() {
+  const D = SC.d;
+  const head = `<div class="pg-head"><div class="t"><h1>วิเคราะห์คะแนน</h1><p>แบบประเมินรวม${D.term ? ' ภาคเรียนที่ ' + esc(D.term) : ''}</p></div>
+    <div class="acts">${D.terms.length > 1 ? `<select class="box" id="sc-term" aria-label="ภาคเรียน" style="width:auto">${D.terms.map(t => `<option value="${esc(t)}" ${t === D.term ? 'selected' : ''}>ภาคเรียนที่ ${esc(t)}</option>`).join('')}</select>` : ''}
+      ${D.subjects.length ? `<select class="box" id="sc-sub" aria-label="วิชา" style="width:auto;min-width:180px"><option value="all">ทุกวิชา</option>${D.subjects.map(s => `<option value="${esc(s.key)}" ${s.key === SC.subject ? 'selected' : ''}>${esc(s.exam + ' ' + s.subject)}</option>`).join('')}</select>` : ''}</div></div>
+    <div class="tabs" role="tablist" aria-label="ระดับชั้น">${D.levels.map(l => `<button type="button" role="tab" data-lvl="${esc(l)}" aria-selected="${l === D.level}">${esc(l)}</button>`).join('')}</div>`;
+  if (!D.rounds.length) { adMain().innerHTML = head + `<div class="notice wait">${esc(D.level)} ยังไม่มีแบบประเมินรวมที่เปิดใช้</div>`; return scBind(); }
+  const views = `<div class="seg sc-seg" role="radiogroup" aria-label="มุมมอง">${SC_VIEWS.map(([v, l]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${SC.view === v}">${l}</button>`).join('')}</div>`;
+  const rounds = SC.view === 'pp' ? '' : `<div class="chips" role="radiogroup" aria-label="ครั้งที่">${D.rounds.map((r, i) => `<button type="button" class="chip" role="radio" data-ri="${i}" aria-checked="${i === SC.ri}">${esc(r.name)} · ${r.n} คน</button>`).join('')}</div>`;
+  const body = SC.view === 'ind' ? scInd() : SC.view === 'stu' ? scStu() : SC.view === 'pp' ? scPP() : scRoom();
+  adMain().innerHTML = head + views + rounds + body;
+  scBind();
+}
+
+function scRoom() {
+  const D = SC.d, r = D.rounds[SC.ri], keys = scKeys();
+  if (!r.n) return scEmpty();
+  const size = D.rooms.reduce((s, x) => s + x.size, 0), sentBy = {};
+  D.students.forEach(st => { if (scSent(st, SC.ri)) sentBy[st.room] = (sentBy[st.room] || 0) + 1; });
+  const sent = Object.keys(sentBy).reduce((s, k) => s + sentBy[k], 0);
+  const cellOf = (room, k) => (r.room[room] || {})[k];
+  const all = scAvg(D.rooms.flatMap(x => keys.map(k => cellOf(x.room, k))));
+  const per = D.rooms.map(x => ({ room: x.room, size: x.size, sent: sentBy[x.room] || 0, avg: scAvg(keys.map(k => cellOf(x.room, k))),
+    by: keys.map(k => { const c = cellOf(x.room, k); return c ? Math.round(c[1] / c[0]) : null; }) }));
+  const has = per.filter(x => x.avg !== null);
+  const hi = has.length > 1 ? has.reduce((a, b) => (b.avg > a.avg ? b : a)) : null, lo = has.length > 1 ? has.reduce((a, b) => (b.avg < a.avg ? b : a)) : null;
+  const cross = keys.length > 1;
+  return `<section class="sec"><div class="kpis">
+      <div><span>ส่งแล้ว</span><b>${sent} จาก ${size || '?'} คน</b><span>${size ? Math.round(sent / size * 100) + '% ของระดับชั้น' : ''}</span></div>
+      <div><span>คะแนนเฉลี่ย ${esc(D.level)}</span><b>${scPct(all)}</b><span>${esc(SC.subject === 'all' ? 'ทุกวิชา' : scSubj(SC.subject))}</span></div>
+      <div><span>ห้องเฉลี่ยสูงสุด</span><b>${hi ? esc(hi.room) : '—'}</b><span>${hi ? hi.avg + '%' : ''}</span></div>
+      <div><span>ห้องเฉลี่ยต่ำสุด</span><b>${lo ? esc(lo.room) : '—'}</b><span>${lo ? lo.avg + '%' : ''}</span></div></div></section>
+    <section class="sec"><div class="sec-h"><div class="t"><h2>คะแนนเฉลี่ยรายห้อง · ${esc(r.name)}</h2><span class="s">ร้อยละของคะแนนเต็ม</span></div>${scCopyBtn('sc-tb')}</div>
+      <div class="tw"><table class="tb${cross ? ' mx' : ''}" id="sc-tb"><thead><tr><th>ห้อง</th><th class="r">ส่งแล้ว</th>${cross ? keys.map(k => `<th class="r">${esc(scSubj(k))}</th>`).join('') + '<th class="r">เฉลี่ย</th>' : '<th>คะแนนเฉลี่ย</th>'}</tr></thead>
+      <tbody>${per.map(x => `<tr><td class="b nw">${esc(x.room)}</td><td class="r num nw">${x.sent} / ${x.size || '?'}</td>${cross
+        ? x.by.map(v => `<td class="r num${v !== null && v < 50 ? ' bad' : ''}">${scPct(v)}</td>`).join('') + `<td class="r num b">${scPct(x.avg)}</td>`
+        : `<td class="sc-w">${scBar(x.avg)}</td>`}</tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function scInd() {
+  const D = SC.d, r = D.rounds[SC.ri];
+  if (!r.n) return scEmpty();
+  return scKeys().map((k, n) => {
+    const m = r.ind[k] || {};
+    const list = Object.keys(m).map(i => ({ i, n: m[i][1], v: Math.round(m[i][0] / m[i][1] * 100) })).sort((a, b) => a.v - b.v);
+    if (!list.length) return '';
+    return `<section class="sec"><div class="sec-h"><div class="t"><h2>${esc(scSubj(k))}</h2><span class="s">ร้อยละตอบถูก เรียงจากน้อยไปมาก · ${esc(r.name)}</span></div>${scCopyBtn('sc-ind' + n)}</div>
+      <div class="tw"><table class="tb" id="sc-ind${n}"><thead><tr><th>ตัวชี้วัด</th><th class="r">จำนวนคำตอบ</th><th>ร้อยละตอบถูก</th></tr></thead>
+      <tbody>${list.map(x => `<tr><td class="read">${esc(x.i)}</td><td class="r num">${x.n}</td><td class="sc-w">${scBar(x.v)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  }).join('') || '<div class="notice wait">ยังไม่มีคำตอบของวิชานี้</div>';
+}
+
+function scStu() {
+  const D = SC.d, r = D.rounds[SC.ri], keys = scKeys(), ri = SC.ri;
+  const room = D.rooms.find(x => x.room === SC.room);
+  const list = D.students.filter(st => st.room === SC.room).map(st => ({ st, avg: scStuAvg(st, ri) }));
+  if (SC.sort === 'low') list.sort((a, b) => (a.avg === null) - (b.avg === null) || a.avg - b.avg);
+  const sent = list.filter(x => x.avg !== null).length;
+  const cell = (st, k) => { const c = st.sc[k] && st.sc[k][ri]; return c ? c[0] + '/' + c[1] : '<span class="m">—</span>'; };
+  return `<section class="sec"><div class="sec-h"><div class="t"><h2>ห้อง ${esc(SC.room)} · ${esc(r.name)}</h2><span class="s">ส่งแล้ว ${sent} จาก ${room ? room.size : '?'} คน · คะแนนที่ได้ / คะแนนเต็ม</span></div>
+      <div class="sc-acts"><select class="box" id="sc-room" aria-label="ห้อง">${D.rooms.map(x => `<option ${x.room === SC.room ? 'selected' : ''}>${esc(x.room)}</option>`).join('')}</select>
+        <select class="box" id="sc-sort" aria-label="เรียงลำดับ"><option value="id">เรียงตามรหัส</option><option value="low" ${SC.sort === 'low' ? 'selected' : ''}>คะแนนน้อยไปมาก</option></select>
+        ${list.length ? scCopyBtn('sc-tb') : ''}</div></div>
+      <div class="tw"><table class="tb" id="sc-tb"><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th>${keys.map(k => `<th class="r">${esc(scSubj(k))}</th>`).join('')}<th class="r">${keys.length > 1 ? 'เฉลี่ย' : 'ร้อยละ'}</th></tr></thead>
+      <tbody>${list.length ? list.map(({ st, avg }) => `<tr><td class="num nw">${esc(st.id)}</td><td class="nw">${st.name ? esc(st.name) : '<span class="m">—</span>'}</td>${keys.map(k => `<td class="r num nw">${cell(st, k)}</td>`).join('')}<td class="r num b${avg !== null && avg < 50 ? ' bad' : ''}">${scPct(avg)}</td></tr>`).join('')
+        : `<tr><td colspan="${keys.length + 3}" class="m">ห้องนี้ยังไม่มีผู้ส่งในภาคเรียนนี้</td></tr>`}</tbody></table></div></section>`;
+}
+
+function scPP() {
+  const D = SC.d, keys = scKeys();
+  const idx = D.rounds.map((r, i) => i).filter(i => D.students.some(st => scSent(st, i)));
+  if (idx.length < 2) return `<div class="notice wait">ต้องมีผลอย่างน้อย 2 ครั้งในภาคเรียนเดียวกันจึงจะเทียบได้${idx.length ? ' ขณะนี้มีผลเฉพาะ' + esc(D.rounds[idx[0]].name) : ''}</div>`;
+  const b = idx[0], l = idx[idx.length - 1], B = D.rounds[b], L = D.rounds[l];
+  const size = D.rooms.reduce((s, x) => s + x.size, 0);
+  const mean = (a, f) => (a.length ? Math.round(a.reduce((s, x) => s + f(x), 0) / a.length) : null);
+  const dl = (a, z) => (a === null || z === null ? null : z - a);
+  // จับคู่รายคน: เทียบเฉพาะวิชาที่คนเดียวกันส่งทั้งสองครั้ง
+  const pairs = [];
+  D.students.forEach(st => {
+    const ks = keys.filter(k => st.sc[k] && st.sc[k][b] && st.sc[k][l]);
+    if (!ks.length) return;
+    const m = i => Math.round(ks.reduce((s, k) => s + st.sc[k][i][0] / st.sc[k][i][1] * 100, 0) / ks.length);
+    pairs.push({ st, pre: m(b), post: m(l) });
+  });
+  const pre = mean(pairs, x => x.pre), post = mean(pairs, x => x.post), up = pairs.filter(x => x.post > x.pre).length;
+  const rows = D.rooms.map(x => {
+    const vals = idx.map(i => scAvg(keys.map(k => (D.rounds[i].room[x.room] || {})[k])));
+    return { room: x.room, size: x.size, n: pairs.filter(p => p.st.room === x.room).length, vals, d: dl(vals[0], vals[vals.length - 1]) };
+  });
+  const inds = [];
+  keys.forEach(k => {
+    const mb = B.ind[k] || {}, ml = L.ind[k] || {};
+    uniqArr(Object.keys(mb).concat(Object.keys(ml))).forEach(i => {
+      const v = c => (c ? Math.round(c[0] / c[1] * 100) : null), x = v(mb[i]), y = v(ml[i]);
+      inds.push({ k, i, x, y, d: dl(x, y) });
+    });
+  });
+  inds.sort((p, q) => (p.x === null) - (q.x === null) || p.x - q.x);
+  const multi = keys.length > 1;
+  return `<section class="sec"><div class="kpis">
+      <div><span>ทำทั้ง${esc(B.name)}และ${esc(L.name)}</span><b>${pairs.length} จาก ${size || '?'} คน</b><span class="${size && pairs.length >= size ? 'ok' : 'wait'}">${size ? Math.round(pairs.length / size * 100) + '% · เป้าหมาย 100%' : ''}</span></div>
+      <div><span>คะแนนเฉลี่ย ${esc(B.name)} → ${esc(L.name)}</span><b>${scPct(pre)} → ${scPct(post)}</b>${pre === null ? '<span></span>' : (d => `<span class="${d > 0 ? 'ok' : d < 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${d} จุด</span>`)(dl(pre, post))}</div>
+      <div><span>คะแนนเพิ่มขึ้น</span><b>${up} จาก ${pairs.length} คน</b><span>${pairs.length ? Math.round(up / pairs.length * 100) + '%' : ''}</span></div></div>
+      <p class="sc-note">เทียบรายคนเฉพาะวิชาที่นักเรียนคนเดียวกันส่งทั้งสองครั้ง</p></section>
+    <section class="sec"><div class="sec-h"><div class="t"><h2>รายห้อง</h2><span class="s">คะแนนเฉลี่ยร้อยละของแต่ละครั้ง</span></div>${scCopyBtn('sc-pr')}</div>
+      <div class="tw"><table class="tb" id="sc-pr"><thead><tr><th>ห้อง</th><th class="r">ทำทั้งสองครั้ง</th>${idx.map(i => `<th class="r">${esc(D.rounds[i].name)}</th>`).join('')}<th class="r">เปลี่ยนแปลง</th></tr></thead>
+      <tbody>${rows.map(x => `<tr><td class="b nw">${esc(x.room)}</td><td class="r num nw">${x.n} / ${x.size || '?'}</td>${x.vals.map(v => `<td class="r num">${scPct(v)}</td>`).join('')}<td class="r">${scDelta(x.d)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="sec"><div class="sec-h"><div class="t"><h2>รายตัวชี้วัด</h2><span class="s">ร้อยละตอบถูก เรียงจากตัวชี้วัดที่อ่อนที่สุดใน${esc(B.name)}</span></div>${inds.length ? scCopyBtn('sc-pi') : ''}</div>
+      <div class="tw"><table class="tb" id="sc-pi"><thead><tr><th>ตัวชี้วัด</th>${multi ? '<th>วิชา</th>' : ''}<th class="r">${esc(B.name)}</th><th class="r">${esc(L.name)}</th><th class="r">เปลี่ยนแปลง</th></tr></thead>
+      <tbody>${inds.length ? inds.map(x => `<tr><td class="read">${esc(x.i)}</td>${multi ? `<td class="nw m">${esc(scSubj(x.k))}</td>` : ''}<td class="r num">${scPct(x.x)}</td><td class="r num">${scPct(x.y)}</td><td class="r">${scDelta(x.d)}</td></tr>`).join('')
+        : `<tr><td colspan="${multi ? 5 : 4}" class="m">ยังไม่มีคำตอบของวิชานี้</td></tr>`}</tbody></table></div></section>`;
+}
+const uniqArr = a => a.filter((x, i) => a.indexOf(x) === i);
+
+function scBind() {
+  const D = SC.d, m = adMain(), on = (id, fn) => { const el = $('#' + id); if (el) el.onchange = e => fn(e.target.value); };
+  $$('[data-lvl]', m).forEach(b => b.onclick = () => { if (b.dataset.lvl !== D.level) { SC.subject = 'all'; SC.ri = -1; SC.room = ''; scLoad(b.dataset.lvl, null); } });
+  on('sc-term', v => { SC.ri = -1; scLoad(D.level, v); });
+  on('sc-sub', v => { SC.subject = v; scRender(); });
+  on('sc-room', v => { SC.room = v; scRender(); });
+  on('sc-sort', v => { SC.sort = v; scRender(); });
+  $$('[data-v]', m).forEach(b => b.onclick = () => { SC.view = b.dataset.v; scRender(); });
+  $$('[data-ri]', m).forEach(b => b.onclick = () => { SC.ri = Number(b.dataset.ri); scRender(); });
+  $$('[data-copytb]', m).forEach(b => b.onclick = () => {
+    const tb = document.getElementById(b.dataset.copytb);
+    copyText([...tb.rows].map(tr => [...tr.cells].map(c => c.textContent.trim()).join('\t')).join('\n'), 'คัดลอกตารางแล้ว');
+  });
 }
 
 /* ===================== หน้าฉาย QR (เปิดบนคอมห้องเรียน ไม่ต้องล็อกอิน) ===================== */
