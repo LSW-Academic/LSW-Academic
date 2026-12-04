@@ -1221,14 +1221,55 @@ body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hid
   #view-teacher[data-pg="pick"] > .filters { border: 1px solid var(--rule); border-radius: var(--r); }
   #view-teacher .result > .report { border-left: 1px solid var(--rule-2); }
 }
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet { border-top: 0; border-radius: 14px 14px 0 0; }
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet :is(.list, .btn-p, .btn-s, .input) { border-radius: 8px; }
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet .list { border-color: var(--line); }
-/* แผ่นล่าง (เมนู ยืนยัน ตารางข้อ) ของหน้าครูและนักเรียน: กระดาษมุมเหลี่ยม */
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet { border-radius: 0; border-top: 2px solid #111; font-family: Sarabun, "Noto Sans Thai", sans-serif; }
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet .sh-head b { font-family: "Noto Serif Thai", serif; font-weight: 700; }
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet :is(.list, .btn-p, .btn-s, .input, .grid-jump button) { border-radius: 2px; }
-body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login):not([hidden])) .sheet .list { border-color: #111; }
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet { border-top: 0; border-radius: 14px 14px 0 0; }
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet :is(.list, .btn-p, .btn-s, .input) { border-radius: 8px; }
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet .list { border-color: var(--line); }
+/* ----- หน้าผู้ดูแล: กระดาษขาวบนโต๊ะเทาฟ้า เส้นนุ่มแบบเดียวกับหน้าครู ----- */
+#view-admin {
+  --canvas: #e8edf3; --bg: #e8edf3; --surface: #ffffff; --surface-2: #f4f6f9;
+  --line: #cfd8e3; --line-2: #e3e8ef; --line-strong: #b9c5d3;
+  --ink: #111111; --ink-2: #2b2f36; --muted: #4a515c; --faint: #7b838f; --mute: #5c6470;
+  --brand: #1d3f8f; --brand-ink: #ffffff; --brand-soft: #e7f1fb; --brand-line: #9cc4ea;
+  --good: #1d3f8f; --good-soft: #e7f1fb; --warn: #9a4a07; --warn-ink: #7d3b06; --warn-soft: #fdf6e9;
+  --bad: #a3261b; --bad-bar: #c4372a; --bad-soft: #fcefed;
+  --serif: "Noto Serif Thai", "Leelawadee UI", serif;
+  --font: Sarabun, "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-read: "Noto Serif Thai", "Leelawadee UI", serif;
+  color-scheme: light; background: var(--bg); color: var(--ink); font-family: var(--font);
+}
+body:has(> #view-admin:not([hidden])) { background: #e8edf3; color-scheme: light; }
+#view-admin aside { border-right: 1px solid var(--line); }
+#view-admin .brand .t b { font-family: var(--serif); font-size: 15px; font-weight: 700; }
+#view-admin .nav a, #view-admin .nav button { border-radius: 6px; }
+#view-admin .nav [aria-current="page"] { background: var(--brand-soft); color: var(--brand); }
+#view-admin .nav .grp { font-family: var(--serif); font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+#view-admin .pg-head h1 { font-family: var(--serif); font-weight: 700; }
+#view-admin .sec { border: 1px solid var(--line); border-radius: 10px; }
+#view-admin .sec-h h2, #view-admin details.more > summary { font-family: var(--serif); font-weight: 700; }
+#view-admin .kpis b, #view-admin .roles > div > b, #view-admin .stepper span, #view-admin .su-step .n { font-family: var(--serif); font-weight: 700; }
+#view-admin .kpis b { color: var(--ink); }
+#view-admin .tb th { background: var(--surface-2); color: var(--ink-2); font-weight: 600; border-color: var(--line); }
+#view-admin .tb td { border-bottom-color: var(--line-2); }
+#view-admin :is(.btn, .btn-p, .btn-s, .box, .cfi, .cf-pick, .addrow select, .su-paste, .stepper, .src, .room-grid label, .su-room, .su-t, .pick-list, .msg, .strip, .ad-menu) { border-radius: 6px; }
+#view-admin .chip::before { content: none !important; }
+#view-admin .seg { border-radius: 6px; } #view-admin .seg button { border-radius: 4px; }
+#view-admin :is(.track, .bar4) { border-radius: 99px; background: var(--line-2); }
+#view-admin .track > span { background: var(--brand); }
+#view-admin .track.low > span { background: var(--bad-bar); }
+#view-admin .su-step .n { border-radius: 6px; }
+#view-admin .su-step .n.ok { background: var(--brand-soft); color: var(--brand); }
+#view-admin .tabs button[aria-selected="true"] { font-family: var(--serif); font-weight: 700; }
+#view-admin .savebar { border-radius: 10px; background: var(--brand); color: #fff; box-shadow: 0 6px 20px rgba(29,63,143,.22); }
+#view-admin .savebar .btn:not(.pri) { background: #fff; color: var(--brand); border-color: #fff; }
+#view-admin .savebar .btn.pri { background: #fff; color: var(--brand); border-color: #fff; }
+#view-admin .loading::before { border-color: var(--line); border-top-color: var(--brand); }
+/* ตัวกรองข้อสอบ: จอ 901–1180px ยังแคบเกินสี่ช่องในแถวเดียว */
+@media (min-width: 901px) and (max-width: 1180px) { #view-admin .fbar:not(.one) { grid-template-columns: 1fr 1fr; } #view-admin .fbar #it-q { grid-column: 1 / -1; } }
+/* แผ่นล่าง (เมนู ยืนยัน ตารางข้อ) ของหน้าครูและนักเรียน: ตัวอักษรชุดเดียวกัน เส้นนุ่ม */
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet { font-family: Sarabun, "Noto Sans Thai", sans-serif; }
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet .sh-head b { font-family: "Noto Serif Thai", serif; font-weight: 700; }
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet :is(.list, .btn-p, .btn-s, .input, .grid-jump button) { border-radius: 8px; }
+body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-admin):not([hidden])) .sheet .list { border-color: #cfd8e3; }
 @media print {
   body > *:not(#print-area) { display: none !important; }
   #print-area { display: grid !important; place-items: center; text-align: center; gap: 18px; padding: 24px; color: #000; font-family: var(--font); }
