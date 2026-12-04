@@ -324,6 +324,31 @@ textarea.memo { font-family: var(--font-read); font-size: 15px; line-height: 1.6
 .sent-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--good-soft); }
 .sent-box .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .sent-box p { font-family: var(--font-read); font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
+/* รูปประกอบรายงาน: ปุ่มใหญ่สองปุ่ม (ถ่ายภาพ · เลือกรูป) แถวรูปย่อสี่ช่อง */
+.ph-field { display: flex; flex-direction: column; gap: 10px; }
+.ph-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.ph-h b { font-size: 14px; } .ph-h span { color: var(--muted); }
+.ph-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ph-acts.one { grid-template-columns: 1fr; }
+.ph-btn { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed var(--brand-line); border-radius: 10px; background: var(--brand-soft); color: var(--brand); font-size: 16px; font-weight: 600; padding: 8px 12px; }
+.ph-btn:hover { border-color: var(--brand); }
+.ph-btn:active { background: color-mix(in srgb, var(--brand-soft) 80%, var(--brand)); }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, calc(50% - 4px)), 1fr)); gap: 8px; }
+.ph { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); padding: 0; display: flex; align-items: center; justify-content: center; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph.up img, .ph.err img { opacity: .45; }
+.ph-load { font-size: 12px; color: var(--muted); padding: 4px; text-align: center; }
+.ph-st { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--ink); background: none; border: 0; }
+button.ph-st { color: var(--bad); background: rgba(255,255,255,.7); font-size: 13px; }
+.ph-st.spin::before { content: ""; width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); border-top-color: var(--brand); animation: spin .8s linear infinite; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ph-open { position: absolute; inset: 0; background: none; border: 0; padding: 0; }
+.ph-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(17,17,17,.62); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; z-index: 1; }
+.ph-x svg { width: 16px; height: 16px; }
+.ph-field.ro .ph-grid { margin-top: 2px; }
+.ph-list { display: flex; flex-direction: column; gap: 12px; }
+.ph-fig { margin: 0; min-height: 120px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface-2); }
+.ph-big { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 8px; background: #000; }
 .err { font-size: 13px; color: var(--bad); }
 .err:empty { display: none; }
 .err.dock-err { font-size: 14px; font-weight: 600; text-align: center; line-height: 1.5; }
@@ -1518,7 +1543,9 @@ const IC = {
   alert: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 4.2L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/></svg>',
   expand: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
-  screen: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>'
+  screen: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>',
+  camera: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  image: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/></svg>'
 };
 
 let PARAMS = {}, ME = {};
@@ -2817,7 +2844,8 @@ function renderResult(r) {
   // ระดับที่ใช้สอน: ตั้งต้นตามระดับในคลังข้อสอบ ครูเปลี่ยนได้ (ไม่ต้องเลือกเองทุกคาบ)
   const rp = T.rep[r.key] || (T.rep[r.key] = {
     c: (r.report && r.report.c) || (it.c && C_TXT[it.c] ? it.c : ''), chips: new Set(r.report && r.report.chips ? r.report.chips.split(' · ') : []),
-    note: (r.report && r.report.note) || '', editing: !r.report
+    note: (r.report && r.report.note) || '', editing: !r.report,
+    photos: (r.report && r.report.photos || []).map(id => ({ id, st: 'ok' }))
   });
   let stats = '';
   if (res.paper) stats = `<div class="big"><b>${res.pct ?? '—'}${res.pct !== null && res.pct !== undefined ? '%' : ''}</b><span>ตอบถูก ${res.ok} จาก ${res.n} คน · แบบกระดาษ</span></div>`;
@@ -2847,11 +2875,12 @@ function renderResult(r) {
   const repHtml = !rp.editing && r.report ? `
     <div class="sent-box"><div class="h"><span class="st ok">ส่งรายงานแล้ว${r.report.at ? ' · ' + esc(r.report.at) : ''}</span><button class="link" type="button" id="rp-edit">แก้ไข</button></div>
       <div class="mini" style="background:none;padding:0;gap:6px"><div class="tags">${cTag(r.report.c, 'on-white')}${r.report.chips ? r.report.chips.split(' · ').map(c => `<span class="note">· ${esc(c)}</span>`).join('') : ''}</div></div>
-      ${r.report.note ? `<p>${esc(r.report.note)}</p>` : ''}</div>`
+      ${r.report.note ? `<p>${esc(r.report.note)}</p>` : ''}${rp.photos.length ? phHtml(r, rp, true) : ''}</div>`
     : `<div class="lv-head"><span id="lab-lv">ระดับที่ใช้สอนในคาบนี้</span>${rp.c ? `<b>${esc(rp.c + ' ' + C_TXT[rp.c])}</b>` : '<b class="none">ยังไม่ได้เลือก</b>'}</div>
       <div class="levels" role="radiogroup" aria-labelledby="lab-lv">${Object.keys(C_TXT).map(c => `<button type="button" role="radio" aria-checked="${rp.c === c}" data-c="${c}" aria-label="${c} ${C_TXT[c]}">${c}<small>${C_TXT[c]}</small></button>`).join('')}</div>
       <div class="chips" role="group" aria-label="ตัวเลือกด่วน">${REPORT_CHIPS.map(c => `<button type="button" class="chip" aria-pressed="${rp.chips.has(c)}" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-      <textarea class="memo" id="rp-note" rows="1" maxlength="300" aria-label="บันทึกเพิ่มเติม" placeholder="บันทึกเพิ่มเติม (ถ้ามี)">${esc(rp.note)}</textarea>`;
+      <textarea class="memo" id="rp-note" rows="1" maxlength="300" aria-label="บันทึกเพิ่มเติม" placeholder="บันทึกเพิ่มเติม (ถ้ามี)">${esc(rp.note)}</textarea>
+      ${phHtml(r, rp)}`;
   el.dataset.pg = 'result';
   el.innerHTML = `<header class="bar"><button class="ibtn" type="button" id="rs-back" aria-label="กลับหน้าห้องเรียน">${IC.back}</button>
       <div class="t"><b>${esc(r.room)} · ผลคาบ</b><span>${esc(r.subject)}${r.day ? ' · ' + esc(r.day) : ''}</span></div>
@@ -2874,6 +2903,7 @@ function renderResult(r) {
   const ed = $('#rp-edit'); if (ed) ed.onclick = () => { rp.editing = true; renderResult(r); };
   $$('[data-c]', el).forEach(b => b.onclick = () => { rp.c = b.dataset.c; renderResult(r); $(`[data-c="${rp.c}"]`).focus(); });
   $$('[data-chip]', el).forEach(b => b.onclick = () => { const v = b.dataset.chip; rp.chips.has(v) ? rp.chips.delete(v) : rp.chips.add(v); b.setAttribute('aria-pressed', rp.chips.has(v)); });
+  phBind(r, rp);
   const note = $('#rp-note');
   if (note) { const fit = () => { note.style.height = 'auto'; note.style.height = note.scrollHeight + 2 + 'px'; }; note.oninput = () => { rp.note = note.value; fit(); }; fit(); }
   const send = $('#rp-send');
@@ -2884,9 +2914,11 @@ function renderResult(r) {
       const lv = $('.levels', el); $('button', lv).focus({ preventScroll: true }); lv.scrollIntoView({ block: 'center' });
       return;
     }
+    if (rp.photos.some(p => p.st === 'up')) { $('#rp-err').textContent = 'รอให้อัปโหลดรูปเสร็จก่อน'; return; }
+    if (rp.photos.some(p => p.st === 'err')) { $('#rp-err').textContent = 'มีรูปที่อัปโหลดไม่สำเร็จ แตะรูปเพื่อลองใหม่ หรือลบออก'; return; }
     const t0 = send.textContent;
     send.disabled = true; send.textContent = 'กำลังส่งรายงาน…'; $('#rp-err').textContent = '';
-    try { await apiHome('saveReport', r.roundId, rp.c, [...rp.chips], rp.note.trim()); }
+    try { await apiHome('saveReport', r.roundId, rp.c, [...rp.chips], rp.note.trim(), rp.photos.map(p => p.id)); }
     catch (e) { send.disabled = false; send.textContent = t0; $('#rp-err').textContent = failMsg(e); return; }
     delete T.rep[r.key];
     toast('ส่งรายงานคาบแล้ว');
@@ -2894,6 +2926,93 @@ function renderResult(r) {
     await tLoad(true);
     if (extra || !roomOf(r.key)) tShow('home'); else tShow('result', r.key);
   };
+}
+
+/* ----- รูปประกอบรายงานคาบ: ถ่ายจากกล้องหรือเลือกจากเครื่อง ย่อในเครื่องก่อนส่ง อัปโหลดทันทีที่เลือก ----- */
+const PH_MAX = 4;
+const PH = { cache: {} };   // รหัสไฟล์ → รูป (data URL) ที่โหลดแล้ว
+const canCam = () => matchMedia('(pointer: coarse)').matches;
+// ย่อให้ด้านยาวไม่เกิน 1600px เป็น JPEG (รูปจากมือถือ 3–5 MB เหลือราว 200–400 KB ส่งผ่านเน็ตโรงเรียนได้เร็ว)
+function shrinkPhoto(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('E:เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น')); };
+    img.src = u;
+  });
+}
+function phHtml(r, rp, ro) {
+  const n = rp.photos.length, cam = canCam();
+  const thumb = (p, i) => {
+    const src = p.url || PH.cache[p.id];
+    const img = src ? `<img src="${src}" alt="">` : `<span class="ph-load">${p.st === 'gone' ? 'ไม่พบรูป' : 'กำลังโหลดรูป…'}</span>`;
+    if (ro) return `<button class="ph" type="button" data-ph-view="${i}" aria-label="ดูรูปที่ ${i + 1}">${img}</button>`;
+    return `<div class="ph${p.st === 'ok' ? '' : ' ' + p.st}">${img}${p.st === 'up' ? '<span class="ph-st spin" role="status"><span class="sr">กำลังอัปโหลดรูป</span></span>'
+      : p.st === 'err' ? `<button class="ph-st" type="button" data-ph-retry="${i}">ส่งรูปไม่สำเร็จ<br>แตะเพื่อลองใหม่</button>`
+      : `<button class="ph-open" type="button" data-ph-view="${i}" aria-label="ดูรูปที่ ${i + 1}"></button>`}
+      <button class="ph-x" type="button" data-ph-del="${i}" aria-label="ลบรูปที่ ${i + 1}">${IC.close}</button></div>`;
+  };
+  return `<div class="ph-field${ro ? ' ro' : ''}" id="ph-field" data-key="${esc(r.key)}">
+    ${ro ? '' : `<div class="ph-h"><b>ภาพประกอบ</b><span>${n ? `${n} จาก ${PH_MAX} รูป` : `ไม่บังคับ · สูงสุด ${PH_MAX} รูป`}</span></div>`}
+    ${n ? `<div class="ph-grid">${rp.photos.map(thumb).join('')}</div>` : ''}
+    ${ro || n >= PH_MAX ? '' : `<div class="ph-acts${cam ? '' : ' one'}">${cam ? `<button class="ph-btn" type="button" data-ph-pick="cam">${IC.camera}<span>ถ่ายภาพ</span></button>` : ''}
+      <button class="ph-btn" type="button" data-ph-pick="lib">${IC.image}<span>${cam ? 'เลือกรูป' : 'เลือกรูปจากเครื่อง'}</span></button></div>
+      <input type="file" id="ph-cam" accept="image/*" capture="environment" hidden><input type="file" id="ph-lib" accept="image/*" multiple hidden>`}</div>`;
+}
+function phPaint(r, rp) {
+  const f = $('#ph-field');
+  if (!f || f.dataset.key !== r.key) return;
+  const ro = f.classList.contains('ro'), a = document.activeElement, ref = a && f.contains(a) && a.dataset ? Object.keys(a.dataset)[0] : '';
+  f.outerHTML = phHtml(r, rp, ro);
+  phBind(r, rp);
+  // คงโฟกัสไว้ที่ปุ่มชนิดเดียวกัน (คนใช้คีย์บอร์ด/โปรแกรมอ่านหน้าจอไม่หลุดตำแหน่ง)
+  if (ref) { const b = $(`#ph-field [data-${ref.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}]`); b && b.focus(); }
+}
+function phBind(r, rp) {
+  const f = $('#ph-field'); if (!f) return;
+  $$('[data-ph-pick]', f).forEach(b => b.onclick = () => $(b.dataset.phPick === 'cam' ? '#ph-cam' : '#ph-lib').click());
+  $$('input[type=file]', f).forEach(inp => inp.onchange = () => { const files = [...inp.files]; inp.value = ''; phAdd(r, rp, files); });
+  $$('[data-ph-del]', f).forEach(b => b.onclick = () => {
+    const p = rp.photos.splice(+b.dataset.phDel, 1)[0];
+    if (p && p.id && !(r.report && (r.report.photos || []).includes(p.id))) api('removeReportPhoto', r.roundId, p.id).catch(() => {});
+    phPaint(r, rp);
+  });
+  $$('[data-ph-retry]', f).forEach(b => b.onclick = () => phUp(r, rp, rp.photos[+b.dataset.phRetry]));
+  $$('[data-ph-view]', f).forEach(b => b.onclick = () => phView(rp, +b.dataset.phView));
+  // รูปที่ส่งไปแล้ว: โหลดจากระบบมาแสดง (ครั้งเดียวต่อรูป)
+  rp.photos.filter(p => p.id && !p.url && !PH.cache[p.id] && !p.loading).forEach(p => {
+    p.loading = true;
+    api('reportPhoto', r.roundId, p.id).then(d => { PH.cache[p.id] = d; }).catch(() => { p.loading = false; p.st = p.st === 'ok' ? 'gone' : p.st; })
+      .finally(() => phPaint(r, rp));
+  });
+}
+function phAdd(r, rp, files) {
+  const imgs = files.filter(f => !f.type || /^image\//.test(f.type)), room = PH_MAX - rp.photos.length;
+  if (!imgs.length) { if (files.length) toast('เลือกได้เฉพาะไฟล์รูป'); return; }
+  if (imgs.length > room) toast(`แนบได้สูงสุด ${PH_MAX} รูป`);
+  imgs.slice(0, room).forEach(file => { const p = { st: 'up', url: URL.createObjectURL(file), file }; rp.photos.push(p); phUp(r, rp, p); });
+  phPaint(r, rp);
+}
+async function phUp(r, rp, p) {
+  if (!p) return;
+  p.st = 'up'; phPaint(r, rp);
+  try {
+    const d = p.data || (p.data = await shrinkPhoto(p.file));
+    const x = await api('uploadReportPhoto', r.roundId, d);
+    p.id = x.id; p.st = 'ok'; PH.cache[p.id] = d;
+    if (!rp.photos.includes(p)) api('removeReportPhoto', r.roundId, p.id).catch(() => {});   // ลบไปก่อนอัปโหลดเสร็จ
+  } catch (e) { p.st = 'err'; }
+  phPaint(r, rp);
+}
+function phView(rp, i) {
+  const p = rp.photos[i], src = p && (p.url || PH.cache[p.id]);
+  if (!src) return;
+  openSheet(sheetHead(`รูปที่ ${i + 1} จาก ${rp.photos.length}`) + `<img class="ph-big" src="${src}" alt="รูปประกอบรายงานคาบ รูปที่ ${i + 1}">`);
 }
 
 /* ----- อัปเดตยอดตอบทุก 6 วินาที (เฉพาะรอบที่เปิดรับ) ----- */
@@ -4362,11 +4481,24 @@ function dbRender() {
           <tbody>${D.bank.length ? D.bank.map(b => `<tr><td><span class="etag">${esc(b.exam)}</span></td><td class="b">${esc(b.subject)}</td><td class="r num">${b.used}</td><td class="r num">${b.cls}</td><td class="r num">${b.assess}</td></tr>`).join('') : '<tr><td colspan="5" class="m">คลังข้อสอบของระดับชั้นนี้ยังว่าง</td></tr>'}</tbody></table></div></section>
     </div>
     <section class="sec" aria-labelledby="h-rp"><div class="sec-h"><div class="t"><h2 id="h-rp">รายงานคาบล่าสุด</h2></div></div>
-      <div class="tw"><table class="tb">${reps.length ? `<thead><tr><th>วันที่</th><th>ห้อง–วิชา</th><th>ครู</th><th>ข้อสอบ</th><th>ระดับที่ใช้สอน</th><th>บันทึก</th></tr></thead>
+      <div class="tw"><table class="tb">${reps.length ? `<thead><tr><th>วันที่</th><th>ห้อง–วิชา</th><th>ครู</th><th>ข้อสอบ</th><th>ระดับที่ใช้สอน</th><th>บันทึก</th><th>รูป</th></tr></thead>
         <tbody>${reps.map(x => `<tr class="top"><td class="nw m">${esc(x.at)}</td><td class="b">${esc(x.room)} ${esc(x.subject)}</td><td class="nw">${esc(x.t)}</td><td class="m" style="min-width:160px">${esc([x.exam, x.ind].filter(Boolean).join(' · '))}</td>
-          <td>${cTag(x.c) || '—'}</td><td class="read">${esc([x.chips, x.note].filter(Boolean).join(' — ')) || '<span class="m">—</span>'}</td></tr>`).join('')}</tbody>`
+          <td>${cTag(x.c) || '—'}</td><td class="read">${esc([x.chips, x.note].filter(Boolean).join(' — ')) || '<span class="m">—</span>'}</td>
+          <td class="nw">${x.photos && x.photos.length ? `<button class="btn sm" type="button" data-rep-ph="${esc(x.id)}">ดู ${x.photos.length} รูป</button>` : '<span class="m">—</span>'}</td></tr>`).join('')}</tbody>`
         : '<tbody><tr><td class="m">ยังไม่มีรายงานคาบของระดับชั้นนี้</td></tr></tbody>'}</table></div></section>`;
   $('#db-sub').onchange = e => { DB.subject = e.target.value; dbRender(); };
+  // รูปประกอบรายงานคาบ: โหลดจากระบบเมื่อกดดู (ไฟล์ไม่เปิดแชร์ใน Drive)
+  $$('[data-rep-ph]').forEach(b => b.onclick = () => {
+    const x = reps.find(y => y.id === b.dataset.repPh); if (!x) return;
+    openSheet(sheetHead(`รูปประกอบรายงาน ${x.room} ${x.subject}`, [x.t, x.at].filter(Boolean).join(' · '))
+      + `<div class="ph-list">${x.photos.map((id, i) => `<figure class="ph-fig" data-pid="${esc(id)}"><span class="ph-load">กำลังโหลดรูปที่ ${i + 1}…</span></figure>`).join('')}</div>`, () => {
+      x.photos.forEach((id, i) => {
+        const put = h => { const f = $(`#sheet [data-pid="${CSS.escape(id)}"]`); if (f) f.innerHTML = h; };
+        (PH.cache[id] ? Promise.resolve(PH.cache[id]) : api('reportPhoto', x.id, id)).then(d => { PH.cache[id] = d; put(`<img class="ph-big" src="${d}" alt="รูปที่ ${i + 1}">`); })
+          .catch(e => put(`<span class="err">${esc(failMsg(e))}</span>`));
+      });
+    });
+  });
   const cp = $('#db-copy');
   if (cp) cp.onclick = () => {
     const txt = v => v === 'x' ? 'หยุด' : v === 'w' ? 'รอ' : v === 'p' ? 'กระดาษ' : v ? v + '%' : '-';
