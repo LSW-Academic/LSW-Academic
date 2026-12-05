@@ -679,7 +679,7 @@ table.tb { width: 100%; border-collapse: collapse; font-size: 14px; }
 /* หน้าผู้ดูแลแบบใหม่ */
 .sheet .list .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .sheet .list [aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
-.badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
 .kpis b small { font-size: 15px; font-weight: 500; color: var(--muted); }
 .tb .isrc { line-height: 1.5; font-weight: 600; }
 .tb .qline { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 460px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -946,7 +946,7 @@ button.mxc.miss:hover { box-shadow: inset 0 0 0 1px var(--warn); }
 /* พื้นที่แตะของสวิตช์และลิงก์โหลดใหม่ไม่เล็กกว่านิ้ว (ขนาดที่เห็นเท่าเดิม) */
 .sw { position: relative; }
 .sw::before { content: ""; position: absolute; inset: -10px -6px; }
-#pg-reload { min-height: 44px; padding: 0 4px; }
+#pg-reload { min-height: 44px; padding: 0 14px; }
 /* มือถือ: ตารางรายงานของผู้ดูแลเป็นการ์ดทีละแถว ชื่อคอลัมน์อยู่ซ้าย ข้อมูลอยู่ขวา ไม่ต้องเลื่อนซ้ายขวา
    (ชื่อคอลัมน์ใส่ให้อัตโนมัติจากหัวตาราง · ตารางรายสัปดาห์ .mx ยังเลื่อนซ้ายขวาเพราะเป็นตารางไขว้) */
 @media (max-width: 640px) {
@@ -1320,13 +1320,62 @@ body:has(> :is(#view-student, #view-assess, #view-teacher, #view-login, #view-ad
 .grp-h { font-family: "Noto Serif Thai", serif; font-size: 17px; font-weight: 700; margin: 0 0 10px; }
 #qa-doc > .no-print { margin-bottom: 20px; }
 #qa-doc > .pg-head { margin-bottom: 18px; }
-.todo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; }
-.todo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 14px 16px; min-height: 112px; border: 1px solid #cfd8e3; border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
-.todo:hover { border-color: #3d9be0; background: #f5faff; }
-.todo .l { font-size: 14px; color: var(--muted); line-height: 1.5; }
-.todo b { font-family: "Noto Serif Thai", serif; font-size: 26px; font-weight: 700; line-height: 1.3; }
-.todo b small { font-family: Sarabun, "Noto Sans Thai", sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
-.todo .go { margin-top: auto; font-size: 13px; font-weight: 600; color: #1d3f8f; }
+/* ภาพรวม: สิ่งที่ต้องติดตาม เป็นรายการเรียงตามความสำคัญ */
+.fu-list { display: flex; flex-direction: column; }
+.fu { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 4px 20px; padding: 14px 20px; border: 0; border-top: 1px solid var(--line-2); background: transparent; color: var(--ink); text-align: left; cursor: pointer; width: 100%; }
+.fu-list > .fu:first-child { border-top: 0; }
+.fu:hover { background: var(--surface-2); }
+.fu .l { font-size: 15px; }
+.fu b { font-family: "Noto Serif Thai", serif; font-size: 22px; font-weight: 700; text-align: right; white-space: nowrap; }
+.fu b small { font-family: Sarabun, "Noto Sans Thai", sans-serif; font-size: 14px; font-weight: 500; color: var(--muted); }
+.fu .go { font-size: 14px; font-weight: 600; color: #1d3f8f; white-space: nowrap; min-width: 130px; text-align: right; }
+.fu-list + details.more, .sec > details.more { border-top: 1px solid var(--line-2); }
+details.more > .fu-list > .fu:first-child { border-top: 1px solid var(--line-2); }
+@media (max-width: 640px) { .fu { grid-template-columns: minmax(0, 1fr) auto; } .fu .go { grid-column: 1 / -1; text-align: left; min-width: 0; } }
+.qa-wk { padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.qa-wk h2 { font-family: "Noto Serif Thai", serif; font-size: 17px; font-weight: 700; }
+.qa-wk h2 .m { font-family: Sarabun, "Noto Sans Thai", sans-serif; font-size: 13px; font-weight: 400; margin-left: 6px; }
+.wk-cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.wk-cmp dt { font-size: 13px; color: var(--muted); }
+.wk-cmp dd { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); }
+.wk-cmp dd b { font-family: "Noto Serif Thai", serif; font-size: 30px; color: #1d3f8f; margin-right: 4px; }
+.wk-cmp .up { color: var(--ok, #1d3f8f); font-weight: 600; } .wk-cmp .down { color: var(--warn); font-weight: 600; }
+.qa-wk .link { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; }
+.cols > .sec.narrow { gap: 0; }
+.sec-h > .btn, .sec-h > .link { flex: none; white-space: nowrap; }
+.qa-crit > .qa-scale { padding-top: 0; }
+.empty-line { padding: 4px 20px 18px; color: var(--muted); font-size: 14px; }
+.empty-line.sub { padding-top: 0; font-size: 13px; }
+@media (max-width: 767px) { #qa-print { display: none; } }
+/* ตั้งค่าระบบ: หน้าย่อยกางใต้เมนู */
+.nav button.sub { padding-left: 26px; font-size: 13px; }
+.nav button.open:not([aria-current]) { color: var(--ink); font-weight: 600; }
+/* รายครู: ตัวชี้วัดที่ยังอ่อนเต็มแถว แบ่งคอลัมน์ตามความกว้าง */
+.weak-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); column-gap: 32px; padding: 0 20px 14px; }
+.weak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 120px) 44px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+.weak .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
+.weak .t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weak .t small { font-size: 13px; color: var(--muted); }
+.weak > b { text-align: right; }
+.bank-tb th { white-space: normal; }
+.bank-tb thead tr + tr th { font-weight: 500; font-size: 13px; }
+/* สัปดาห์นี้: ปุ่มดูรายการทั้งหมดท้ายรายการ */
+.more-row { display: block; width: 100%; padding: 12px 20px; border: 0; border-top: 1px solid var(--line-2); background: transparent; color: #1d3f8f; font-weight: 600; font-size: 14px; text-align: left; cursor: pointer; min-height: 44px; }
+.more-row:hover { background: var(--surface-2); }
+.sheet .list > .nav-row small { display: block; font-weight: 400; }
+/* แบบประเมินรวม: สองส่วนที่สูงใกล้กันวางคู่กัน */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; align-items: stretch; }
+.pair > .sec { height: 100%; }
+#view-admin .sbars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: 32px; }
+#view-admin .sbars > div:last-child { border-bottom: 1px solid var(--line-2); }
+details.sec.more .toggles > div:first-child { border-top: 1px solid var(--line-2); }
+/* วิเคราะห์คะแนน: มุมมองและครั้งที่อยู่แถวเดียว · หน้าว่างมีทางไปต่อ */
+.sc-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.sc-bar > .chips { margin: 0; }
+.empty-act { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; padding: 22px 24px; }
+.empty-act > div { display: flex; flex-direction: column; gap: 4px; }
+.empty-act b { font-size: 16px; }
+.empty-act span { color: var(--muted); font-size: 14px; }
 .qa-lv > div > .m { font-size: 13px; }
 /* หมวดตั้งค่าระบบ: สลับ 3 หน้า */
 .set-seg { align-self: flex-start; max-width: 100%; overflow-x: auto; }
@@ -3260,7 +3309,10 @@ function adNav() {
   const setCur = SET_PAGES.indexOf(A.page) >= 0;
   const item = ([p, label, b]) => `<button type="button" data-nav="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span>${label}</span>${b || ''}</button>`;
   $('#ad-nav').innerHTML = groups.map(([g, list]) => (g ? `<span class="grp">${g}</span>` : '') + list.map(item).join('')).join('');
-  $('#ad-foot').innerHTML = (ME.canDash ? `<button type="button" data-nav="system" ${setCur ? 'aria-current="page"' : ''}><span>ตั้งค่าระบบ</span>${badge}</button>` : '')
+  // ตั้งค่าระบบ: กางหน้าย่อยเมื่ออยู่ในหมวดนี้ (แทนแถบสลับเหนือหัวเรื่อง)
+  const setSub = ME.canAdmin ? [['system', 'ตรวจระบบและแก้ปัญหา'], ['setup', 'ตั้งค่าต้นเทอม'], ['config', 'ข้อมูลและการตั้งค่า']] : [];
+  $('#ad-foot').innerHTML = (ME.canDash ? `<button type="button" data-nav="system" ${setCur && !setSub.length ? 'aria-current="page"' : ''}${setCur ? ' class="open"' : ''}><span>ตั้งค่าระบบ</span>${badge}</button>`
+      + (setCur ? setSub.map(([p, l]) => `<button type="button" class="sub" data-nav="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span>${l}</span></button>`).join('') : '') : '')
     + (ME.canTeach ? '<button type="button" data-nav="teacher">ห้องเรียนของฉัน</button>' : '') + `<button type="button" id="ad-out">ออกจากระบบ</button>`;
   const go = p => {
     if (p === 'teacher') return startTeacher();
@@ -3272,11 +3324,12 @@ function adNav() {
   // มือถือ: ปุ่มเดียวบอกหน้าปัจจุบัน แตะแล้วเลือกหน้าจากแผ่นล่าง
   const cur = setCur ? ['system', 'ตั้งค่าระบบ'] : groups.flatMap(g => g[1]).find(x => x[0] === A.page);
   const mb = $('#ad-menu');
-  mb.innerHTML = `<span>${esc(cur ? cur[1] : 'เมนู')}</span>${n ? badge : ''}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  mb.innerHTML = `<span>${esc(cur ? cur[1] : 'เมนู')}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   mb.setAttribute('aria-label', 'เมนู · หน้าปัจจุบัน ' + (cur ? cur[1] : ''));
   mb.onclick = () => openSheet(sheetHead('เมนู', ME.school || '') + groups.map(([g, list]) => `${g ? `<span class="sec-label">${g}</span>` : ''}
       <div class="list">${list.map(([p, label, b]) => `<button type="button" data-go="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span class="nav-row">${label}${b || ''}</span></button>`).join('')}</div>`).join('') +
-    `<div class="list">${ME.canDash ? `<button type="button" data-go="system" ${setCur ? 'aria-current="page"' : ''}><span class="nav-row">ตั้งค่าระบบ${badge}</span></button>` : ''}${ME.canTeach ? '<button type="button" data-go="teacher">ห้องเรียนของฉัน</button>' : ''}<button type="button" data-go="out" class="red">ออกจากระบบ</button></div>`, () => {
+    (ME.canDash ? `<span class="sec-label">ตั้งค่าระบบ</span><div class="list">${(setSub.length ? setSub : [['system', 'ตรวจระบบและแก้ปัญหา']]).map(([p, l]) => `<button type="button" data-go="${p}" ${A.page === p ? 'aria-current="page"' : ''}><span class="nav-row">${l}${p === 'system' ? badge : ''}</span></button>`).join('')}</div>` : '') +
+    `<div class="list">${ME.canTeach ? '<button type="button" data-go="teacher">ห้องเรียนของฉัน</button>' : ''}<button type="button" data-go="out" class="red">ออกจากระบบ</button></div>`, () => {
     $$('#sheet [data-go]').forEach(b => b.onclick = () => { closeSheet(); b.dataset.go === 'out' ? doLogout() : go(b.dataset.go); });
   });
 }
@@ -3284,12 +3337,8 @@ function adNav() {
 const OWN_PAGES = ['pa', 'ind', 'plc', 'supervise'];
 const SET_PAGES = ['system', 'setup', 'config'];
 // แถบสลับหน้าในหมวดตั้งค่าระบบ (เฉพาะผู้ดูแลระบบที่เข้าได้ครบ 3 หน้า)
-const setNav = () => ME.canAdmin ? `<div class="seg set-seg" role="tablist" aria-label="ตั้งค่าระบบ">${[['system', 'ตรวจระบบและแก้ปัญหา'], ['setup', 'ตั้งค่าต้นเทอม'], ['config', 'ข้อมูลและการตั้งค่า']]
-  .map(([p, l]) => `<button type="button" role="tab" data-set="${p}" aria-selected="${A.page === p}">${l}</button>`).join('')}</div>` : '';
-document.getElementById('ad-main').addEventListener('click', e => {
-  const b = e.target.closest('.set-seg [data-set]');
-  if (b && b.dataset.set !== A.page) { if (A.dirty && !confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการออกจากหน้านี้หรือไม่')) return; A.dirty = false; adShow(b.dataset.set); }
-});
+// หน้าย่อยของตั้งค่าระบบอยู่ในเมนูด้านซ้าย (กางเมื่ออยู่ในหมวดนี้) จึงไม่มีแถบสลับในหน้า
+const setNav = () => '';
 function adShow(page, level) {
   if (page === 'overview' || page === 'quality') page = 'home';
   if (!ME.canDash && OWN_PAGES.indexOf(page) < 0) page = 'pa';
@@ -3359,7 +3408,8 @@ async function usageGet(level, scope, force) {
 const lvSelect = (id, d) => `<select class="box" id="${id}" aria-label="ระดับชั้น" style="width:auto;min-width:150px">
   <option value="all">ทุกระดับชั้น</option>${d.levels.map(l => `<option ${l === d.level ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 const pctTag = (p, n) => p === null ? '<span class="m">—</span>' : `<b class="num ${p < 50 ? 'bad' : p >= 80 ? 'ok' : ''}">${p}%</b>${n ? ` <span class="m" style="font-size:13px">${n} คน</span>` : ''}`;
-const USE_ST = { ok: ['ok', 'ใช้แล้ว'], open: ['info', 'เปิดรับ'], low: ['wait', 'ตอบ'], planned: ['mute', 'เลือกข้อแล้ว'], none: ['bad', 'ยังไม่เริ่ม'] };
+const USE_ST = { ok: ['ok', 'ใช้แล้ว'], open: ['info', 'เปิดรับ'], low: ['wait', 'ตอบ'], planned: ['mute', 'เลือกข้อแล้ว'], none: ['wait', 'ยังไม่เริ่ม'] };
+const AVG_MIN = 20;   // คำตอบน้อยกว่านี้ยังไม่สรุปเป็นค่าเฉลี่ย
 const itemCell = x => `<div class="isrc"><span>${esc(x.src)}</span>${x.paper ? ' <span class="now-tag soft">กระดาษ</span>' : ''}</div>
   ${x.q ? `<div class="qline" title="${esc(x.q)}">${esc(x.q)}</div>` : x.img ? '<div class="qline m">(โจทย์เป็นรูป)</div>' : ''}`;
 
@@ -3379,9 +3429,9 @@ async function wkLoad(force) {
       <div class="acts">${lvSelect('wk-lv', d)}<button class="btn" type="button" id="wk-reload">โหลดใหม่</button></div></div>
     ${!d.week ? '<div class="notice">วันนี้ไม่อยู่ในชีตปฏิทินสัปดาห์ จึงยังไม่มีสถานะรายสัปดาห์</div>' : !d.quota ? '<div class="notice">สัปดาห์นี้ไม่นับโควตา (ตามชีตปฏิทินสัปดาห์)</div>' : ''}
     <section class="sec"><div class="kpis">
-      ${kpi('ห้อง–วิชาที่ใช้ข้อสอบแล้ว', `${k.done} <small>/ ${k.total}</small>`, `นับเมื่อนักเรียนตอบตั้งแต่ ${d.useMin}% ของห้อง`, k.total && k.done >= k.total ? 'ok' : '')}
-      ${kpi('ครูที่ใช้แล้ว', `${k.tUse} <small>/ ${k.tAll} คน</small>`, k.tAll - k.tUse ? `ยังไม่ได้ใช้ ${k.tAll - k.tUse} คน` : 'ครบทุกคน', k.tAll && k.tUse >= k.tAll ? 'ok' : '')}
-      ${kpi('ตอบถูกเฉลี่ย', k.pct === null ? '—' : k.pct + '%', k.answers ? `จาก ${k.answers.toLocaleString('en-US')} คำตอบ · ${k.rounds} คาบ` : 'ยังไม่มีคำตอบสัปดาห์นี้', k.pct !== null && k.pct < 50 ? 'bad' : '')}
+      ${kpi('ห้อง–วิชาที่ใช้ถึงเกณฑ์สัปดาห์นี้', `${k.done} <small>/ ${k.total}</small>`, `นับเมื่อนักเรียนตอบตั้งแต่ ${d.useMin}% ของห้อง`, k.total && k.done >= k.total ? 'ok' : '')}
+      ${kpi('ครูที่ใช้ถึงเกณฑ์สัปดาห์นี้', `${k.tUse} <small>/ ${k.tAll} คน</small>`, k.tAll - k.tUse ? `ยังไม่ถึงเกณฑ์ ${k.tAll - k.tUse} คน` : 'ครบทุกคน', k.tAll && k.tUse >= k.tAll ? 'ok' : '')}
+      ${kpi('ตอบถูกเฉลี่ยสัปดาห์นี้', k.pct === null || k.answers < AVG_MIN ? '—' : k.pct + '%', !k.answers ? 'ยังไม่มีคำตอบสัปดาห์นี้' : k.answers < AVG_MIN ? `คำตอบยังน้อย (${k.answers} คำตอบ · ${k.rounds} คาบ)` : `จาก ${k.answers.toLocaleString('en-US')} คำตอบ · ${k.rounds} คาบ`, k.pct !== null && k.answers >= AVG_MIN && k.pct < 50 ? 'bad' : '')}
     </div></section>
     <div class="cols">
       <section class="sec wide" aria-labelledby="h-recent"><div class="sec-h"><div class="t"><h2 id="h-recent">ข้อสอบที่ใช้ล่าสุด</h2>
@@ -3393,15 +3443,18 @@ async function wkLoad(force) {
             : '<tr><td colspan="5" class="m">สัปดาห์นี้ยังไม่มีคาบที่ปิดรับคำตอบ</td></tr>'}</tbody></table></div></section>
       <section class="sec narrow" aria-labelledby="h-todo"><div class="sec-h line"><div class="t"><h2 id="h-todo">ยังไม่ได้ใช้สัปดาห์นี้</h2>
           <span class="s">${todo.length ? todo.length + ' ห้อง–วิชา · ตัวเลข = ตอบแล้ว / ต้องตอบให้ถึงเกณฑ์' : 'ทุกห้อง–วิชาใช้แล้ว'}</span></div></div>
-        <div class="todo">${todo.slice(0, 40).map(r => { const s = USE_ST[r.st];
+        <div class="todo">${todo.slice(0, WK_TODO).map(r => { const s = USE_ST[r.st];
           return `<div><span class="t"><b>${esc(r.room)} · ${esc(r.subject)}</b><span>${esc(r.t)}</span></span>
             <span class="st ${s[0]}">${s[1]}${r.st === 'low' || r.st === 'open' ? ` ${r.sent}/${r.need} คน` : ''}</span></div>`; }).join('')
-          || '<p class="m" style="padding:12px 20px">ไม่มี</p>'}${todo.length > 40 ? `<p class="m" style="padding:8px 20px 14px;font-size:13px">และอีก ${todo.length - 40} ห้อง–วิชา ดูได้ที่หน้า รายครู / รายห้อง</p>` : ''}</div></section>
+          || '<p class="m" style="padding:12px 20px">ไม่มี</p>'}</div>${todo.length > WK_TODO ? `<button class="more-row" type="button" id="wk-todo-all">ดูทั้งหมด ${todo.length} ห้อง–วิชา</button>` : ''}</section>
     </div>`;
   $('#wk-reload').onclick = () => { U.cache = {}; wkLoad(true); };
   $('#wk-lv').onchange = e => { U.level = e.target.value; wkLoad(); };
   const all = $('#wk-all'); if (all) all.onclick = () => { U.scope = 'week'; adShow('items'); };
+  const ta = $('#wk-todo-all'); if (ta) ta.onclick = () => openSheet(sheetHead('ยังไม่ได้ใช้สัปดาห์นี้', `${todo.length} ห้อง–วิชา`) + `<div class="list">${todo.map(r => { const x = USE_ST[r.st];
+    return `<div class="nav-row"><span>${esc(r.room)} · ${esc(r.subject)}<small>${esc(r.t)}</small></span><span class="st ${x[0]}">${x[1]}${r.st === 'low' || r.st === 'open' ? ` ${r.sent}/${r.need} คน` : ''}</span></div>`; }).join('')}</div>`);
 }
+const WK_TODO = 12;
 
 /* ----- ข้อสอบที่ใช้ ----- */
 async function itLoad(force) {
@@ -3480,9 +3533,8 @@ function sysRender() {
 
     <section class="sec" aria-labelledby="h-okd"><div class="sec-h line"><div class="t"><h2 id="h-okd">ข้อมูลหลัก</h2>
           <span class="s">ปกติ ${okReady.length} จาก ${o.ready.length} รายการ</span></div></div>
-        <div class="roles">${badReady.concat(okReady).map(x => `<div><span class="t"><b>${esc(x.label)} · ${esc(x.value)}</b><span>${esc(x.sub)}</span></span>
-          <span class="st ${x.ok ? 'ok' : 'wait'}">${x.ok ? 'ปกติ' : 'ต้องตรวจ'}</span></div>`).join('')}
-          <div><span class="t"><b>คลังข้อสอบ · ${(bi.items || 0).toLocaleString('en-US')} ข้อ</b><span>มีรูปโจทย์ ${(bi.img || 0).toLocaleString('en-US')} ข้อ · ครูใช้ในคาบแล้ว ${(bi.used || 0).toLocaleString('en-US')} ข้อ</span></span>${fixBtn('bank') ? `<a class="link" href="${esc(sh.bank)}" target="_blank" rel="noopener">เปิดชีต ↗</a>` : ''}</div></div></section>
+        <div class="roles">${badReady.concat(okReady).map(x => `<div><span class="t"><b>${esc(x.label)} · ${esc(x.value)}</b><span>${esc(x.sub)}${x.label === 'คลังข้อสอบ' && bi.items ? ` · รวม ${bi.items.toLocaleString('en-US')} ข้อ มีรูปโจทย์ ${(bi.img || 0).toLocaleString('en-US')} ข้อ ใช้ในคาบแล้ว ${(bi.used || 0).toLocaleString('en-US')} ข้อ` : ''}</span></span>
+          <span class="st ${x.ok ? 'ok' : 'wait'}">${x.ok ? 'ปกติ' : 'ต้องตรวจ'}</span></div>`).join('')}</div></section>
 
     ${o.canAdmin ? `<section class="sec" aria-labelledby="h-tool"><div class="sec-h line"><div class="t"><h2 id="h-tool">เครื่องมือแก้ปัญหา</h2>
         <span class="s">ใช้เมื่อครูเข้าระบบไม่ได้ หรือสงสัยว่ามีคนใช้บัญชีแทน</span></div></div>
@@ -4106,7 +4158,6 @@ function suHub(D, head) {
   const pill = { ok: ['ok', 'ครบแล้ว'], wait: ['wait', 'ต้องตรวจ'], todo: ['mute', 'ยังไม่ทำ'] };
   const chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   return head('ตั้งค่าต้นเทอม', done === 4 ? 'ข้อมูลครบทั้ง 4 ขั้น' : `ทำแล้ว ${done} จาก 4 ขั้น`, '<button class="btn" type="button" id="su-reload">โหลดใหม่</button>') + `
-    <ol class="steps s4" aria-label="ความคืบหน้า">${S.map((s, i) => `<li class="${s.st === 'ok' ? 'done' : i === cur ? 'now' : ''}">${i + 1}<span class="lb"> ${s.label}</span></li>`).join('')}</ol>
     <div class="cols">
       <section class="sec wide" aria-labelledby="su-h-steps"><div class="sec-h line"><h2 id="su-h-steps">ขั้นตอน</h2></div>
         <div>${S.map((s, i) => `<button class="su-step" type="button" ${s.k === 'weeks' ? 'data-cfgo="weeks"' : `data-sv="${s.k}"`}>
@@ -4347,6 +4398,9 @@ function asmActs(d, phase) {
   else if (phase === 'closed') {
     main = r < 3 ? ['newround', `เริ่ม${RN(r + 1)} (ครั้งที่ ${r + 1})`, 1] : ['newterm', 'เริ่มภาคเรียนใหม่', 1];
     more = [['reopen', 'เปิดรับอีกครั้ง'], ...(r < 3 ? [['newterm', 'เริ่มภาคเรียนใหม่', '', 'ต้นเทอมครั้งที่ 1 ของภาคเรียนถัดไป']] : []), ['preview', 'ดูแบบที่นักเรียนเห็น']];
+  } else if (!(d.summary || {}).closeMs) {
+    main = ['extend', 'กำหนดเวลาปิดรับ', 1];   // ยังไม่กำหนดเวลาปิด: ขั้นถัดไปคือกำหนดเวลา
+    more = [['preview', 'ดูแบบที่นักเรียนเห็น'], ...(d.answered ? [] : [['todraft', 'กลับเป็นร่าง', '', 'นักเรียนจะเข้าทำไม่ได้จนกว่าจะประกาศใหม่']]), ['close', 'ปิดรับทันที', 'red']];
   } else {
     main = ['extend', 'ขยายเวลา', 0];
     more = [['preview', 'ดูแบบที่นักเรียนเห็น'], ...(d.answered ? [] : [['todraft', 'กลับเป็นร่าง', '', 'นักเรียนจะเข้าทำไม่ได้จนกว่าจะประกาศใหม่']]), ['close', 'ปิดรับก่อนกำหนด', 'red']];
@@ -4451,31 +4505,30 @@ function asmLive(d, c, s, edit) {
       <div><span>ครบทุกวิชาแล้ว</span><b>${p.done.toLocaleString('en-US')} <small>/ ${p.size.toLocaleString('en-US')} คน</small></b><span>${p.pct === null ? '—' : p.pct + '%'} · ห้องที่ครบ ${full} / ${p.rooms.length}${p.unknown ? ` · ไม่ระบุห้อง ${p.unknown}` : ''}</span></div>
       <div><span>ทำบางวิชา</span><b>${(p.part || 0).toLocaleString('en-US')} <small>คน</small></b></div>
       <div><span>ยังไม่เริ่ม</span><b>${(p.none || 0).toLocaleString('en-US')} <small>คน</small></b>${p.choose ? `<span>เลือกวิชาแล้ว ${p.chosenN} คน</span>` : ''}</div>
-      <div><span>ปิดรับ</span><b style="font-size:20px">${esc(s.closeShort || 'ยังไม่กำหนด')}</b><span>${s.closeMs && s.phase !== 'closed' ? 'อีก ' + leftText(s.closeMs) : s.phase === 'closed' ? 'ปิดรับแล้ว' : 'ไม่กำหนดเวลาปิด'}</span></div></div></section>
-    <div class="cols">
-      <section class="sec wide" aria-labelledby="h-prog"><div class="sec-h"><div class="t"><h2 id="h-prog">ความคืบหน้ารายห้อง</h2><span class="s">ครบแล้ว = ส่งครบทุกวิชา${p.choose ? 'ที่เลือกไว้' : ''} · ข้อมูล ณ ${esc(d.asOf)}</span></div>
-          <button class="link" type="button" id="pg-reload">โหลดใหม่</button></div>
-        <div class="tw"><table class="tb"><thead><tr><th>ห้อง</th><th class="r">ครบแล้ว</th><th class="r">บางวิชา</th><th class="r">ยังไม่เริ่ม</th><th></th><th></th></tr></thead>
-          <tbody>${p.rooms.map(x => `<tr class="top"><td class="b">${esc(x.room)}</td>
-            <td class="r num">${x.done} <span class="m">/ ${x.size || '?'}</span></td><td class="r num">${x.part}</td><td class="r num${x.size && x.none / x.size > 0.5 && s.phase !== 'scheduled' ? ' bad' : ''}">${x.none}</td>
-            <td style="min-width:140px"><div class="track2" role="img" aria-label="ครบ ${x.done} บางวิชา ${x.part} ยังไม่เริ่ม ${x.none} จาก ${x.size} คน"><span class="f" style="width:${x.size ? x.done / x.size * 100 : 0}%"></span><span class="p" style="width:${x.size ? x.part / x.size * 100 : 0}%"></span></div></td>
-            <td class="r acts">${x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : (x.share && s.phase !== 'closed') || (s.phase !== 'scheduled' && x.size) ? `<button class="btn sm" type="button" data-amenu="${esc(x.room)}" aria-haspopup="dialog">ติดตาม ▾</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
-        <div class="legend"><span><i class="f"></i>ครบแล้ว</span><span><i class="p"></i>ทำบางวิชา</span><span><i></i>ยังไม่เริ่ม</span></div>
-        ${p.dups.length ? `<details class="more"><summary>รหัสที่ส่งวิชาเดิมซ้ำ ${p.dups.length} รหัส</summary><div class="sec-pad" style="padding-top:0"><span>${p.dups.map(x => `${esc(x.id)} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">ระบบนับเฉพาะครั้งแรกของแต่ละวิชา</span></div></details>` : ''}</section>
-      <div class="narrow">
-        <section class="sec" aria-labelledby="h-subj"><div class="sec-h line"><div class="t"><h2 id="h-subj">${p.choose ? 'วิชาที่นักเรียนเลือก' : 'ส่งรายวิชา'}</h2>
-            <span class="s">${p.choose ? `จาก ${p.chosenN} คนที่เลือกวิชาแล้ว · แถบเข้ม = ส่งแล้ว` : `จาก ${p.size} คน · แถบเข้ม = ส่งแล้ว`}</span></div></div>
-          <div class="sbars">${p.subjects.slice().sort((x, y) => y.chosen - x.chosen).map(x => `<div><div class="h"><span><span class="ex">${esc(x.exam)}</span> ${esc(x.subject)}</span><span class="num">${p.choose ? `${x.chosen} คน · ส่ง ${x.sent}` : `ส่ง ${x.sent} / ${x.chosen}`}</span></div>
-            <div class="track2" aria-hidden="true"><span class="f" style="width:${Math.min(100, x.sent / sm * 100)}%"></span><span class="p" style="width:${Math.max(0, (x.chosen - x.sent) / sm * 100)}%"></span></div></div>`).join('')}</div></section>
-        <section class="sec" aria-labelledby="h-share"><div class="sec-h"><h2 id="h-share">ช่องทางส่งให้นักเรียน</h2></div>
-          <div class="sec-pad" style="padding-top:0"><div class="share-row"><div class="qrbox" id="as-qr"></div>
-            <div style="display:flex;flex-direction:column;gap:8px"><button class="btn sm" type="button" data-copy="${esc(s.link)}">คัดลอกลิงก์</button>
-              <button class="btn sm" type="button" data-a="poster">โปสเตอร์ QR (A4)</button><a class="btn sm" href="${esc(lineShare(s.share))}" target="_blank" rel="noopener">ส่งเข้า LINE</a></div></div>
-            <span class="note">ข้อความที่ส่งต่อ</span><div class="msg">${esc(s.share)}</div></div></section>
-        <section class="sec" aria-labelledby="h-tl"><div class="sec-h"><h2 id="h-tl">กำหนดการ</h2></div>
-          <div class="sec-pad" style="padding-top:0"><ol class="timeline">${tl.map(x => `<li><span class="d ${x.d}"></span><span><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span></li>`).join('')}</ol></div></section>
-        ${asmToggles(c, edit, false)}
-      </div></div>
+      <div><span>ปิดรับ</span><b style="font-size:20px">${esc(s.closeShort || 'ยังไม่กำหนด')}</b><span>${s.closeMs && s.phase !== 'closed' ? 'อีก ' + leftText(s.closeMs) : s.phase === 'closed' ? 'ปิดรับแล้ว' : ''}</span></div></div></section>
+    <section class="sec" aria-labelledby="h-prog"><div class="sec-h"><div class="t"><h2 id="h-prog">ความคืบหน้ารายห้อง</h2><span class="s">ครบแล้ว = ส่งครบทุกวิชา${p.choose ? 'ที่เลือกไว้' : ''} · ข้อมูล ณ ${esc(d.asOf)}</span></div>
+        <button class="btn sm" type="button" id="pg-reload">โหลดใหม่</button></div>
+      <div class="tw"><table class="tb"><thead><tr><th>ห้อง</th><th class="r">ครบแล้ว</th><th class="r">บางวิชา</th><th class="r">ยังไม่เริ่ม</th><th></th><th></th></tr></thead>
+        <tbody>${p.rooms.map(x => `<tr class="top"><td class="b">${esc(x.room)}</td>
+          <td class="r num">${x.done} <span class="m">/ ${x.size || '?'}</span></td><td class="r num">${x.part}</td><td class="r num${x.size && x.none / x.size > 0.5 && s.phase !== 'scheduled' ? ' bad' : ''}">${x.none}</td>
+          <td style="min-width:140px"><div class="track2" role="img" aria-label="ครบ ${x.done} บางวิชา ${x.part} ยังไม่เริ่ม ${x.none} จาก ${x.size} คน"><span class="f" style="width:${x.size ? x.done / x.size * 100 : 0}%"></span><span class="p" style="width:${x.size ? x.part / x.size * 100 : 0}%"></span></div></td>
+          <td class="r acts">${x.size && x.done >= x.size ? '<span class="st ok">ครบแล้ว</span>' : (x.share && s.phase !== 'closed') || (s.phase !== 'scheduled' && x.size) ? `<button class="btn sm" type="button" data-amenu="${esc(x.room)}" aria-haspopup="dialog">ติดตาม ▾</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="legend"><span><i class="f"></i>ครบแล้ว</span><span><i class="p"></i>ทำบางวิชา</span><span><i></i>ยังไม่เริ่ม</span></div>
+      ${p.dups.length ? `<details class="more"><summary>รหัสที่ส่งวิชาเดิมซ้ำ ${p.dups.length} รหัส</summary><div class="sec-pad" style="padding-top:0"><span>${p.dups.map(x => `${esc(x.id)} (${x.n} ครั้ง)`).join(' · ')}</span><span class="note">ระบบนับเฉพาะครั้งแรกของแต่ละวิชา</span></div></details>` : ''}</section>
+    <section class="sec" aria-labelledby="h-subj"><div class="sec-h line"><div class="t"><h2 id="h-subj">${p.choose ? 'วิชาที่นักเรียนเลือก' : 'การส่งรายวิชา'}</h2>
+        <span class="s">${p.choose ? `จาก ${p.chosenN} คนที่เลือกวิชาแล้ว · แถบเข้ม = ส่งแล้ว · แถบอ่อน = เลือกแล้วยังไม่ส่ง` : `จาก ${p.size} คน · แถบ = สัดส่วนที่ส่งแล้ว`}</span></div></div>
+      <div class="sbars">${p.subjects.slice().sort((x, y) => y.chosen - x.chosen).map(x => `<div><div class="h"><span><span class="ex">${esc(x.exam)}</span> ${esc(x.subject)}</span><span class="num">${p.choose ? `${x.chosen} คน · ส่ง ${x.sent}` : `ส่ง ${x.sent} / ${x.chosen}`}</span></div>
+        <div class="track2" aria-hidden="true"><span class="f" style="width:${Math.min(100, x.sent / sm * 100)}%"></span>${p.choose ? `<span class="p" style="width:${Math.max(0, (x.chosen - x.sent) / sm * 100)}%"></span>` : ''}</div></div>`).join('')}</div></section>
+    <div class="pair">
+      <section class="sec" aria-labelledby="h-share"><div class="sec-h"><h2 id="h-share">ช่องทางส่งให้นักเรียน</h2></div>
+        <div class="sec-pad" style="padding-top:0"><div class="share-row"><div class="qrbox" id="as-qr"></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><button class="btn sm" type="button" data-copy="${esc(s.link)}">คัดลอกลิงก์</button>
+            <button class="btn sm" type="button" data-a="poster">โปสเตอร์ QR (A4)</button><a class="btn sm" href="${esc(lineShare(s.share))}" target="_blank" rel="noopener">ส่งเข้า LINE</a></div></div>
+          <span class="note">ข้อความที่ส่งต่อ</span><div class="msg">${esc(s.share)}</div></div></section>
+      <section class="sec" aria-labelledby="h-tl"><div class="sec-h"><h2 id="h-tl">กำหนดการ</h2></div>
+        <div class="sec-pad" style="padding-top:0"><ol class="timeline">${tl.map(x => `<li><span class="d ${x.d}"></span><span><b>${esc(x.b)}</b><small>${esc(x.s)}</small></span></li>`).join('')}</ol></div></section>
+    </div>
+    <details class="sec more"><summary>การทำและการแสดงผล</summary>${asmToggles(c, edit, false).replace(/^<section[^>]*><div class="sec-h"><h2[^<]*<\/h2><\/div>/, '').replace(/<\/section>$/, '')}</details>
     <details class="sec more"><summary>ดูข้อในชุด (${(d.items || []).length} ข้อ)</summary>
       <div class="tw"><table class="tb"><tbody>${asmItemRows(d, false)}</tbody></table></div></details>`;
 }
@@ -4584,7 +4637,7 @@ async function asmAct(a, btn, menu) {
   }
   if (a === 'close') {
     if (menu) {
-      if (!confirm('ยืนยันปิดรับก่อนกำหนด นักเรียนจะส่งคำตอบไม่ได้อีก')) return;
+      if (!confirm('ยืนยันปิดรับ นักเรียนจะส่งคำตอบไม่ได้อีก')) return;
       return asmBusy(btn, () => api('adminAssessStatus', lv, 'ปิด'), 'ปิดรับแล้ว');
     }
     if (!A.armClose) { A.armClose = true; asmRender(); setTimeout(() => { if (A.armClose) { A.armClose = false; if (A.page === 'assess') asmRender(); } }, 5000); return; }
@@ -4608,7 +4661,7 @@ async function asmAct(a, btn, menu) {
   }
   if (a === 'extend') {
     const reopen = d.summary.phase === 'closed';
-    openSheet(sheetHead(reopen ? 'เปิดรับอีกครั้ง' : 'ขยายเวลา', lv) + `
+    openSheet(sheetHead(reopen ? 'เปิดรับอีกครั้ง' : d.summary.closeMs ? 'ขยายเวลา' : 'กำหนดเวลาปิดรับ', lv) + `
       <div class="field"><label for="x-close">ปิดรับใหม่</label><input id="x-close" class="input" type="datetime-local" value="${esc(A.cfg.closeAt)}"><span class="date-hint" data-for="x-close" aria-live="polite">${dtHint(A.cfg.closeAt)}</span></div>
       <span class="err" id="go-err" role="alert"></span><button class="btn-p" type="button" id="go">${reopen ? 'บันทึกและเปิดรับ' : 'บันทึกเวลาใหม่'}</button>`, () => {
       $('#go').onclick = async () => {
@@ -4681,8 +4734,8 @@ function dbRender() {
     <div class="tabs" role="tablist" aria-label="ระดับชั้น">${D.levels.map(l => `<button type="button" role="tab" data-lvl="${esc(l)}" aria-selected="${l === D.level}">${esc(l)}</button>`).join('')}</div>
     ${!D.upto ? `<div class="notice wait">ยังไม่เริ่มนับโควตา${D.firstWeek ? ` (สัปดาห์ที่ 1 เริ่มวันจันทร์ที่ ${esc(D.firstWeek)})` : ''} ข้อมูลด้านล่างเป็นช่วงทดลองใช้</div>` : ''}
     <section class="sec"><div class="kpis">
-      ${k1 === null ? kpi(`ครูนำไปใช้`, '—', 'ยังไม่มีสัปดาห์ที่วัดผลได้', null) : kpi(`ครูนำไปใช้ (${tUsing} จาก ${teachers.length} คน)`, k1 + '%', `เป้าหมาย ≥ ${D.goal}% · ${k1 >= D.goal ? 'ผ่าน' : 'ยังไม่ผ่าน'}`, k1 >= D.goal)}
-      ${k2 === null ? kpi('ห้อง–วิชาใช้ต่อเนื่อง', '—', 'ยังไม่มีสัปดาห์ที่วัดผลได้', null) : kpi(`ห้อง–วิชาใช้ต่อเนื่อง (${contRooms} จาก ${measured.length})`, k2 + '%', `เป้าหมาย ≥ ${D.goal}% · ${k2 >= D.goal ? 'ผ่าน' : 'ยังไม่ผ่าน'}`, k2 >= D.goal)}
+      ${k1 === null ? kpi(`ครูใช้ต่อเนื่อง · ทั้งภาคเรียน`, '—', 'ยังไม่มีสัปดาห์ที่วัดผลได้', null) : kpi(`ครูใช้ต่อเนื่อง · ทั้งภาคเรียน (${tUsing} จาก ${teachers.length} คน)`, k1 + '%', `เป้าหมาย ≥ ${D.goal}% · ${k1 >= D.goal ? 'ผ่าน' : 'ยังไม่ผ่าน'}`, k1 >= D.goal)}
+      ${k2 === null ? kpi('ห้อง–วิชาใช้ต่อเนื่อง · ทั้งภาคเรียน', '—', 'ยังไม่มีสัปดาห์ที่วัดผลได้', null) : kpi(`ห้อง–วิชาใช้ต่อเนื่อง · ทั้งภาคเรียน (${contRooms} จาก ${measured.length})`, k2 + '%', `เป้าหมาย ≥ ${D.goal}% · ${k2 >= D.goal ? 'ผ่าน' : 'ยังไม่ผ่าน'}`, k2 >= D.goal)}
       ${!ap || ap.pct === null ? kpi('ทำแบบประเมินรวมครบแล้ว', '—', D.assess ? 'ยังไม่มีข้อมูลจำนวนนักเรียน' : 'ยังไม่ได้สร้างแบบประเมินของระดับชั้นนี้', null)
         : kpi(`ทำแบบประเมินรวมแล้ว (${ap.done} จาก ${ap.size} คน)`, ap.pct + '%', `เป้าหมาย 100% · ${ap.pct >= 100 ? 'ผ่าน' : 'ยังไม่ผ่าน'}`, ap.pct >= 100)}</div></section>
     <section class="sec" aria-labelledby="h-wk"><div class="sec-h"><div class="t"><h2 id="h-wk">การใช้รายสัปดาห์ · ${esc(D.level)}</h2>
@@ -4692,22 +4745,21 @@ function dbRender() {
       <div class="tw"><table class="tb mx">${rows.length ? `<thead><tr><th>ห้อง–วิชา</th><th>ครู</th>${D.weeks.map(w => `<th class="c">${esc(w)}</th>`).join('')}<th class="c">ต่อเนื่อง</th></tr></thead>
         <tbody>${rows.map(r => { const c = cont(r); return `<tr><td class="b">${esc(r.r)} ${esc(r.s)}</td><td class="m nw">${esc(r.t)}</td>${r.w.map(v => `<td class="c">${cell(v)}</td>`).join('')}<td class="c">${c === null ? '<span class="cell off">—</span>' : `<span class="cell ${c >= D.contMin ? 'ok' : 'no'}">${c}%</span>`}</td></tr>`; }).join('')}</tbody>`
         : '<tbody><tr><td class="m">ยังไม่มีห้อง–วิชาของระดับชั้นนี้ในชีตครูผู้สอน</td></tr></tbody>'}</table></div></section>
-    <div class="cols">
-      <section class="sec half" aria-labelledby="h-weak"><div class="sec-h"><div class="t"><h2 id="h-weak">ตัวชี้วัดที่ยังอ่อน</h2><span class="s">ร้อยละตอบถูก เรียงจากน้อยไปมาก · ผู้ตอบอย่างน้อย ${D.weakMin || 10} คน</span></div></div>
-        <div class="sec-pad" style="padding-top:0">${weak.length ? weak.map(x => `<div class="meter" style="display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:10px;align-items:center;font-size:14px">
-          <span title="${esc(x.k)} · ${esc(x.s)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.k)} <span class="m" style="font-size:13px">${esc(x.s)} · ${x.n} คน</span></span>
-          <div class="track${x.v < 50 ? ' low' : ''}"><span style="width:${x.v}%"></span></div><b class="num" style="text-align:right">${x.v}%</b></div>`).join('') : `<p class="m">${D.weakFew ? 'ยังไม่มีตัวชี้วัดที่มีผู้ตอบถึงเกณฑ์' : 'ยังไม่มีคำตอบของวิชานี้'}</p>`}
-          ${D.weakFew ? `<p class="m" style="font-size:13px">ไม่แสดง ${D.weakFew} ตัวชี้วัดที่มีผู้ตอบน้อยกว่าเกณฑ์</p>` : ''}</div></section>
-      <section class="sec half" aria-labelledby="h-bk"><div class="sec-h"><div class="t"><h2 id="h-bk">คลังข้อสอบ ${esc(D.level)}</h2></div></div>
-        <div class="tw"><table class="tb"><thead><tr><th>ประเภท</th><th>วิชา</th><th class="r">ใช้ในคาบแล้ว</th><th class="r">ใช้ในคาบได้</th><th class="r">ใช้ในแบบประเมินได้</th></tr></thead>
-          <tbody>${D.bank.length ? D.bank.map(b => `<tr><td><span class="etag">${esc(b.exam)}</span></td><td class="b">${esc(b.subject)}</td><td class="r num">${b.used}</td><td class="r num">${b.cls}</td><td class="r num">${b.assess}</td></tr>`).join('') : '<tr><td colspan="5" class="m">คลังข้อสอบของระดับชั้นนี้ยังว่าง</td></tr>'}</tbody></table></div></section>
-    </div>
+    <section class="sec" aria-labelledby="h-weak"><div class="sec-h"><div class="t"><h2 id="h-weak">ตัวชี้วัดที่ยังอ่อน · ${esc(D.level)}</h2><span class="s">ร้อยละตอบถูกในคาบ เรียงจากน้อยไปมาก · นับเฉพาะตัวชี้วัดที่มีผู้ตอบอย่างน้อย ${D.weakMin || 10} คน</span></div></div>
+      ${weak.length ? `<div class="weak-grid">${weak.map(x => `<div class="weak"><span class="t" title="${esc(x.k)} · ${esc(x.s)}"><b>${esc(x.k)}</b><small>${esc(x.s)} · ${x.n} คน</small></span>
+          <div class="track${x.v < 50 ? ' low' : ''}" aria-hidden="true"><span style="width:${x.v}%"></span></div><b class="num">${x.v}%</b></div>`).join('')}</div>`
+        : `<p class="empty-line">${D.weakFew ? 'ยังไม่มีตัวชี้วัดที่มีผู้ตอบถึงเกณฑ์' : 'ยังไม่มีคำตอบของวิชานี้'}</p>`}
+      ${D.weakFew ? `<p class="empty-line sub">ไม่แสดง ${D.weakFew} ตัวชี้วัดที่มีผู้ตอบน้อยกว่าเกณฑ์</p>` : ''}</section>
     <section class="sec" aria-labelledby="h-rp"><div class="sec-h"><div class="t"><h2 id="h-rp">รายงานคาบล่าสุด</h2></div></div>
       <div class="tw"><table class="tb">${reps.length ? `<thead><tr><th>วันที่</th><th>ห้อง–วิชา</th><th>ครู</th><th>ข้อสอบ</th><th>ระดับที่ใช้สอน</th><th>บันทึก</th><th>รูป</th></tr></thead>
         <tbody>${reps.map(x => `<tr class="top"><td class="nw m">${esc(x.at)}</td><td class="b">${esc(x.room)} ${esc(x.subject)}</td><td class="nw">${esc(x.t)}</td><td class="m" style="min-width:160px">${esc([x.exam, x.ind].filter(Boolean).join(' · '))}</td>
           <td>${cTag(x.c) || '—'}</td><td class="read">${esc([x.chips, x.note].filter(Boolean).join(' — ')) || '<span class="m">—</span>'}</td>
           <td class="nw">${x.photos && x.photos.length ? `<button class="btn sm" type="button" data-rep-ph="${esc(x.id)}">ดู ${x.photos.length} รูป</button>` : '<span class="m">—</span>'}</td></tr>`).join('')}</tbody>`
-        : '<tbody><tr><td class="m">ยังไม่มีรายงานคาบของระดับชั้นนี้</td></tr></tbody>'}</table></div></section>`;
+        : '<tbody><tr><td class="m">ยังไม่มีรายงานคาบของระดับชั้นนี้</td></tr></tbody>'}</table></div></section>
+    <details class="sec more"><summary>ความพร้อมของคลังข้อสอบ ${esc(D.level)} · ${D.bank.length} วิชา</summary>
+      <div class="tw"><table class="tb bank-tb"><thead><tr><th rowspan="2">ประเภท</th><th rowspan="2">วิชา</th><th class="c" colspan="3">จำนวนข้อ</th></tr>
+        <tr><th class="r">ใช้ในคาบแล้ว</th><th class="r">ใช้ในคาบได้</th><th class="r">ใช้ในแบบประเมินได้</th></tr></thead>
+        <tbody>${D.bank.length ? D.bank.map(b => `<tr><td><span class="etag">${esc(b.exam)}</span></td><td class="b">${esc(b.subject)}</td><td class="r num">${b.used}</td><td class="r num">${b.cls}</td><td class="r num">${b.assess}</td></tr>`).join('') : '<tr><td colspan="5" class="m">คลังข้อสอบของระดับชั้นนี้ยังว่าง</td></tr>'}</tbody></table></div></details>`;
   $('#db-sub').onchange = e => { DB.subject = e.target.value; dbRender(); };
   // รูปประกอบรายงานคาบ: โหลดจากระบบเมื่อกดดู (ไฟล์ไม่เปิดแชร์ใน Drive)
   $$('[data-rep-ph]').forEach(b => b.onclick = () => {
@@ -4764,15 +4816,21 @@ const scCopyBtn = id => `<button class="btn sm" type="button" data-copytb="${id}
 
 function scRender() {
   const D = SC.d;
+  const quiet = !D.rounds.some(r => r.n);   // ยังไม่มีผล: ไม่ต้องให้เลือกวิชา
   const head = `<div class="pg-head"><div class="t"><h1>วิเคราะห์คะแนน</h1><p>แบบประเมินรวม${D.term ? ' ภาคเรียนที่ ' + esc(D.term) : ''}</p></div>
     <div class="acts">${D.terms.length > 1 ? `<select class="box" id="sc-term" aria-label="ภาคเรียน" style="width:auto">${D.terms.map(t => `<option value="${esc(t)}" ${t === D.term ? 'selected' : ''}>ภาคเรียนที่ ${esc(t)}</option>`).join('')}</select>` : ''}
-      ${D.subjects.length ? `<select class="box" id="sc-sub" aria-label="วิชา" style="width:auto;min-width:180px"><option value="all">ทุกวิชา</option>${D.subjects.map(s => `<option value="${esc(s.key)}" ${s.key === SC.subject ? 'selected' : ''}>${esc(s.exam + ' ' + s.subject)}</option>`).join('')}</select>` : ''}</div></div>
+      ${D.subjects.length && !quiet ? `<select class="box" id="sc-sub" aria-label="วิชา" style="width:auto;min-width:180px"><option value="all">ทุกวิชา</option>${D.subjects.map(s => `<option value="${esc(s.key)}" ${s.key === SC.subject ? 'selected' : ''}>${esc(s.exam + ' ' + s.subject)}</option>`).join('')}</select>` : ''}</div></div>
     <div class="tabs" role="tablist" aria-label="ระดับชั้น">${D.levels.map(l => `<button type="button" role="tab" data-lvl="${esc(l)}" aria-selected="${l === D.level}">${esc(l)}</button>`).join('')}</div>`;
-  if (!D.rounds.length) { adMain().innerHTML = head + `<div class="notice wait">${esc(D.level)} ยังไม่มีแบบประเมินรวมที่เปิดใช้</div>`; return scBind(); }
+  if (!D.rounds.length || !D.rounds.some(r => r.n)) {
+    adMain().innerHTML = head + `<section class="sec empty-act"><div><b>${esc(D.level)} ยังไม่มีผลแบบประเมินรวม${D.term ? 'ในภาคเรียนที่ ' + esc(D.term) : ''}</b>
+      <span>${D.rounds.length ? 'ประกาศแล้วแต่ยังไม่มีนักเรียนส่ง ผลจะแสดงที่นี่เมื่อนักเรียนเริ่มส่ง' : 'สร้างและประกาศแบบประเมินรวมก่อน ผลจะแสดงที่นี่เมื่อนักเรียนเริ่มส่ง'}</span></div>
+      <button class="btn pri" type="button" data-goto="assess">ไปที่แบบประเมินรวม</button></section>`;
+    bindGo(adMain()); return scBind();
+  }
   const views = `<div class="seg sc-seg" role="radiogroup" aria-label="มุมมอง">${SC_VIEWS.map(([v, l]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${SC.view === v}">${l}</button>`).join('')}</div>`;
   const rounds = SC.view === 'pp' ? '' : `<div class="chips" role="radiogroup" aria-label="ครั้งที่">${D.rounds.map((r, i) => `<button type="button" class="chip" role="radio" data-ri="${i}" aria-checked="${i === SC.ri}">${esc(r.name)} · ${r.n} คน</button>`).join('')}</div>`;
   const body = SC.view === 'ind' ? scInd() : SC.view === 'stu' ? scStu() : SC.view === 'pp' ? scPP() : scRoom();
-  adMain().innerHTML = head + views + rounds + body;
+  adMain().innerHTML = head + `<div class="sc-bar">${views}${rounds}</div>` + body;
   scBind();
 }
 
@@ -4957,28 +5015,49 @@ const bindGo = m => $$('[data-goto]', m).forEach(b => b.onclick = () => goPage(b
 const KPI_GO = { 1: 'ind', 2: 'usage', 3: 'usage', 4: 'supervise', 5: 'assess', 6: 'plc' };
 const KPI_TODO = { 1: 'ข้อสอบ O-NET ที่ยังไม่ตรวจตัวชี้วัด', 2: 'ครูที่ยังไม่นำข้อสอบไปใช้ในคาบ', 3: 'ห้อง–วิชาที่ยังใช้ไม่ต่อเนื่อง',
   4: 'ครูที่ได้รับการนิเทศยังไม่ครบ 2 ครั้ง', 5: 'นักเรียนที่ยังไม่ได้ทำแบบประเมินรวม', 6: 'กลุ่มสาระที่ยังไม่มีบันทึก PLC' };
+// ลำดับความสำคัญสำหรับผู้บริหาร: การใช้ในห้องเรียน › ผลการประเมิน › นิเทศ › PLC › งานคลังข้อสอบ
+const KPI_RANK = [2, 3, 5, 4, 6, 1];
 const PAGE_NAME = { ind: 'ตรวจตัวชี้วัด', usage: 'รายครู / รายห้อง', supervise: 'บันทึกนิเทศ', assess: 'แบบประเมินรวม', plc: 'บันทึก PLC', system: 'ตั้งค่าระบบ' };
-// หน้าแรกของผู้บริหาร: ระดับคุณภาพ + สิ่งที่ต้องติดตาม (กดแล้วไปหน้าที่แก้ได้ทันที) + ตาราง KPI
+// เหตุผลของระดับคุณภาพ (เกณฑ์เดียวกับ qualityOf_ ฝั่งเซิร์ฟเวอร์)
+function qaWhy(d) {
+  const n = d.kpis.length, met = d.kpis.filter(k => k.met).length, have = d.kpis.filter(k => k.pct !== null).length, need3 = Math.ceil(n * 2 / 3);
+  if (d.level === 5) return `ผ่านครบ ${n} ตัวชี้วัด และคะแนนแบบประเมินรวมครั้งหลังสูงกว่าครั้งแรก`;
+  if (d.level === 4) return `ผ่านครบ ${n} ตัวชี้วัด · คะแนนแบบประเมินรวมครั้งหลังต้องสูงกว่าครั้งแรกจึงได้ระดับ 5`;
+  if (d.level === 3) return `ผ่าน ${met} จาก ${n} ตัวชี้วัด · ผ่านครบ ${n} ตัวชี้วัดจึงได้ระดับ 4`;
+  if (d.level === 2) return `${met ? `ผ่าน ${met} จาก ${n} ตัวชี้วัด` : `เริ่มดำเนินการแล้ว ${have} จาก ${n} ตัวชี้วัด แต่ยังไม่ผ่านเป้าหมาย`} · ผ่านอย่างน้อย ${need3} ตัวชี้วัดจึงได้ระดับ 3`;
+  return have ? `มีข้อมูลเพียง ${have} ตัวชี้วัด · เริ่มดำเนินการอย่างน้อย 2 ตัวชี้วัดจึงได้ระดับ 2` : 'ยังไม่มีข้อมูลการดำเนินงานในภาคเรียนนี้';
+}
+// หน้าแรกของผู้บริหาร: ระดับ + เหตุผล · สัปดาห์นี้เทียบสัปดาห์ก่อน · สิ่งที่ต้องติดตามเรียงตามความสำคัญ · ตาราง KPI
 async function qaLoad() {
   adMain().innerHTML = '<div class="loading">กำลังโหลดภาพรวม…</div>';
   try { [G.q] = await Promise.all([api('adminQuality', null), ovFetch().catch(() => null)]); } catch (e) { if (!loginErr(e)) adErr(e, qaLoad); return; }
   if (A.page !== 'home') return;
-  const d = G.q, met = d.kpis.filter(k => k.met).length, sys = issueOpen(A.ov).length;
+  const d = G.q, sys = issueOpen(A.ov).length, w = d.weekly;
   const st = k => k.met ? '<span class="st ok">ผ่าน</span>' : k.pct === null ? '<span class="st mute">ยังไม่มีข้อมูล</span>' : '<span class="st wait">ยังไม่ผ่าน</span>';
-  const pp = d.improved === true ? 'คะแนนเฉลี่ยแบบประเมินรวมครั้งล่าสุดสูงกว่าครั้งแรก' : d.improved === false ? 'คะแนนเฉลี่ยแบบประเมินรวมครั้งล่าสุดยังไม่สูงกว่าครั้งแรก' : 'ยังมีแบบประเมินรวมไม่ถึง 2 ครั้ง จึงยังเปรียบเทียบก่อน–หลังไม่ได้';
-  const todo = d.kpis.filter(k => !k.met && k.left > 0).map(k => ({ label: KPI_TODO[k.n], n: k.left, unit: k.unit, go: KPI_GO[k.n] }));
+  const pp = d.improved === true ? 'คะแนนเฉลี่ยแบบประเมินรวมครั้งล่าสุดสูงกว่าครั้งแรก' : d.improved === false ? 'คะแนนเฉลี่ยแบบประเมินรวมครั้งล่าสุดยังไม่สูงกว่าครั้งแรก' : 'ยังมีแบบประเมินรวมไม่ถึง 2 ครั้ง จึงยังเทียบก่อน–หลังไม่ได้';
+  const byN = {}; d.kpis.forEach(k => { byN[k.n] = k; });
+  const todo = KPI_RANK.map(n => byN[n]).filter(k => k && !k.met && k.left > 0).map(k => ({ label: KPI_TODO[k.n], n: k.left, unit: k.unit, go: KPI_GO[k.n] }));
   if (sys) todo.push({ label: 'เรื่องที่ต้องแก้ในระบบ', n: sys, unit: 'เรื่อง', go: 'system' });
-  adMain().innerHTML = `<div class="print-src" id="qa-doc">${pgHead('ภาพรวม', `ภาคเรียนที่ ${esc(d.term)} · ระดับคุณภาพคำนวณจากตัวชี้วัดความสำเร็จ 6 ข้อตามแนวทางการนำข้อสอบระดับชาติสู่ห้องเรียน`, '<button class="btn" type="button" id="qa-print">พิมพ์</button>')}
-    <section class="no-print" aria-labelledby="h-todo"><h2 class="grp-h" id="h-todo">สิ่งที่ต้องติดตาม</h2>
-      ${todo.length ? `<div class="todo-grid">${todo.map(x => `<button class="todo" type="button" data-goto="${x.go}"><span class="l">${esc(x.label)}</span><b class="num">${x.n.toLocaleString('en-US')} <small>${esc(x.unit)}</small></b><span class="go">${esc(PAGE_NAME[x.go])} ›</span></button>`).join('')}</div>`
-        : '<div class="notice ok">ดำเนินการครบทุกตัวชี้วัดแล้ว</div>'}</section>
-    <section class="sec qa-top"><div class="qa-lv"><b class="num">${d.level}</b><div><span class="m">ระดับคุณภาพ</span><b>${esc(d.label)}</b><span>${esc(d.text)}</span><small>ผ่าน ${met} จาก ${d.kpis.length} ตัวชี้วัด · ${esc(pp)}</small></div></div>
-      <ol class="qa-scale" aria-label="เกณฑ์ระดับคุณภาพ">${d.scale.map(x => `<li ${x.n === d.level ? 'aria-current="true"' : ''}><b class="num">${x.n}</b><span><b>${esc(x.label)}</b>${esc(x.text)}</span></li>`).join('')}</ol></section>
-    <section class="sec"><div class="sec-h line"><div class="t"><h2>ตัวชี้วัดความสำเร็จ (KPI)</h2><span class="s">ข้อมูลจากการใช้งานในระบบ ณ ขณะนี้</span></div></div>
+  const row = x => `<button class="fu" type="button" data-goto="${x.go}"><span class="l">${esc(x.label)}</span><b class="num">${x.n.toLocaleString('en-US')} <small>${esc(x.unit)}</small></b><span class="go">${esc(PAGE_NAME[x.go])} ›</span></button>`;
+  const top = todo.slice(0, 3), rest = todo.slice(3);
+  const diff = (a, b) => b === null || b === undefined ? '' : a > b ? ` <span class="up">เพิ่มจาก ${b}</span>` : a < b ? ` <span class="down">ลดจาก ${b}</span>` : ' <span class="m">เท่าสัปดาห์ก่อน</span>';
+  const wk = !w ? `<p class="m">วันนี้ไม่อยู่ในปฏิทินสัปดาห์ จึงยังเทียบรายสัปดาห์ไม่ได้</p>`
+    : `<dl class="wk-cmp"><div><dt>คาบที่ใช้ข้อสอบ</dt><dd><b class="num">${w.cur.periods}</b> คาบ${diff(w.cur.periods, w.prev && w.prev.periods)}</dd></div>
+        <div><dt>ครูที่ใช้</dt><dd><b class="num">${w.cur.teachers}</b> คน${diff(w.cur.teachers, w.prev && w.prev.teachers)}</dd></div></dl>
+      <button class="link" type="button" data-goto="week">ดูรายละเอียดสัปดาห์นี้ ›</button>`;
+  adMain().innerHTML = `<div class="print-src" id="qa-doc">${pgHead('ภาพรวม', `ภาคเรียนที่ ${esc(d.term)} · ตัวเลขทั้งหมดนับทั้งภาคเรียน ยกเว้นที่ระบุว่าสัปดาห์นี้`, '<button class="btn" type="button" id="qa-print">พิมพ์</button>')}
+    <section class="sec qa-top"><div class="qa-lv"><b class="num">${d.level}</b><div><span class="m">ระดับคุณภาพ</span><b>${esc(d.label)}</b><span>${esc(d.text)}</span><small>${esc(qaWhy(d))}</small></div></div>
+      <div class="qa-wk"><h2>สัปดาห์นี้${w ? ` <span class="m">สัปดาห์ที่ ${w.cur.n}${w.prev ? ' เทียบสัปดาห์ที่ ' + w.prev.n : ''}</span>` : ''}</h2>${wk}</div></section>
+    <section class="sec no-print" aria-labelledby="h-todo"><div class="sec-h line"><div class="t"><h2 id="h-todo">สิ่งที่ต้องติดตาม</h2><span class="s">${todo.length ? 'เรียงตามความสำคัญ กดแล้วไปหน้าที่แก้ได้ทันที' : ''}</span></div></div>
+      ${todo.length ? `<div class="fu-list">${top.map(row).join('')}</div>${rest.length ? `<details class="more"><summary>อื่น ๆ ${rest.length} เรื่อง</summary><div class="fu-list">${rest.map(row).join('')}</div></details>` : ''}`
+        : '<p class="empty-line">ดำเนินการครบทุกตัวชี้วัดแล้ว</p>'}</section>
+    <section class="sec"><div class="sec-h line"><div class="t"><h2>ตัวชี้วัดความสำเร็จ (KPI)</h2><span class="s">ทั้งภาคเรียน ณ ขณะนี้ · ${esc(pp)}</span></div></div>
       <div class="tw"><table class="tb qa-tb"><thead><tr><th class="r">ข้อ</th><th>ตัวชี้วัด</th><th class="r">เป้าหมาย</th><th>ผล</th><th>สถานะ</th></tr></thead>
       <tbody>${d.kpis.map(k => `<tr class="top"><td class="r num">${k.n}</td><td><b>${esc(k.name)}</b><small class="m qa-d">${esc(k.detail)}${k.missing && k.missing.length ? ' · ยังไม่มี: ' + esc(k.missing.join(', ')) : ''}</small></td>
-        <td class="r nw">ร้อยละ ${k.target}</td><td class="sc-w">${scBar(k.pct)}</td><td class="nw">${st(k)}</td></tr>`).join('')}</tbody></table></div></section></div>`;
-  $('#qa-print').onclick = () => printDoc($('#qa-doc'));
+        <td class="r nw">ร้อยละ ${k.target}</td><td class="sc-w">${scBar(k.pct)}</td><td class="nw">${st(k)}</td></tr>`).join('')}</tbody></table></div>
+      <details class="more qa-crit"><summary>เกณฑ์ระดับคุณภาพ 5 ระดับ</summary>
+        <ol class="qa-scale" aria-label="เกณฑ์ระดับคุณภาพ">${d.scale.map(x => `<li ${x.n === d.level ? 'aria-current="true"' : ''}><b class="num">${x.n}</b><span><b>${esc(x.label)}</b>${esc(x.text)}</span></li>`).join('')}</ol></details></section></div>`;
+  $('#qa-print').onclick = () => { $$('#qa-doc details').forEach(x => { x.open = true; }); printDoc($('#qa-doc')); };
   bindGo(adMain());
 }
 
@@ -5182,14 +5261,14 @@ async function paLoad(tid) {
         <td class="r num">${x.n || 0}</td><td class="r num">${x.pct === null ? '—' : x.pct + '%'}</td>
         <td>${x.report ? `${x.c ? `<b>${esc(x.c)}</b> ` : ''}${esc([x.chips, x.note].filter(Boolean).join(' · ') || 'รายงานแล้ว')}` : '<span class="m">ยังไม่รายงาน</span>'}${x.photos.length ? ` <button class="link no-print" type="button" data-pa-ph="${esc(x.id)}">รูป ${x.photos.length}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="sec-pad" style="padding-top:0"><p class="m">ยังไม่มีคาบที่ใช้ข้อสอบในภาคเรียนนี้</p></div>'}</section>
-    <div class="cols"><section class="sec half"><div class="sec-h line"><h2>ผลการนิเทศ</h2></div>
+    <section class="sec"><div class="sec-h line"><h2>ผลการนิเทศ</h2></div>
       ${d.sup.length ? `<div class="logs">${d.sup.map(x => `<article class="log"><div class="log-h"><div><b>${esc(x.dateTh)}</b>${x.room ? ' · ' + esc(x.room) : ''}</div>${lvTag(x.level)}</div>
         <p class="log-t">${x.topics.map(esc).join(' · ')}</p>${x.advice ? `<div class="log-f"><span>ข้อเสนอแนะ</span><p>${esc(x.advice)}</p></div>` : ''}<div class="log-ft"><span class="m">ผู้นิเทศ ${esc(x.by)}</span></div></article>`).join('')}</div>`
         : '<div class="sec-pad"><p class="m">ยังไม่มีบันทึกการนิเทศ</p></div>'}</section>
-      <section class="sec half"><div class="sec-h line"><h2>PLC และการซ่อมเสริม</h2></div>
+      <section class="sec"><div class="sec-h line"><h2>PLC และการซ่อมเสริม</h2></div>
       ${d.plc.length ? `<div class="logs">${d.plc.map(x => `<article class="log"><div class="log-h"><div><b>${esc(x.dateTh)}</b> · ${esc(x.group)}</div></div>
         <p class="log-t"><b>${esc(x.topic)}</b></p>${x.plan ? `<div class="log-f"><span>แนวทางซ่อมเสริม</span><p>${esc(x.plan)}</p></div>` : ''}${x.result ? `<div class="log-f"><span>ผลหลังซ่อมเสริม</span><p>${esc(x.result)}</p></div>` : ''}</article>`).join('')}</div>`
-        : '<div class="sec-pad"><p class="m">ยังไม่มีบันทึก PLC</p></div>'}</section></div>
+        : '<div class="sec-pad"><p class="m">ยังไม่มีบันทึก PLC</p></div>'}</section>
     <div class="pa-sign"><div>ลงชื่อ ........................................ ผู้รายงาน<span>(${esc(t.name)})</span></div><div>ลงชื่อ ........................................ หัวหน้ากลุ่มสาระ<span>(........................................)</span></div></div></div>`;
   const ts = $('#pa-tid'); if (ts) ts.onchange = e => paLoad(e.target.value);
   $('#pa-print').onclick = () => printDoc($('#pa-doc'));
